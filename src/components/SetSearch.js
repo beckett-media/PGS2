@@ -9,7 +9,7 @@ const initialInputValues = {
     setYear: "",
     setCategory: ""
 }
-export default function SetSearch({setSearch, setSetSearch}) {
+export default function SetSearch({setSearch, setSetSearch, setSetResultsData}) {
     const[inputValues, setInputValues] = useState(initialInputValues);
     let categories = [
         [687027,	"Australian Rules FB"],
@@ -44,7 +44,7 @@ export default function SetSearch({setSearch, setSetSearch}) {
     async function handleSubmit(e) {
         e.preventDefault()
         let searchResults = await sets.getSets(inputValues.setName, inputValues.setYear, inputValues.setCategory.id)
-        console.log(searchResults)
+        setSetResultsData(searchResults)
     }
 
   return (
@@ -52,7 +52,6 @@ export default function SetSearch({setSearch, setSetSearch}) {
         <SetIntersectionDropdown
         setSearch = {setSearch} 
         setSetSearch = {setSetSearch}>
-
         </SetIntersectionDropdown>
             <Form onSubmit={handleSubmit}>
                 <InputGroup >

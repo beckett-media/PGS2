@@ -4,6 +4,7 @@ import SetSearch from '../components/SetSearch';
 import IntesectionSearch from '../components/IntersectionSearch';
 import QueryTable from '../components/QueryTable';
 import SetInfo from '../components/SetInfo';
+import SetResults from '../components/SetResults';
 import * as sets from '../functions/sets.js';
 import * as item from '../functions/items';
 
@@ -32,6 +33,9 @@ const SearchAndView = () => {
     const [tableChanges, setTableChanges] = useState({});
     // Set vs Intersection search
     const [setSearch, setSetSearch] = useState(true);
+    // Set Results Table
+    const [setResultsData, setSetResultsData] = useState("")
+
     useEffect(() => {
          sets.getSetInfo(selectedSet).then((setInfo) => {
             setInputValues(setInfo)
@@ -64,16 +68,20 @@ const SearchAndView = () => {
     }
     return (
         <div className="SearchAndView">
-            <h1>Search and View</h1>
+            {/* <h1>Search and View</h1> */}
             { setSearch ?
-             <Container>
+             <Container fluid>
                 <SetSearch
                     setSearch={setSearch}
-                    setSetSearch={setSetSearch}></SetSearch>
-                <SetInfo
-                    inputValues={inputValues}
-                    handleInputChange={handleInputChange}
-                />
+                    setSetSearch={setSetSearch}
+                    setSetResultsData = {setSetResultsData}></SetSearch>
+                <div className='setInfo'>
+                   {setResultsData ? <SetResults data ={setResultsData}></SetResults>: null} 
+                    <SetInfo
+                        inputValues={inputValues}
+                        handleInputChange={handleInputChange}
+                    />
+                </div>
                 <QueryTable
                     data={tableData}
                     columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
