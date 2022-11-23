@@ -1,45 +1,38 @@
 import React, { useState } from "react";
-import * as items from '../functions/items';
+import * as items from "../functions/items";
 import PlayerTable from "../components/PlayerTable";
 import TeamTable from "../components/TeamTable";
 
 export default function TestPlayerTeams() {
-
-  const [player, setPlayer] = useState('');
-  const [team, setTeam] = useState('');
+  const [player, setPlayer] = useState("");
+  const [team, setTeam] = useState("");
   const [playerData, setPlayerData] = useState();
   const [teamData, setTeamData] = useState();
 
   function handleSearch(event) {
     event.preventDefault();
-    const isPlayer = (typeof player === 'string' && player.trim().length > 0);
-    const isTeam = (typeof team === 'string' && team.trim().length > 0);
+    const isPlayer = typeof player === "string" && player.trim().length > 0;
+    const isTeam = typeof team === "string" && team.trim().length > 0;
     if (isPlayer && isTeam) {
       items.getTeamsBasedOnTeamName(null, team).then((data) => {
-        setTeamData([data['executionResult']['success']['returnValue']]);
-        console.log(teamData);
+        setTeamData([data["executionResult"]["success"]["returnValue"]]);
       });
       items.getPlayersBasedOnPlayerName(null, player).then((data) => {
-        setPlayerData([data['executionResult']['success']['returnValue']]);
-        console.log(playerData);
+        setPlayerData([data["executionResult"]["success"]["returnValue"]]);
       });
     } else if (isPlayer) {
       items.getTeamsBasedOnPlayerName(null, player).then((data) => {
-        setTeamData([data['executionResult']['success']['returnValue']]);
-        console.log(teamData);
+        setTeamData([data["executionResult"]["success"]["returnValue"]]);
       });
       items.getPlayersBasedOnPlayerName(null, player).then((data) => {
-        setPlayerData([data['executionResult']['success']['returnValue']]);
-        console.log(playerData);
+        setPlayerData([data["executionResult"]["success"]["returnValue"]]);
       });
     } else if (isTeam) {
       items.getTeamsBasedOnTeamName(null, team).then((data) => {
-        setTeamData([data['executionResult']['success']['returnValue']]);
-        console.log(teamData);
+        setTeamData([data["executionResult"]["success"]["returnValue"]]);
       });
-      items.getPlayersBasedOnTeamName(null, team).then(data => {
-        setPlayerData([data['executionResult']['success']['returnValue']]);
-        console.log(playerData);
+      items.getPlayersBasedOnTeamName(null, team).then((data) => {
+        setPlayerData([data["executionResult"]["success"]["returnValue"]]);
       });
     }
   }
@@ -68,14 +61,10 @@ export default function TestPlayerTeams() {
         <button type="submit">Search</button>
       </form>
       <div>
-        <PlayerTable
-          data={playerData}
-        />
+        <PlayerTable data={playerData} />
       </div>
       <div>
-        <TeamTable
-          data={teamData}
-        />
+        <TeamTable data={teamData} />
       </div>
     </div>
   );
