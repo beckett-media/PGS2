@@ -223,22 +223,36 @@ export async function getItemsFromSetSearch(setIDParam, nextPageToken = null) {
     const functionRID = "ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65";
     const version = "4.5.2";
     return apiExecutor(functionRID, version, nextPageToken, JSON.stringify(params));
-    // 
 }
 
-// This creates new player, does not add link to sports card
+/**
+ * This creates a new player, does not add link to sports card
+ * @param {string} playerName 
+ * @returns 
+ */
 export async function addPlayer(playerName) {
     const url = urlBase + "/actions/add-player/apply";
     const params = {"parameters": {playerName}};
     return await callAPI("POST", url, null, JSON.stringify(params));
 }
-// This creates new team, does not add link to sports card
+
+/**
+ * This creates a new team, does not add link to sports card
+ * @param {string} teamName 
+ * @returns 
+ */
 export async function addTeam(teamName) {
     const url = urlBase + "/actions/add-team/apply";
     const params = {"parameters": {teamName}};
     return await callAPI("POST", url, null, JSON.stringify(params));
 }
-// This creates a new static group, within a specific groupname
+
+/**
+ * This creates a new static group, within a specific groupname
+ * @param {string} groupName 
+ * @param {string} newStaticGroup 
+ * @returns 
+ */
 export async function addStaticGroups(groupName, newStaticGroup) {
     const url = urlBase + "/actions/add-static-groups/apply";
     const params = {
@@ -250,17 +264,27 @@ export async function addStaticGroups(groupName, newStaticGroup) {
     return await callAPI("POST", url, null, JSON.stringify(params));
 }
 
-// The main function to call to edit items in PGS search and view table. this works for all columns excluding players/teams and percentage. 
-// if (changeColumn === 'defaultDescription' || changeColumn === 'cardNum' ||changeColumn === 'magDescription'
-// || changeColumn === 'bookDescription' ||changeColumn === 'webDescription'||changeColumn === 'gradedCardDescription'
-// ||changeColumn === 'eBayCardDescription' || changeColumn === 'playerName' || changeColumn === 'teamName'
-// || changeColumn === 'genre' || changeColumn === 'flags' || changeColumn === 'type'|| changeColumn === 'cardSize'
-// || changeColumn === 'sports' || changeColumn === 'character' || changeColumn === 'attributes' || changeColumn === 'prop') 
-// send it a changeString with changeInt and changeDouble undefined
-// if (changeColumn === 'runPrint' ||  changeColumn === 'serial' || changeColumn === 'cardSort')
-// send it changeInt with changeString and changeDouble undefined
-//if (changeColumn === 'factor' || changeColumn === 'weight' || changeColumn ==='currentLowPrice' || changeColumn === 'currentHighPrice' )
-// send it changeDouble with changeString and changeInt undefined
+/**
+ * The main function to call to edit items in PGS search and view table. This works for all columns
+ * excluding players/teams and percentage.
+ * 
+if (changeColumn === 'defaultDescription' || changeColumn === 'cardNum' ||changeColumn === 'magDescription' ||
+    changeColumn === 'bookDescription' ||changeColumn === 'webDescription'||changeColumn === 'gradedCardDescription' ||
+    changeColumn === 'eBayCardDescription' || changeColumn === 'playerName' || changeColumn === 'teamName' || 
+    changeColumn === 'genre' || changeColumn === 'flags' || changeColumn === 'type'|| changeColumn === 'cardSize' ||
+    changeColumn === 'sports' || changeColumn === 'character' || changeColumn === 'attributes' || changeColumn === 'prop')  
+    send it a changeString with changeInt and changeDouble undefined
+if (changeColumn === 'runPrint' ||  changeColumn === 'serial' || changeColumn === 'cardSort')
+    send it changeInt with changeString and changeDouble undefined
+if (changeColumn === 'factor' || changeColumn === 'weight' || changeColumn ==='currentLowPrice' || changeColumn === 'currentHighPrice' )
+    send it changeDouble with changeString and changeInt undefined
+ * 
+ * @param {string} itemId;
+ * @param {string} changeColumn;
+ * @param {string} changeString;
+ * @param {string} changeInt;
+ * @param {string} changeDouble;
+ */
 export async function editItemInfo(itemId, changeColumn, changeString =undefined, changeInt = undefined, changeDouble=undefined ) {
     const url = urlBase + "/actions/edit-items/apply";
     const params = {
@@ -275,13 +299,22 @@ export async function editItemInfo(itemId, changeColumn, changeString =undefined
     };
     return await callAPI("POST", url, null, JSON.stringify(params));
 }
-//This links a new player to all teams on a card, or a team to all players on a card. It then links all new player-team combos to the sports card. 
-// If adding a player, send it the playerName and all teams (seperated with "; ") currently on card. If adding a team, send it a team with all players (seperated with "; ") on the card
+/**
+ * This links a new player to all teams on a card, or a team to all players on a card. 
+ * It then links all new player-team combos to the sports card. If adding a player, send
+ * the playerName and all teams (seperated with "; ") currently on card. If adding a 
+ * team, send a team with all players (seperated with "; ") on the card
+ * 
+ * @param {*} itemId 
+ * @param {*} playerNames 
+ * @param {*} teamNames 
+ * @returns 
+ */
 export async function addPlayersAndTeams(itemId, playerNames, teamNames) {
     const url = urlBase + "/actions/addplayersandteam/apply";
     const params = {
         "parameters": {
-            "viewMainTable":  itemId,
+            "viewMainTable": itemId,
             playerNames,
             teamNames,
             "sportsCard": itemId
