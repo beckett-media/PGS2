@@ -1,36 +1,38 @@
-import ImportCsv from '../components/ImportCsv';
-import ImportTable from '../components/ImportTable';
+import Button from "react-bootstrap/Button";
+import ImportCsv from "../components/ImportCsv";
+import ImportTable from "../components/ImportTable";
 import React, { useState } from "react";
-import * as item from '../functions/items';
+import * as item from "../functions/items";
 
 export default function ImportChecklist() {
-
   const [data, setData] = useState();
+  const [columnValidationStatus, setColumnValidationStatus] = useState();
 
   function submitChecklist() {
     item.importDriver(data);
   }
 
-  const [columnValidationStatus, setColumnValidationStatus] = useState()
-    return (
+  return (
+    <div>
       <div>
+        <ImportCsv
+          setData={setData}
+          setColumnValidationStatus={setColumnValidationStatus}
+        />
+      </div>
+      <div>
+        <ImportTable
+          data={data}
+          columnValidationStatus={columnValidationStatus}
+        />
+      </div>
+      {columnValidationStatus?.status ? (
         <div>
-          <ImportCsv
-            setData = {setData}
-            setColumnValidationStatus = {setColumnValidationStatus}
-          />
-        </div>
-        <div>
-          <ImportTable
-            data = {data}
-            columnValidationStatus = {columnValidationStatus}
-          />
-        </div>
-        <div>
-          <button onClick = {submitChecklist}>
+          <Button variant="primary" onClick={submitChecklist} className="mt-4">
             Submit
-          </button>
+          </Button>
         </div>
-      </div> 
-    );
+      ) : null}
+    </div>
+  );
 }
