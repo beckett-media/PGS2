@@ -15,6 +15,7 @@ import Testing from './pages/Testing';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "react-datepicker/dist/react-datepicker.css";
+import Page from './components/Page';
 
 
 export default function App() {
@@ -24,19 +25,21 @@ export default function App() {
   // }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PGSMenu />}>
-          <Route index element={<PGSHome />} />
-          <Route path="import-checklist" element={<ImportChecklist />} />
-          <Route path="search-and-view" element={<SearchAndView />} />
-          <Route path="market-tracking" element={<MarketTracking />} />
-          <Route path="players-teams-testing" element={<TestPlayerTeams />} />
-          <Route path="testing" element={<Testing />} />
-          <Route path="*" element={<NoPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Page>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PGSMenu />}>
+            <Route index element={<PGSHome />} />
+            <Route path="import-checklist" element={<ImportChecklist />} />
+            <Route path="search-and-view" element={<SearchAndView />} />
+            <Route path="market-tracking" element={<MarketTracking />} />
+            <Route path="players-teams-testing" element={<TestPlayerTeams />} />
+            <Route path="testing" element={<Testing />} />
+            <Route path="*" element={<NoPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </Page>
   );
 }
 
