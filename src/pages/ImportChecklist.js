@@ -34,4 +34,3 @@ export default function ImportChecklist() {
       </div> 
     );
 }
-export default ImportChecklist;
