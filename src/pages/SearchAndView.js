@@ -34,7 +34,6 @@ const SearchAndView = () => {
         });
         item.getItemsFromSetSearch(selectedSet)
             .then((viewMainTable) => {
-                console.log(viewMainTable.executionResult.success.returnValue, 'viewMainTable')
                 setTableData(viewMainTable.executionResult.success.returnValue)
             })
     }, [selectedSet])
