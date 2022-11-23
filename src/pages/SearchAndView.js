@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Container } from 'react-bootstrap';
+import SetSearch from '../components/SetSearch';
+import IntesectionSearch from '../components/IntersectionSearch';
 import QueryTable from '../components/QueryTable';
 import SetInfo from '../components/SetInfo';
 import * as sets from '../functions/sets.js';
@@ -28,6 +30,8 @@ const SearchAndView = () => {
     // TODO: Retrieve card data in as a result of queries
     const [tableData, setTableData] = useState();
     const [tableChanges, setTableChanges] = useState({});
+    // Set vs Intersection search
+    const [setSearch, setSetSearch] = useState(true);
     useEffect(() => {
          sets.getSetInfo(selectedSet).then((setInfo) => {
             setInputValues(setInfo)
@@ -44,7 +48,6 @@ const SearchAndView = () => {
             ...inputValues,
             [name]: value,
         });
-        console.log("input", inputValues);
     };
     const handleTableChange = (data, changes) => {
         let tempObj = JSON.parse(JSON.stringify(tableChanges));
@@ -62,7 +65,11 @@ const SearchAndView = () => {
     return (
         <div className="SearchAndView">
             <h1>Search and View</h1>
-            { <Container>
+            { setSearch ?
+             <Container>
+                <SetSearch
+                    setSearch={setSearch}
+                    setSetSearch={setSetSearch}></SetSearch>
                 <SetInfo
                     inputValues={inputValues}
                     handleInputChange={handleInputChange}
@@ -75,6 +82,12 @@ const SearchAndView = () => {
                         "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
                     onChange={handleTableChange}
                 />
+            </Container> :
+            // This is where intersection search will be flused out
+            <Container>
+                <IntesectionSearch
+                    setSearch={setSearch}
+                    setSetSearch={setSetSearch}></IntesectionSearch>
             </Container> }
         </div>
     );

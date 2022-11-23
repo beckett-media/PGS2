@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import SetIntersectionDropdown from "./SetIntersectionDropdown";
+import { Form, Dropdown, Button, InputGroup } from "react-bootstrap";
+import SearchableDropdown from "./SearchableDropdown";
+import * as item from '../functions/items';
+import * as sets from '../functions/sets.js';
+const initialInputValues = {
+    setName: "",
+    setYear: "",
+    setCategory: ""
+}
+export default function SetSearch({setSearch, setSetSearch}) {
+    const[inputValues, setInputValues] = useState(initialInputValues);
+    let categories = [
+        [687027,	"Australian Rules FB"],
+        [185223,	"Baseball"],
+        [185226,	"Basketball"],
+        [367265,	"Boxing"],
+        [681113,	"Cricket"],
+        [366837,	"Figurines"],
+        [185224,	"Football"],
+        [687030,	"Funko"],
+        [186451,	"Golf"],
+        [185225,	"Hockey"],
+        [485146,	"MiscSports"],
+        [475770,	"MMA"],
+        [367307,	"Multisport"],
+        [468286,	"Non-Sports"],
+        [477173,	"Pokemon"],
+        [186450,	"Racing"],
+        [681114,	"Rugby"],
+        [364957,	"Soccer"],
+        [364955,	"Tennis"],
+        [364956,	"Wrestling"]
+    ]
+
+    const handleInputChange = (name, value) => {
+        setInputValues({
+            ...inputValues,
+            [name]: value,
+        });
+    };
+
+    async function handleSubmit(e) {
+        e.preventDefault()
+        let searchResults = await sets.getSets(inputValues.setName, inputValues.setYear, inputValues.setCategory.id)
+        console.log(searchResults)
+    }
+
+  return (
+    <div className="flex">
+        <SetIntersectionDropdown
+        setSearch = {setSearch} 
+        setSetSearch = {setSetSearch}>
+
+        </SetIntersectionDropdown>
+            <Form onSubmit={handleSubmit}>
+                <InputGroup >
+                    <InputGroup.Text>Set Name</InputGroup.Text>
+                    <Form.Control 
+                        type="text" 
+                        placeholder="Enter Set Name"
+                        aria-label="Set Name"
+                        aria-describedby="set-name"
+                        name='setName'
+                        value={inputValues.setName}
+                        onChange={e => { handleInputChange('setName', e.target.value) }} />
+                    <InputGroup.Text>Set Year</InputGroup.Text>
+                    <Form.Control 
+                        type="text" 
+                        placeholder="Enter Set Year"
+                        aria-label="Set year"
+                        aria-describedby="set-year"
+                        name='setYear'
+                        value={inputValues.setYear}
+                        onChange={e => { handleInputChange('setYear', e.target.value) }} />
+                    <InputGroup.Text>Category</InputGroup.Text>
+                    <SearchableDropdown
+                        value={inputValues.setCategory}
+                        handleValueChange={ e => {handleInputChange("setCategory", e) }}
+                        possibleValues={
+                            categories ? categories.map(category => {
+                                return {name:category[1], id:category[0]}
+                            }) : [""]
+                        }
+                    />
+                    <Button variant="primary" type="submit">
+                        Search
+                    </Button>
+                </InputGroup>
+            </Form>
+    </div>
+  );
+};
+
+
