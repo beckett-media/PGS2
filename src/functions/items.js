@@ -217,3 +217,12 @@ export async function importDriver(data) {
     };
     await promiseDeliverer(newSetParams, oldSetParams);
 }
+
+export async function getItemsFromSetSearch(setIDParam, nextPageToken = null) {
+    const params = {"parameters": {"setIDParam": setIDParam}};
+    const functionRID = "ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65";
+    const version = "4.5.2";
+    return apiExecutor(functionRID, version, nextPageToken, JSON.stringify(params));
+    // 
+}
+

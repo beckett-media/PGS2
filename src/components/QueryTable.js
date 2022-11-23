@@ -27,21 +27,17 @@ const QueryTable = ({ data, columnHeaders, onChange }) => {
                     data={data}
                     rowHeaders={true}
                     colHeaders={columnHeaders}
-                    // hiddenColumns={
-                    //     {
-                    //         columns: [0]
-                    //     }
-                    // }
+                    hiddenColumns={
+                        {
+                            columns: [1, 15]
+                        }
+                    }
+                    manualColumnMove={true}
                     multiColumnSorting={true}
-                    height="1000"
+                    height="50vh"
                     licenseKey="non-commercial-and-evaluation"
+                    contextMenu={['hidden_columns_show', 'hidden_columns_hide']}
                     renderAllRows={false}
-                    // columns={[
-                    //     { data: 0 },
-                    //     // skip the second column
-                    //     { data: 2 },
-                    //     { data: 3 }
-                    // ]}
                     // TODO: Format altered cells differently, remove formatting on submission to Foundry
                     // cell={[
                     //     {

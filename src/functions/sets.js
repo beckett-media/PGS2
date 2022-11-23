@@ -7,6 +7,28 @@ const headers = {
 const corsProxy = "https://cors-pgs.herokuapp.com/"
 const urlBase = `${corsProxy}https://beckett.palantirfoundry.com/api/v1/ontologies/${ontologyRID}`;
 
+const categoryToID = {
+    'soccer': 364957,
+    'australian rules fb': 687027,
+    'basketball': 185226,
+    'boxing': 367265,
+    'miscsports': 485146,
+    'non-sports': 468286,
+    'tennis': 364955,
+    'baseball': 185223,
+    'racing': 186450,
+    'rugby': 681114,
+    'hockey': 185225,
+    'golf': 186451,
+    'multisport': 367307,
+    'wrestling': 364956,
+    'cricket': 681113,
+    'mma': 475770,
+    'figurines': 366837,
+    'pokemon': 477173,
+    'football': 185224
+}
+
 async function fetchCall(url, method, headers, body) {
     return fetch(url, {
         method: method,
@@ -63,5 +85,14 @@ export async function getStaticGroups() {
     return apiExecutor(functionRID, version, null, JSON.stringify(params)).then(data => {
         let dataArray = data["executionResult"]["success"]["returnValue"];
         return Object.assign({}, ...dataArray.map(attr => ({[attr["key"]]: attr["value"]})));
+    });
+}
+
+export async function getSets(keywordParam, yearParam, categoryParm) {
+    const params = {"parameters": {"keywordParam": keywordParam, "yearParam": yearParam, "categoryID": categoryParm}};
+    const functionRID = "ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534";
+    const version = "4.3.6";
+    return apiExecutor(functionRID, version, null, JSON.stringify(params)).then(data => {
+        return data["executionResult"]["success"]["returnValue"];
     });
 }

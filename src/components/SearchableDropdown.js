@@ -54,7 +54,12 @@ const SearchableDropdown = ({ value, handleValueChange, possibleValues }) => {
                     {value?.name}
                 </Dropdown.Toggle>
 
-                <Dropdown.Menu as={CustomMenu}>
+                <Dropdown.Menu
+                style={{ 
+                    maxHeight: "20vh", 
+                    overflowY: 'scroll'
+                }}
+                 as={CustomMenu}>
                     {possibleValues?.map((val, i) => {
                         return (
                             <Dropdown.Item eventKey={i} onClick={() => handleValueChange(val)}>{val.name}</Dropdown.Item>

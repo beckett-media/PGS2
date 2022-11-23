@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, InputGroup, Form, Dropdown } from "react-bootstrap";
 import DatePicker from "react-datepicker";
 import SearchableDropdown from './SearchableDropdown';
 import * as sets from '../functions/sets.js';
 
 const SetInfo = ({ inputValues, handleInputChange }) => {
-
+    const [staticSetInfo, setStaticSetInfo] = useState("")
+    useEffect(() => {
+        const getStaticSetInfo = async () => {
+            const staticSetInfoPromise = await sets.getStaticGroups()
+            setStaticSetInfo(staticSetInfoPromise)
+        }
+        getStaticSetInfo()
+    }, [])
     return (
         <div className="SetInfo">
-            <Container>
+         <Container>
                 <h3>Set Info</h3>
                 <Row>
                     <Col>
@@ -83,56 +90,30 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                         </InputGroup>
                     </Col>
                     <Col>
-                        <SearchableDropdown
-                            value={inputValues.setManuf}
-                            handleValueChange={val => { handleInputChange('setManuf', val) }}
-                            // TODO: retrieve actual manufacturers
-                            possibleValues={
-                                [
-                                    {
-                                        name: "A Manufacturer",
-                                        id: "1"
-                                    },
-                                    {
-                                        name: "B Manufacturer",
-                                        id: "2"
-                                    },
-                                    {
-                                        name: "C Manufacturer",
-                                        id: "3"
-                                    },
-                                    {
-                                        name: "D Manufacturer",
-                                        id: "4"
-                                    }
-                                ]
-                            }
-                        />
-                        <SearchableDropdown
-                            value={inputValues.setBrand}
-                            handleValueChange={val => handleInputChange('setBrand', val)}
-                            // TODO: retrieve actual brands
-                            possibleValues={
-                                [
-                                    {
-                                        name: "A Brand",
-                                        id: "1"
-                                    },
-                                    {
-                                        name: "B Brand",
-                                        id: "2"
-                                    },
-                                    {
-                                        name: "C Brand",
-                                        id: "3"
-                                    },
-                                    {
-                                        name: "D Brand",
-                                        id: "4"
-                                    }
-                                ]
-                            }
-                        />
+                        <InputGroup className="mb-3">
+                                <InputGroup.Text id="set-graded-card-desc">Manufacturer</InputGroup.Text>
+                                    <SearchableDropdown
+                                        value={inputValues.setManuf}
+                                        handleValueChange={val => { handleInputChange('setManuf', val) }}
+                                        possibleValues={
+                                        staticSetInfo.manufacturer ? staticSetInfo.manufacturer.map(ssi => {
+                                                return {name:ssi[0], id:ssi[1]}
+                                            }) : [""]
+                                        }
+                                    />
+                        </InputGroup>
+                        <InputGroup className="mb-3">
+                                <InputGroup.Text id="set-graded-card-desc">Brand</InputGroup.Text>
+                                    <SearchableDropdown
+                                        value={inputValues.setBrand}
+                                        handleValueChange={val => handleInputChange('setBrand', val)}
+                                        possibleValues={
+                                            staticSetInfo.brands ? staticSetInfo.brands.map(ssi => {
+                                                return {name:ssi[0], id:ssi[1]}
+                                            }) : [""]
+                                        }
+                                    />
+                        </InputGroup>
                         <InputGroup className="mb-3">
                             <InputGroup.Text id="set-mc-blurb">MC Blurb</InputGroup.Text>
                             <Form.Control
@@ -160,11 +141,10 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                                 onChange={e => { handleInputChange('setBlurb', e.target.value) }}
                             />
                         </InputGroup>
-
                     </Col>
                 </Row>
-            </Container>
-        </div>
+            </Container> 
+        </div> 
     );
 }
 
