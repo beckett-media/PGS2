@@ -42,6 +42,3 @@ export default function App() {
     </Page>
   );
 }
-
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
