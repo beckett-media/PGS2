@@ -7,6 +7,8 @@ import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
 import * as sets from '../functions/sets.js';
 import * as item from '../functions/items';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
 
 const initialInputValues = {
     "setMagDesc": "",
@@ -25,8 +27,7 @@ const initialInputValues = {
 
 const SearchAndView = () => {
     // SetInfo values
-    const [selectedSet, setSelectedSet] = useState("34c5cd0504b4135644ba155a10486d9a");
-    const[inputValues, setInputValues] = useState(initialInputValues);
+    const [inputValues, setInputValues] = useState(initialInputValues);
     // Tables states
     // TODO: Retrieve card data in as a result of queries
     const [tableData, setTableData] = useState();
@@ -58,39 +59,41 @@ const SearchAndView = () => {
     }
     return (
         <div className="SearchAndView">
-            {/* <h1>Search and View</h1> */}
-            { setSearch ?
-             <Container fluid>
-                <SetSearch
-                    setSearch={setSearch}
-                    setSetSearch={setSetSearch}
-                    setSetResultsData = {setSetResultsData}></SetSearch>
-                <div className='setInfo'>
-                   {setResultsData ? <SetResults 
-                                        setInputValues = {setInputValues}
-                                        data ={setResultsData}
-                                        setTableData={setTableData}></SetResults>: null} 
-                    <SetInfo
-                        inputValues={inputValues}
-                        handleInputChange={handleInputChange}
-                    />
-                </div>
-                <QueryTable
-                    data={tableData}
-                    columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
-                        "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
-                        "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
-                        "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
-                    onChange={handleTableChange}
-                />
-            </Container> :
-            // This is where intersection search will be flused out
-            <Container>
+            {setSearch ?
+                <div>
+                    <Row>
+                        <SetSearch
+                            setSearch={setSearch}
+                            setSetSearch={setSetSearch}
+                            setSetResultsData={setSetResultsData}></SetSearch>
+                    </Row>
+                    <Row>
+                        <div className='setInfo'>
+                            {setResultsData ? <SetResults
+                                setInputValues={setInputValues}
+                                data={setResultsData}
+                                setTableData={setTableData}></SetResults> : null}
+                            <SetInfo
+                                inputValues={inputValues}
+                                handleInputChange={handleInputChange}
+                            />
+                        </div>
+                    </Row>
+                    <Row>
+                        <QueryTable
+                            data={tableData}
+                            columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort",
+                                "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
+                                "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
+                                "publishedLowPrice", "runPrint", "serial", "setId", "setYear", "sports", "teamName", "webDescription", "weight"]}
+                            onChange={handleTableChange}
+                        />
+                    </Row>
+                </div> :
                 <IntesectionSearch
                     setSearch={setSearch}
                     setSetSearch={setSetSearch}>
-                </IntesectionSearch>
-            </Container> }
+                </IntesectionSearch>}
         </div>
     );
 }
