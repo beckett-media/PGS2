@@ -35,7 +35,7 @@ const PGSMenu = ({ logout }) => {
           </Navbar.Collapse>
           <Navbar.Collapse className="justify-content-end">
             <NavDropdown title="Options" id="basic-nav-dropdown">
-              <NavDropdown.Item onClick={() => setLogoutModal(true)}>Log Out</NavDropdown.Item>
+              <NavDropdown.Item onClick={() => setLogoutModal(true)} disabled={process.env.REACT_APP_PGS_BEARER_TOKEN}>Log Out</NavDropdown.Item>
             </NavDropdown>
           </Navbar.Collapse>
         </Container>

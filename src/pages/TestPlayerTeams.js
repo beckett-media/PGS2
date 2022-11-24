@@ -1,9 +1,13 @@
 import React, { useState } from "react";
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 import * as items from "../functions/items";
 import PlayerTable from "../components/PlayerTable";
 import TeamTable from "../components/TeamTable";
 
 export default function TestPlayerTeams() {
+  const authToken = useContext(TokenContext);
+
   const [player, setPlayer] = useState("");
   const [team, setTeam] = useState("");
   const [playerData, setPlayerData] = useState();

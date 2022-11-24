@@ -11,10 +11,12 @@ import MarketTracking from './pages/MarketTracking';
 import Login from './pages/Login';
 import NoPage from './pages/NoPage';
 import Testing from './pages/Testing';
+import Page from './components/Page';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
-import Page from './components/Page';
+import { Button } from 'react-bootstrap';
+
 
 export const TokenContext = createContext();
 
@@ -28,32 +30,44 @@ const AppRouter = () => {
     authService.logout();
   };
 
-  if (authService.isPending()) {
-    return <div>Loading...</div>;
-  } else if (!authService.isAuthenticated()) {
-    return <Login login={login} />;
-  } else {
-    console.log('Authenticated..');
-    console.log('Access Token:', authService.getAuthTokens().access_token);
-    return (
-      <TokenContext.Provider value={authService.getAuthTokens().access_token}>
-        <Page>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<PGSMenu logout={logout} />}>
-                <Route index element={<PGSHome />} />
-                <Route path="import-checklist" element={<ImportChecklist />} />
-                <Route path="search-and-view" element={<SearchAndView />} />
-                <Route path="market-tracking" element={<MarketTracking />} />
-                <Route path="players-teams-testing" element={<TestPlayerTeams />} />
-                <Route path="testing" element={<Testing />} />
-                <Route path="*" element={<NoPage />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
-        </Page>
-      </TokenContext.Provider>
-    );
+  const appContent = (
+    <Page>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PGSMenu logout={logout} />}>
+            <Route index element={<PGSHome />} />
+            <Route path="import-checklist" element={<ImportChecklist />} />
+            <Route path="search-and-view" element={<SearchAndView />} />
+            <Route path="market-tracking" element={<MarketTracking />} />
+            <Route path="players-teams-testing" element={<TestPlayerTeams />} />
+            <Route path="testing" element={<Testing />} />
+            <Route path="*" element={<NoPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </Page>
+  );
+
+  // Check if using bearer token as env var or using oauth login
+  if (process.env.REACT_APP_PGS_BEARER_TOKEN) {
+    return appContent;
+  }
+  else {
+    if (authService.isPending()) {
+      return <div>Loading...<br/><Button onClick={logout} variant="link">Click here if stuck loading</Button></div>;
+    } else if (!authService.isAuthenticated()) {
+      return <Login login={login} />;
+    } else {
+      console.log('Authenticated..');
+      console.log('Access Token:', authService.getAuthTokens().access_token);
+      // TODO: check if token is still good -- if not, reauthenticate using refresh token 
+      // (may not be necessary if done when call is made with refresh token)
+      return (
+        <TokenContext.Provider value={authService.getAuthTokens().access_token}>
+          {appContent}
+        </TokenContext.Provider>
+      );
+    }
   }
 };
 
