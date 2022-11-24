@@ -1,10 +1,14 @@
-import Button from "react-bootstrap/Button";
-import ImportCsv from "../components/ImportCsv";
-import ImportTable from "../components/ImportTable";
-import React, { useState } from "react";
-import * as item from "../functions/items";
+import Button from 'react-bootstrap/Button';
+import ImportCsv from '../components/ImportCsv';
+import ImportTable from '../components/ImportTable';
+import React, { useState } from 'react';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
+import * as item from '../functions/items';
 
 export default function ImportChecklist() {
+  const authToken = useContext(TokenContext);
+
   const [data, setData] = useState();
   const [columnValidationStatus, setColumnValidationStatus] = useState();
 
@@ -15,16 +19,10 @@ export default function ImportChecklist() {
   return (
     <div>
       <div>
-        <ImportCsv
-          setData={setData}
-          setColumnValidationStatus={setColumnValidationStatus}
-        />
+        <ImportCsv setData={setData} setColumnValidationStatus={setColumnValidationStatus} />
       </div>
       <div>
-        <ImportTable
-          data={data}
-          columnValidationStatus={columnValidationStatus}
-        />
+        <ImportTable data={data} columnValidationStatus={columnValidationStatus} />
       </div>
       {columnValidationStatus?.status ? (
         <div>

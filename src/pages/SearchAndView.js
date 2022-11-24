@@ -1,28 +1,30 @@
-import { useState, useEffect } from "react";
-import { Container } from "react-bootstrap";
-import SetSearch from "../components/SetSearch";
-import IntesectionSearch from "../components/IntersectionSearch";
-import QueryTable from "../components/QueryTable";
-import SetInfo from "../components/SetInfo";
-import SetResults from "../components/SetResults";
-import * as sets from "../functions/sets.js";
-import * as item from "../functions/items";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
+import { useState, useEffect } from 'react';
+import { Container } from 'react-bootstrap';
+import SetSearch from '../components/SetSearch';
+import IntesectionSearch from '../components/IntersectionSearch';
+import QueryTable from '../components/QueryTable';
+import SetInfo from '../components/SetInfo';
+import SetResults from '../components/SetResults';
+import * as sets from '../functions/sets.js';
+import * as item from '../functions/items';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 
 const initialInputValues = {
-  setMagDesc: "",
-  setBookDesc: "",
-  setWebDesc: "",
-  setDefaultDesc: "",
-  setGradedCardDesc: "",
-  setFlags: "",
-  setTypes: "",
-  setManuf: "",
-  setBrand: "",
-  setMCBlurb: "",
-  setReleaseDate: "",
-  setBlurb: "",
+  setMagDesc: '',
+  setBookDesc: '',
+  setWebDesc: '',
+  setDefaultDesc: '',
+  setGradedCardDesc: '',
+  setFlags: '',
+  setTypes: '',
+  setManuf: '',
+  setBrand: '',
+  setMCBlurb: '',
+  setReleaseDate: '',
+  setBlurb: '',
 };
 
 const SearchAndView = () => {
@@ -35,7 +37,7 @@ const SearchAndView = () => {
   // Set vs Intersection search
   const [setSearch, setSetSearch] = useState(true);
   // Set Results Table
-  const [setResultsData, setSetResultsData] = useState("");
+  const [setResultsData, setSetResultsData] = useState('');
 
   // Change Handlers
   const handleInputChange = (name, value) => {
@@ -54,7 +56,7 @@ const SearchAndView = () => {
     });
     setTableChanges(tempObj);
     setTableData(data);
-    console.log(data, "data");
+    console.log(data, 'data');
     // delete tempObj;
   };
   return (
@@ -77,10 +79,7 @@ const SearchAndView = () => {
                     data={setResultsData}
                     setTableData={setTableData}
                   ></SetResults>
-                  <SetInfo
-                    inputValues={inputValues}
-                    handleInputChange={handleInputChange}
-                  ></SetInfo>
+                  <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
                 </>
               ) : null}
             </div>
@@ -90,36 +89,36 @@ const SearchAndView = () => {
               <QueryTable
                 data={tableData}
                 columnHeaders={[
-                  "attributes",
-                  "baseItemId",
-                  "bookDescription",
-                  "cardNum",
-                  "cardSize",
-                  "cardSort",
-                  "character",
-                  "currentHighPrice",
-                  "currentLowPrice",
-                  "defaultDescription",
-                  "eBayCardDescription",
-                  "factor",
-                  "flags",
-                  "genre",
-                  "gradedCardDescription",
-                  "itemId",
-                  "magDescription",
-                  "percentage",
-                  "playerName",
-                  "prop",
-                  "publishedHighPrice",
-                  "publishedLowPrice",
-                  "runPrint",
-                  "serial",
-                  "setId",
-                  "setYear",
-                  "sports",
-                  "teamName",
-                  "webDescription",
-                  "weight",
+                  'attributes',
+                  'baseItemId',
+                  'bookDescription',
+                  'cardNum',
+                  'cardSize',
+                  'cardSort',
+                  'character',
+                  'currentHighPrice',
+                  'currentLowPrice',
+                  'defaultDescription',
+                  'eBayCardDescription',
+                  'factor',
+                  'flags',
+                  'genre',
+                  'gradedCardDescription',
+                  'itemId',
+                  'magDescription',
+                  'percentage',
+                  'playerName',
+                  'prop',
+                  'publishedHighPrice',
+                  'publishedLowPrice',
+                  'runPrint',
+                  'serial',
+                  'setId',
+                  'setYear',
+                  'sports',
+                  'teamName',
+                  'webDescription',
+                  'weight',
                 ]}
                 onChange={handleTableChange}
               />
@@ -127,10 +126,7 @@ const SearchAndView = () => {
           </Row>
         </div>
       ) : (
-        <IntesectionSearch
-          setSearch={setSearch}
-          setSetSearch={setSetSearch}
-        ></IntesectionSearch>
+        <IntesectionSearch setSearch={setSearch} setSetSearch={setSetSearch}></IntesectionSearch>
       )}
     </div>
   );
