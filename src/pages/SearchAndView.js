@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Container } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
-import IntesectionSearch from '../components/IntersectionSearch';
+import IntersectionSearch from '../components/IntersectionSearch';
 import QueryTable from '../components/QueryTable';
 import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
@@ -9,6 +9,7 @@ import * as sets from '../functions/sets.js';
 import * as item from '../functions/items';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
+import Card from 'react-bootstrap/Card';
 
 const initialInputValues = {
     "setMagDesc": "",
@@ -90,12 +91,14 @@ const SearchAndView = () => {
                             onChange={handleTableChange}
                         /> : null}
                     </Row>
-                </div> :
-                <IntesectionSearch
-                    setSearch={setSearch}
-                    setSetSearch={setSetSearch}>
-                </IntesectionSearch>}
-        </div>
+                </div> : <div>
+                    <IntersectionSearch
+                        setSearch={setSearch}
+                        setSetSearch={setSetSearch}>
+                    </IntersectionSearch>
+                </div>
+            }
+        </div >
     );
 }
 

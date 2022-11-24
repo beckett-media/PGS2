@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Dropdown } from "react-bootstrap";
 export default function SetIntersectionDropdown({setSearch, setSetSearch}) {
     const handleDropdownChange = (e) => {
-        console.log(e.target.outerText)
         if(e.target.outerText === "Set") {
             setSetSearch(true)
         }else {
@@ -10,8 +9,8 @@ export default function SetIntersectionDropdown({setSearch, setSetSearch}) {
         }
     }
   return (
-    <Dropdown onChange={handleDropdownChange}>
-      <Dropdown.Toggle variant="success" id="dropdown-basic">
+    <Dropdown>
+      <Dropdown.Toggle variant="light" id="dropdown-basic">
         {setSearch ? "Set" : "Intersection"}
       </Dropdown.Toggle>
 
