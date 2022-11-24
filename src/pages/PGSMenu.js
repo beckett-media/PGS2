@@ -1,42 +1,41 @@
 import { useState } from 'react';
 import { Nav, Navbar, Container, NavDropdown, Modal, Button } from 'react-bootstrap';
-import { Outlet } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { Outlet, Link } from 'react-router-dom';
 
 const PGSMenu = ({ logout }) => {
-  const navigate = useNavigate();
-
   const [logoutModal, setLogoutModal] = useState(false);
 
   return (
     <>
-      <Navbar bg="light">
-        <Container>
-          <Navbar.Brand onClick={() => navigate('/')}>PGS</Navbar.Brand>
+      <Navbar collapseOnSelect expand="lg" bg="light" variant="light">
+        <Container fluid="md">
+          <Navbar.Brand eventKey="6" as={Link} to="/">
+            PGS
+          </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-auto">
-              <Nav.Link key="import-checklist" onClick={() => navigate('/import-checklist')}>
+              <Nav.Link eventKey="1" as={Link} to="/import-checklist">
                 Import Checklist
               </Nav.Link>
-              <Nav.Link key="search-and-view" onClick={() => navigate('/search-and-view')}>
+              <Nav.Link eventKey="2" as={Link} to="/search-and-view">
                 Search & View
               </Nav.Link>
-              <Nav.Link key="market-tracking" onClick={() => navigate('/market-tracking')}>
+              <Nav.Link eventKey="3" as={Link} to="/market-tracking">
                 Market Tracking
               </Nav.Link>
-              <Nav.Link key="players-teams-testing" onClick={() => navigate('/players-teams-testing')}>
+              <Nav.Link eventKey="4" as={Link} to="/players-teams-testing">
                 Players and Teams Testing
               </Nav.Link>
-              <Nav.Link key="testing" onClick={() => navigate('/testing')}>
+              <Nav.Link eventKey="5" as={Link} to="/testing">
                 Testing
               </Nav.Link>
             </Nav>
-          </Navbar.Collapse>
-          <Navbar.Collapse className="justify-content-end">
-            <NavDropdown title="Options" id="basic-nav-dropdown">
-              <NavDropdown.Item onClick={() => setLogoutModal(true)}>Log Out</NavDropdown.Item>
-            </NavDropdown>
+            <Nav>
+              <NavDropdown title="Options" id="basic-nav-dropdown">
+                <NavDropdown.Item onClick={() => setLogoutModal(true)}>Log Out</NavDropdown.Item>
+              </NavDropdown>
+            </Nav>
           </Navbar.Collapse>
         </Container>
       </Navbar>
