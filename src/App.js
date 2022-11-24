@@ -1,47 +1,34 @@
 import logo from './logo.svg';
 import './App.css';
-import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
-import PGSMenu from './pages/PGSMenu';
-import PGSHome from './pages/PGSHome';
-import ImportChecklist from './pages/ImportChecklist';
-import SearchAndView from './pages/SearchAndView';
-import TestPlayerTeams from './pages/TestPlayerTeams';
-import MarketTracking from './pages/MarketTracking';
-import Login from './pages/Login';
-import NoPage from './pages/NoPage';
-import Testing from './pages/Testing';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "react-datepicker/dist/react-datepicker.css";
-import Page from './components/Page';
+
+import { AuthProvider, AuthService } from "react-oauth2-pkce";
+import AppRouter from './AppRouter';
 
 
-export default function App() {
+const authService = new AuthService({
+  clientId: "ae43d980272dde55d5667051144f2e74",
+  location: window.location,
+  provider: "https://beckett.palantirfoundry.com/multipass/api/oauth2",
+  tokenEndpoint:
+    "https://beckett.palantirfoundry.com/multipass/api/oauth2/token",
+  authorizeEndpoint:
+    "https://beckett.palantirfoundry.com/multipass/api/oauth2/authorize",
+  redirectUri: "http://localhost:3000/",
+  scopes: ["api:read-data", "api:write-data"],
+});
 
-  // if (false) {
-  //   return <Login />
-  // }
+
+
+const App = () => {
 
   return (
-    <Page>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<PGSMenu />}>
-            <Route index element={<PGSHome />} />
-            <Route path="import-checklist" element={<ImportChecklist />} />
-            <Route path="search-and-view" element={<SearchAndView />} />
-            <Route path="market-tracking" element={<MarketTracking />} />
-            <Route path="players-teams-testing" element={<TestPlayerTeams />} />
-            <Route path="testing" element={<Testing />} />
-            <Route path="*" element={<NoPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </Page>
+    <AuthProvider authService={authService}>
+      <AppRouter />
+    </AuthProvider>
   );
 }
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
+export default App;
