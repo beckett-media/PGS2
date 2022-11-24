@@ -69,25 +69,26 @@ const SearchAndView = () => {
                     </Row>
                     <Row>
                         <div className='setInfo'>
-                            {setResultsData ? <SetResults
-                                setInputValues={setInputValues}
-                                data={setResultsData}
-                                setTableData={setTableData}></SetResults> : null}
-                            <SetInfo
-                                inputValues={inputValues}
-                                handleInputChange={handleInputChange}
-                            />
+                            {setResultsData ? <>
+                                <SetResults
+                                    setInputValues={setInputValues}
+                                    data={setResultsData}
+                                    setTableData={setTableData}></SetResults>
+                                <SetInfo
+                                    inputValues={inputValues}
+                                    handleInputChange={handleInputChange}></SetInfo>
+                            </> : null}
                         </div>
                     </Row>
                     <Row>
-                        <QueryTable
+                        {tableData ? <QueryTable
                             data={tableData}
                             columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort",
                                 "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
                                 "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
                                 "publishedLowPrice", "runPrint", "serial", "setId", "setYear", "sports", "teamName", "webDescription", "weight"]}
                             onChange={handleTableChange}
-                        />
+                        /> : null}
                     </Row>
                 </div> :
                 <IntesectionSearch

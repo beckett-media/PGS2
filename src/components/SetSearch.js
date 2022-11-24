@@ -53,58 +53,57 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
 
     return (
         <Container>
-            <Row>
-                <Card>
-                    <Card.Body>
+            <Card>
+                <Card.Body>
+                    <Row className="mb-3">
                         <Col md={1}>
                             <SetIntersectionDropdown
                                 setSearch={setSearch}
                                 setSetSearch={setSetSearch}></SetIntersectionDropdown>
                         </Col>
                         <Col md={{ span: 10 }}><h2 className="text-center">Set Search</h2></Col>
-                    </Card.Body>
-                </Card>
-
-            </Row>
-            <Row>
-                <Col>
-                    <Form onSubmit={handleSubmit}>
-                        <InputGroup >
-                            <InputGroup.Text>Set Name</InputGroup.Text>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter Set Name"
-                                aria-label="Set Name"
-                                aria-describedby="set-name"
-                                name='setName'
-                                value={inputValues.setName}
-                                onChange={e => { handleInputChange('setName', e.target.value) }} />
-                            <InputGroup.Text>Set Year</InputGroup.Text>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter Set Year"
-                                aria-label="Set year"
-                                aria-describedby="set-year"
-                                name='setYear'
-                                value={inputValues.setYear}
-                                onChange={e => { handleInputChange('setYear', e.target.value) }} />
-                            <InputGroup.Text>Category</InputGroup.Text>
-                            <SearchableDropdown
-                                value={inputValues.setCategory}
-                                handleValueChange={e => { handleInputChange("setCategory", e) }}
-                                possibleValues={
-                                    categories ? categories.map(category => {
-                                        return { name: category[1], id: category[0] }
-                                    }) : [""]
-                                }
-                            />
-                            <Button variant="primary" type="submit">
-                                Search
-                            </Button>
-                        </InputGroup>
-                    </Form>
-                </Col>
-            </Row>
+                    </Row>
+                    <Row>
+                        <Col>
+                            <Form onSubmit={handleSubmit}>
+                                <InputGroup >
+                                    <InputGroup.Text>Set Name</InputGroup.Text>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Enter Set Name"
+                                        aria-label="Set Name"
+                                        aria-describedby="set-name"
+                                        name='setName'
+                                        value={inputValues.setName}
+                                        onChange={e => { handleInputChange('setName', e.target.value) }} />
+                                    <InputGroup.Text>Set Year</InputGroup.Text>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Enter Set Year"
+                                        aria-label="Set year"
+                                        aria-describedby="set-year"
+                                        name='setYear'
+                                        value={inputValues.setYear}
+                                        onChange={e => { handleInputChange('setYear', e.target.value) }} />
+                                    <InputGroup.Text>Category</InputGroup.Text>
+                                    <SearchableDropdown
+                                        value={inputValues.setCategory}
+                                        handleValueChange={e => { handleInputChange("setCategory", e) }}
+                                        possibleValues={
+                                            categories ? categories.map(category => {
+                                                return { name: category[1], id: category[0] }
+                                            }) : [""]
+                                        }
+                                    />
+                                    <Button variant="primary" type="submit">
+                                        Search
+                                    </Button>
+                                </InputGroup>
+                            </Form>
+                        </Col>
+                    </Row>
+                </Card.Body>
+            </Card>
         </Container>
     );
 };

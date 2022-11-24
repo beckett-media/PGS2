@@ -7,7 +7,7 @@ const Layout = () => {
 
     return (
         <>
-            <ButtonGroup>
+            <ButtonGroup className="w-100">
                 <Button variant="secondary" onClick={() => navigate('/')}>Home</Button>
                 <Button variant="secondary" onClick={() => navigate('/import-checklist')}>Import Checklist</Button>
                 <Button variant="secondary" onClick={() => navigate('/search-and-view')}>Search and View</Button>
@@ -15,6 +15,7 @@ const Layout = () => {
                 <Button variant="secondary" onClick={() => navigate('/players-teams-testing')}>Players and Teams Testing</Button>
                 <Button variant="secondary" onClick={() => navigate('/testing')}>Testing</Button>
             </ButtonGroup>
+            <div className="mb-5" />
             <Outlet />
         </>
     )
