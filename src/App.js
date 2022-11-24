@@ -17,7 +17,7 @@ const authService = new AuthService({
   authorizeEndpoint:
     "https://beckett.palantirfoundry.com/multipass/api/oauth2/authorize",
   redirectUri: "http://localhost:3000/",
-  scopes: ["api:read-data", "api:write-data"],
+  scopes: ["api:read-data", "api:write-data", "function-executor:execute-function", "function-registry:read-function", "offline_access"],
 });
 
 

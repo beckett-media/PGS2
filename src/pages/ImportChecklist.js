@@ -2,9 +2,13 @@ import Button from "react-bootstrap/Button";
 import ImportCsv from "../components/ImportCsv";
 import ImportTable from "../components/ImportTable";
 import React, { useState } from "react";
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 import * as item from "../functions/items";
 
 export default function ImportChecklist() {
+  const authToken = useContext(TokenContext);
+
   const [data, setData] = useState();
   const [columnValidationStatus, setColumnValidationStatus] = useState();
 

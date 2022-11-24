@@ -9,6 +9,8 @@ const Testing = () => {
   return (
     <div className="Testing">
       <h1>Testing</h1>
+      <p>{(token ? token : "No oauth Token")}</p>
+      <p>{(process.env.REACT_APP_PGS_BEARER_TOKEN ? process.env.REACT_APP_PGS_BEARER_TOKEN : "No Bearer Token")}</p>
       {[...Array(10).keys()].map((_, val) => {
         return <span key={val}> {val} </span>;
       })}
