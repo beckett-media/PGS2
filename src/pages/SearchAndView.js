@@ -36,16 +36,6 @@ const SearchAndView = () => {
     // Set Results Table
     const [setResultsData, setSetResultsData] = useState("")
 
-    useEffect(() => {
-         sets.getSetInfo(selectedSet).then((setInfo) => {
-            setInputValues(setInfo)
-        });
-        item.getItemsFromSetSearch(selectedSet)
-            .then((viewMainTable) => {
-                console.log(viewMainTable.executionResult.success.returnValue, 'viewMainTable')
-                setTableData(viewMainTable.executionResult.success.returnValue)
-            })
-    }, [selectedSet])
     // Change Handlers
     const handleInputChange = (name, value) => {
         setInputValues({
@@ -76,7 +66,10 @@ const SearchAndView = () => {
                     setSetSearch={setSetSearch}
                     setSetResultsData = {setSetResultsData}></SetSearch>
                 <div className='setInfo'>
-                   {setResultsData ? <SetResults data ={setResultsData}></SetResults>: null} 
+                   {setResultsData ? <SetResults 
+                                        setInputValues = {setInputValues}
+                                        data ={setResultsData}
+                                        setTableData={setTableData}></SetResults>: null} 
                     <SetInfo
                         inputValues={inputValues}
                         handleInputChange={handleInputChange}
@@ -95,7 +88,8 @@ const SearchAndView = () => {
             <Container>
                 <IntesectionSearch
                     setSearch={setSearch}
-                    setSetSearch={setSetSearch}></IntesectionSearch>
+                    setSetSearch={setSetSearch}>
+                </IntesectionSearch>
             </Container> }
         </div>
     );
