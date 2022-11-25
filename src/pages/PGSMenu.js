@@ -1,24 +1,68 @@
-import { ButtonGroup, Button } from "react-bootstrap";
-import { Outlet, Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useState } from 'react';
+import { Nav, Navbar, Container, NavDropdown, Modal, Button } from 'react-bootstrap';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 
-const Layout = () => {
-    const navigate = useNavigate();
+const PGSMenu = ({ logout }) => {
+  const currentEndpoint = useLocation().pathname;
+  const [logoutModal, setLogoutModal] = useState(false);
 
-    return (
-        <>
-            <ButtonGroup className="w-100">
-                <Button variant="secondary" onClick={() => navigate('/')}>Home</Button>
-                <Button variant="secondary" onClick={() => navigate('/import-checklist')}>Import Checklist</Button>
-                <Button variant="secondary" onClick={() => navigate('/search-and-view')}>Search and View</Button>
-                <Button variant="secondary" onClick={() => navigate('/market-tracking')}>Market Tracking</Button>
-                <Button variant="secondary" onClick={() => navigate('/players-teams-testing')}>Players and Teams Testing</Button>
-                <Button variant="secondary" onClick={() => navigate('/testing')}>Testing</Button>
-            </ButtonGroup>
-            <div className="mb-5" />
-            <Outlet />
-        </>
-    )
+  return (
+    <>
+      <Navbar collapseOnSelect expand="lg" bg="light" variant="light">
+        <Container fluid="md">
+          <Navbar.Brand key='home' eventKey="/" as={Link} to="/">
+            PGS
+          </Navbar.Brand>
+          <Navbar.Toggle aria-controls="basic-navbar-nav" />
+          <Navbar.Collapse id="basic-navbar-nav">
+            <Nav className="me-auto" activeKey={currentEndpoint}>
+              <Nav.Link key='import-checklist' eventKey="/import-checklist" as={Link} to="/import-checklist">
+                Import Checklist
+              </Nav.Link>
+              <Nav.Link key='search-and-view' eventKey="/search-and-view" as={Link} to="/search-and-view">
+                Search & View
+              </Nav.Link>
+              <Nav.Link key='market-tracking' eventKey="/market-tracking" as={Link} to="/market-tracking">
+                Market Tracking
+              </Nav.Link>
+              <Nav.Link key='players-teams-testing' eventKey="/players-teams-testing" as={Link} to="/players-teams-testing">
+                Players and Teams Testing
+              </Nav.Link>
+              <Nav.Link key='testing' eventKey="/testing" as={Link} to="/testing">
+                Testing
+              </Nav.Link>
+            </Nav>
+            <Nav>
+              <NavDropdown title="Options" id="basic-nav-dropdown">
+                <NavDropdown.Item
+                  onClick={() => setLogoutModal(true)}
+                  disabled={process.env.REACT_APP_PGS_BEARER_TOKEN}
+                >
+                  Log Out
+                </NavDropdown.Item>
+              </NavDropdown>
+            </Nav>
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
+
+      <Modal show={logoutModal} onHide={() => setLogoutModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Log Out</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>Are you sure you want to log out?</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setLogoutModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={logout}>
+            Log Out
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      <Outlet />
+    </>
+  );
 };
 
-export default Layout;
+export default PGSMenu;

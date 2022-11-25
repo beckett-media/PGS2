@@ -9,34 +9,36 @@ import * as sets from '../functions/sets.js';
 import * as item from '../functions/items';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 import Card from 'react-bootstrap/Card';
 
 const initialInputValues = {
-    "setMagDesc": "",
-    "setBookDesc": "",
-    "setWebDesc": "",
-    "setDefaultDesc": "",
-    "setGradedCardDesc": "",
-    "setFlags": "",
-    "setTypes": "",
-    "setManuf": "",
-    "setBrand": "",
-    "setMCBlurb": "",
-    "setReleaseDate": "",
-    "setBlurb": ""
-}
+  setMagDesc: '',
+  setBookDesc: '',
+  setWebDesc: '',
+  setDefaultDesc: '',
+  setGradedCardDesc: '',
+  setFlags: '',
+  setTypes: '',
+  setManuf: '',
+  setBrand: '',
+  setMCBlurb: '',
+  setReleaseDate: '',
+  setBlurb: '',
+};
 
 const SearchAndView = () => {
-    // SetInfo values
-    const [inputValues, setInputValues] = useState(initialInputValues);
-    // Tables states
-    // TODO: Retrieve card data in as a result of queries
-    const [tableData, setTableData] = useState();
-    const [tableChanges, setTableChanges] = useState({});
-    // Set vs Intersection search
-    const [setSearch, setSetSearch] = useState(true);
-    // Set Results Table
-    const [setResultsData, setSetResultsData] = useState("")
+  // SetInfo values
+  const [inputValues, setInputValues] = useState(initialInputValues);
+  // Tables states
+  // TODO: Retrieve card data in as a result of queries
+  const [tableData, setTableData] = useState();
+  const [tableChanges, setTableChanges] = useState({});
+  // Set vs Intersection search
+  const [setSearch, setSetSearch] = useState(true);
+  // Set Results Table
+  const [setResultsData, setSetResultsData] = useState('');
 
     // Change Handlers
     const handleInputChange = (name, value) => {
