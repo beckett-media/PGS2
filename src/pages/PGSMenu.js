@@ -1,33 +1,34 @@
 import { useState } from 'react';
 import { Nav, Navbar, Container, NavDropdown, Modal, Button } from 'react-bootstrap';
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 
 const PGSMenu = ({ logout }) => {
+  const currentEndpoint = useLocation().pathname;
   const [logoutModal, setLogoutModal] = useState(false);
 
   return (
     <>
       <Navbar collapseOnSelect expand="lg" bg="light" variant="light">
         <Container fluid="md">
-          <Navbar.Brand eventKey="6" as={Link} to="/">
+          <Navbar.Brand key='home' eventKey="/" as={Link} to="/">
             PGS
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="me-auto">
-              <Nav.Link eventKey="1" as={Link} to="/import-checklist">
+            <Nav className="me-auto" activeKey={currentEndpoint}>
+              <Nav.Link key='import-checklist' eventKey="/import-checklist" as={Link} to="/import-checklist">
                 Import Checklist
               </Nav.Link>
-              <Nav.Link eventKey="2" as={Link} to="/search-and-view">
+              <Nav.Link key='search-and-view' eventKey="/search-and-view" as={Link} to="/search-and-view">
                 Search & View
               </Nav.Link>
-              <Nav.Link eventKey="3" as={Link} to="/market-tracking">
+              <Nav.Link key='market-tracking' eventKey="/market-tracking" as={Link} to="/market-tracking">
                 Market Tracking
               </Nav.Link>
-              <Nav.Link eventKey="4" as={Link} to="/players-teams-testing">
+              <Nav.Link key='players-teams-testing' eventKey="/players-teams-testing" as={Link} to="/players-teams-testing">
                 Players and Teams Testing
               </Nav.Link>
-              <Nav.Link eventKey="5" as={Link} to="/testing">
+              <Nav.Link key='testing' eventKey="/testing" as={Link} to="/testing">
                 Testing
               </Nav.Link>
             </Nav>
