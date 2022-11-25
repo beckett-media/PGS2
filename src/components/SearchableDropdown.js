@@ -62,7 +62,7 @@ const SearchableDropdown = ({ value, handleValueChange, possibleValues }) => {
                  as={CustomMenu}>
                     {possibleValues?.map((val, i) => {
                         return (
-                            <Dropdown.Item eventKey={i} onClick={() => handleValueChange(val)}>{val.name}</Dropdown.Item>
+                            <Dropdown.Item key={val.name + i} eventKey={i} onClick={() => handleValueChange(val)}>{val.name}</Dropdown.Item>
                         )
                     })}
                 </Dropdown.Menu>

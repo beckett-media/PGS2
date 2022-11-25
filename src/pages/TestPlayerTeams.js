@@ -17,7 +17,6 @@ export default function TestPlayerTeams() {
 
   function handleSearch(event) {
     event.preventDefault();
-
     const player = event.target.player.value;
     const team = event.target.team.value;
 
