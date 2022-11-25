@@ -17,7 +17,6 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Button } from 'react-bootstrap';
 
-
 export const TokenContext = createContext();
 
 const AppRouter = () => {
@@ -51,21 +50,26 @@ const AppRouter = () => {
   // Check if using bearer token as env var or using oauth login
   if (process.env.REACT_APP_PGS_BEARER_TOKEN) {
     return appContent;
-  }
-  else {
+  } else {
     if (authService.isPending()) {
-      return <div>Loading...<br/><Button onClick={logout} variant="link">Click here if stuck loading</Button></div>;
+      return (
+        <div>
+          Loading...
+          <br />
+          <Button onClick={logout} variant="link">
+            Click here if stuck loading
+          </Button>
+        </div>
+      );
     } else if (!authService.isAuthenticated()) {
       return <Login login={login} />;
     } else {
       console.log('Authenticated..');
       console.log('Access Token:', authService.getAuthTokens().access_token);
-      // TODO: check if token is still good -- if not, reauthenticate using refresh token 
+      // TODO: check if token is still good -- if not, reauthenticate using refresh token
       // (may not be necessary if done when call is made with refresh token)
       return (
-        <TokenContext.Provider value={authService.getAuthTokens().access_token}>
-          {appContent}
-        </TokenContext.Provider>
+        <TokenContext.Provider value={authService.getAuthTokens().access_token}>{appContent}</TokenContext.Provider>
       );
     }
   }

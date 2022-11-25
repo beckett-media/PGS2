@@ -1,11 +1,10 @@
-const ontologyRID =
-  "ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97";
+const ontologyRID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const bearerToken = process.env.REACT_APP_PGS_BEARER_TOKEN;
 const headers = {
-  "Content-Type": "application/json",
+  'Content-Type': 'application/json',
   Authorization: `Bearer ${bearerToken}`,
 };
-const corsProxy = "https://cors-pgs.herokuapp.com/";
+const corsProxy = 'https://cors-pgs.herokuapp.com/';
 const urlBase = `${corsProxy}https://beckett.palantirfoundry.com/api/v1/ontologies/${ontologyRID}`;
 
 async function fetchCall(url, method, headers, body) {
@@ -34,15 +33,15 @@ function apiExecutor(functionRID, version, nextPageToken, body = null) {
   if (nextPageToken) {
     urlExecutor += `?pageToken=${nextPageToken}`;
   }
-  return fetchCall(urlExecutor, "POST", headers, body);
+  return fetchCall(urlExecutor, 'POST', headers, body);
 }
 
 export async function getPricesRaw(nextPageToken = null) {
-  const url = urlBase + "/objects/RegularPricesRaw";
-  return await callAPI("GET", url, nextPageToken);
+  const url = urlBase + '/objects/RegularPricesRaw';
+  return await callAPI('GET', url, nextPageToken);
 }
 
 export async function getPricesRawCoin(nextPageToken = null) {
-  const url = urlBase + "/objects/RegularPricesRawCoin";
-  return await callAPI("GET", url, nextPageToken);
+  const url = urlBase + '/objects/RegularPricesRawCoin';
+  return await callAPI('GET', url, nextPageToken);
 }
