@@ -188,7 +188,7 @@ export async function changeEbayLinkValidationStatus(ebayLinkID, validationStatu
       validation_status: validationStatus,
     },
   };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 /**
@@ -214,5 +214,5 @@ export async function changeEbayLinkGrade(ebayLinkID, grade = null, gradedBy = n
   if (itemID) {
     params.parameters.new_item = itemID;
   }
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
