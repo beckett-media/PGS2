@@ -8,42 +8,40 @@ const PGSMenu = ({ logout }) => {
 
   return (
     <>
-      <Navbar collapseOnSelect expand="lg" bg="light" variant="light">
-        <Container fluid="md">
-          <Navbar.Brand key='home' eventKey="/" as={Link} to="/">
-            PGS
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="me-auto" activeKey={currentEndpoint}>
-              <Nav.Link key='import-checklist' eventKey="/import-checklist" as={Link} to="/import-checklist">
-                Import Checklist
-              </Nav.Link>
-              <Nav.Link key='search-and-view' eventKey="/search-and-view" as={Link} to="/search-and-view">
-                Search & View
-              </Nav.Link>
-              <Nav.Link key='market-tracking' eventKey="/market-tracking" as={Link} to="/market-tracking">
-                Market Tracking
-              </Nav.Link>
-              <Nav.Link key='players-teams-testing' eventKey="/players-teams-testing" as={Link} to="/players-teams-testing">
-                Players and Teams Testing
-              </Nav.Link>
-              <Nav.Link key='testing' eventKey="/testing" as={Link} to="/testing">
-                Testing
-              </Nav.Link>
-            </Nav>
-            <Nav>
-              <NavDropdown title="Options" id="basic-nav-dropdown">
-                <NavDropdown.Item
-                  onClick={() => setLogoutModal(true)}
-                  disabled={process.env.REACT_APP_PGS_BEARER_TOKEN}
-                >
-                  Log Out
-                </NavDropdown.Item>
-              </NavDropdown>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
+      <Navbar collapseOnSelect expand="lg" bg="light" variant="light" className="px-3">
+        <Navbar.Brand key='home' as={Link} to="/">
+          PGS
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        <Navbar.Collapse id="basic-navbar-nav">
+          <Nav className="me-auto" activeKey={currentEndpoint}>
+            <Nav.Link key='import-checklist' as={Link} to="/import-checklist">
+              Import Checklist
+            </Nav.Link>
+            <Nav.Link key='search-and-view' as={Link} to="/search-and-view">
+              Search & View
+            </Nav.Link>
+            <Nav.Link key='market-tracking' as={Link} to="/market-tracking">
+              Market Tracking
+            </Nav.Link>
+            <Nav.Link key='players-teams-testing' as={Link} to="/players-teams-testing">
+              Players and Teams Testing
+            </Nav.Link>
+            <Nav.Link key='testing' as={Link} to="/testing">
+              Testing
+            </Nav.Link>
+          </Nav>
+          <Nav>
+            <NavDropdown title="Options" id="basic-nav-dropdown">
+              <NavDropdown.Item
+                onClick={() => setLogoutModal(true)}
+                disabled={process.env.REACT_APP_PGS_BEARER_TOKEN}
+              >
+                Log Out
+              </NavDropdown.Item>
+            </NavDropdown>
+          </Nav>
+        </Navbar.Collapse>
       </Navbar>
 
       <Modal show={logoutModal} onHide={() => setLogoutModal(false)}>

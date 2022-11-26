@@ -11,7 +11,7 @@ import { Container } from 'react-bootstrap';
 const initialInputValues = {
     setName: "",
     setYear: "",
-    setCategory: ""
+    setCategory: "Baseball"
 }
 export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }) {
     const [inputValues, setInputValues] = useState(initialInputValues);
@@ -36,7 +36,7 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
         [364957, "Soccer"],
         [364955, "Tennis"],
         [364956, "Wrestling"]
-    ]
+    ].sort((a,b) => (a[1] > b[1]) ? 1 : ((b[1] > a[1]) ? -1 : 0))
 
     const handleInputChange = (name, value) => {
         setInputValues({
@@ -52,7 +52,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
     }
 
     return (
-        <Container>
+        <>
+        <div className="w-75 mx-auto mt-5">
             <Card>
                 <Card.Body>
                     <Row className="mb-3">
@@ -61,7 +62,6 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
                                 setSearch={setSearch}
                                 setSetSearch={setSetSearch}></SetIntersectionDropdown>
                         </Col>
-                        <Col md={{ span: 10 }}><h2 className="text-center">Set Search</h2></Col>
                     </Row>
                     <Row>
                         <Col>
@@ -104,7 +104,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
                     </Row>
                 </Card.Body>
             </Card>
-        </Container>
+        </div>
+        </>
     );
 };
 

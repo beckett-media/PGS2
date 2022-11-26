@@ -31,16 +31,16 @@ const AppRouter = () => {
 
   const appContent = (
     <Page>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<PGSMenu logout={logout} />}>
-            <Route index element={<PGSHome />} />
-            <Route path="import-checklist" element={<ImportChecklist />} />
-            <Route path="search-and-view" element={<SearchAndView />} />
-            <Route path="market-tracking" element={<MarketTracking />} />
-            <Route path="players-teams-testing" element={<TestPlayerTeams />} />
-            <Route path="testing" element={<Testing />} />
-            <Route path="*" element={<NoPage />} />
+      <BrowserRouter className="h-100 d-flex">
+        <Routes className="h-100 d-flex">
+          <Route path="/" element={<PGSMenu logout={logout} />} className="h-100 d-flex">
+            <Route index element={<PGSHome />} className="h-100" />
+            <Route path="import-checklist" element={<ImportChecklist />} className="h-100" />
+            <Route path="search-and-view" element={<SearchAndView />} className="h-100" />
+            <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
+            <Route path="players-teams-testing" element={<TestPlayerTeams />} className="h-100" />
+            <Route path="testing" element={<Testing />} className="h-100" />
+            <Route path="*" element={<NoPage />} className="h-100" />
           </Route>
         </Routes>
       </BrowserRouter>

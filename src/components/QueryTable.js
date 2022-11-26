@@ -6,7 +6,7 @@ import { useRef } from 'react';
 // register Handsontable's modules
 registerAllModules();
 
-const QueryTable = ({ data, columnHeaders, onChange }) => {
+const QueryTable = ({ data, columnHeaders, onChange, height }) => {
     const hotRef = useRef(null);
 
 
@@ -18,43 +18,41 @@ const QueryTable = ({ data, columnHeaders, onChange }) => {
         }
     }
 
-    return (
-        <div className="SearchAndView">
-            <h3>Items</h3>
-            {data ?
-                <HotTable
-                    ref={hotRef}
-                    data={data}
-                    rowHeaders={true}
-                    colHeaders={columnHeaders}
-                    hiddenColumns={
-                        {
-                            columns: [1, 15]
-                        }
+    return (<>
+        {data ?
+            <HotTable
+                ref={hotRef}
+                data={data}
+                rowHeaders={true}
+                colHeaders={columnHeaders}
+                hiddenColumns={
+                    {
+                        columns: [1, 5, 15, 24, 25]
                     }
-                    manualColumnMove={true}
-                    multiColumnSorting={true}
-                    height="50vh"
-                    licenseKey="non-commercial-and-evaluation"
-                    contextMenu={['hidden_columns_show', 'hidden_columns_hide']}
-                    renderAllRows={false}
-                    // TODO: Format altered cells differently, remove formatting on submission to Foundry
-                    // cell={[
-                    //     {
-                    //         row: 0,
-                    //         col: 0,
-                    //         className: 'custom-cell',
-                    //     }
-                    // ]}
+                }
+                manualColumnMove={true}
+                multiColumnSorting={true}
+                height={height}
+                licenseKey="non-commercial-and-evaluation"
+                contextMenu={['hidden_columns_show', 'hidden_columns_hide']}
+                renderAllRows={false}
+                // TODO: Format altered cells differently, remove formatting on submission to Foundry
+                // cell={[
+                //     {
+                //         row: 0,
+                //         col: 0,
+                //         className: 'custom-cell',
+                //     }
+                // ]}
 
-                    afterChange={(changes, source) => {
-                        if (source === "edit") {
-                            handleChange(changes)
-                        }
-                    }}
-                />
-                : null}
-        </div>
+                afterChange={(changes, source) => {
+                    if (source === "edit") {
+                        handleChange(changes)
+                    }
+                }}
+            />
+            : <div className="h-100 w-100" style={{"backgroundColor":"#888888"}}><p>Loading data</p></div>}
+    </>
     );
 };
 
