@@ -61,9 +61,9 @@ const SearchAndView = () => {
         // delete tempObj;
     }
     return (
-        <div className="SearchAndView d-flex flex-grow-1" style={{"flex-direction":"column"}}>
+        <div className="SearchAndView d-flex flex-grow-1" style={{"flexDirection":"column"}}>
             {setSearch ?
-                <div className='d-flex flex-grow-1' style={{"flex-direction":"column"}}>
+                <div className='d-flex flex-grow-1' style={{"flexDirection":"column"}}>
                     <Row>
                         <SetSearch
                             setSearch={setSearch}

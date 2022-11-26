@@ -51,7 +51,7 @@ const QueryTable = ({ data, columnHeaders, onChange, height }) => {
                     }
                 }}
             />
-            : <div className="h-100 w-100" style={{"background-color":"#888888"}}><p>Loading data</p></div>}
+            : <div className="h-100 w-100" style={{"backgroundColor":"#888888"}}><p>Loading data</p></div>}
     </>
     );
 };

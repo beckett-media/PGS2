@@ -75,7 +75,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
   }
   return (
     <Col className="d-flex flex-grow-1" style={{ 'flex-direction': 'column' }}>
-      <Row className={'m-0' + (!query ? 'w-100 mx-auto mt-5' : 'w-100')}>
+      <Row className={'m-0' + (!query ? ' mx-auto mt-5' : ' w-100')}>
         <Card>
           <Card.Body>
             <Row className="justify-content-between m-0">
