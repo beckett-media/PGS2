@@ -6,7 +6,7 @@ import { useRef } from 'react';
 // register Handsontable's modules
 registerAllModules();
 
-const QueryTable = ({ data, columnHeaders, onChange }) => {
+const QueryTable = ({ data, columnHeaders, onChange, height }) => {
     const hotRef = useRef(null);
 
 
@@ -27,12 +27,12 @@ const QueryTable = ({ data, columnHeaders, onChange }) => {
                 colHeaders={columnHeaders}
                 hiddenColumns={
                     {
-                        columns: [1, 15]
+                        columns: [1, 5, 15, 24, 25]
                     }
                 }
                 manualColumnMove={true}
                 multiColumnSorting={true}
-                height="50vh"
+                height={height}
                 licenseKey="non-commercial-and-evaluation"
                 contextMenu={['hidden_columns_show', 'hidden_columns_hide']}
                 renderAllRows={false}
@@ -51,7 +51,7 @@ const QueryTable = ({ data, columnHeaders, onChange }) => {
                     }
                 }}
             />
-            : <div className="h-100 w-100" style={{"background-color":"#888888"}}><p>dummy pricing table</p></div>}
+            : <div className="h-100 w-100" style={{"background-color":"#888888"}}><p>Loading data</p></div>}
     </>
     );
 };

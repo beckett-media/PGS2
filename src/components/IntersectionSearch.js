@@ -23,6 +23,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
   const [query, setQuery] = useState(false);
   const [error, setError] = useState(false);
   const [nextId, setNextId] = useState(0);
+  const [tableData, setTableData] = useState("")
   const handleDropdownChange = (e) => {
     handleInputChange('termType', e.target.outerText);
   };
@@ -51,8 +52,10 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
     if (!terms.length) return;
     if (!query) {
       items.intersectionSearchDriver(terms).then((res) => {
-        console.log(res);
+        setTableData(res)
       });
+    }else {
+        setTableData("")
     }
     setQuery(!query);
   }
@@ -199,7 +202,14 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
           <Fade in={query}>
             <Card>
               <Card.Body>
-                <QueryTable />
+                 <QueryTable
+                    data={tableData}
+                    columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
+                        "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
+                        "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
+                        "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
+                    height={"75vh"}
+                    />
               </Card.Body>
             </Card>
           </Fade>

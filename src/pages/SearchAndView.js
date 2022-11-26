@@ -86,11 +86,12 @@ const SearchAndView = () => {
                     <Row>
                         {tableData ? <QueryTable
                             data={tableData}
-                            columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort",
+                            columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
                                 "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
                                 "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
-                                "publishedLowPrice", "runPrint", "serial", "setId", "setYear", "sports", "teamName", "webDescription", "weight"]}
+                                "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
                             onChange={handleTableChange}
+                            height={"50vh"}
                         /> : null}
                     </Row>
                 </div> :
