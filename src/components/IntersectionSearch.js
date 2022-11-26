@@ -21,6 +21,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
   const [terms, setTerms] = useState([]);
   const [query, setQuery] = useState(false);
   const [error, setError] = useState(false);
+  const [nextId, setNextId] = useState(0);
   const handleDropdownChange = (e) => {
     handleInputChange('termType', e.target.outerText)
   }
@@ -35,7 +36,8 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
     if ((inputValues['termType'] === "Query For") || (!inputValues['term'])) {
       setError(true);
     } else {
-      setTerms([...terms, inputValues])
+      setTerms([...terms, { ...inputValues, "id": nextId }]);
+      setNextId(nextId + 1);
       setInputValues({
         ...inputValues,
         "termType": initialInputValues["termType"],
@@ -47,6 +49,14 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
     e.preventDefault()
     if (!terms.length && !terms.length) return;
     setQuery(!query);
+  }
+  async function handleDeleteTerm(theId) {
+    const copyTerms = [...terms]
+    let i = terms.findIndex((element) => (element["id"] === theId));
+    delete copyTerms[i]
+    setTerms(copyTerms.filter(element => {
+      return element !== null;
+    }));
   }
   async function handleSave(e) {
     e.preventDefault()
@@ -80,7 +90,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
                 <Row className="mt-3">
                   <div>
                     <div>
-                      {terms.map((term) => (<Badge className="m-1" text="dark" bg="light" key={term['term']}>{term.inclusive ? "Inc: " : "Exc: "}{term['termType'] + ": " + term['term']}</Badge>))}
+                      {terms.map((term) => (<Badge className="m-1" text="dark" bg="light" key={term['id']}>{term.inclusive ? "Inc: " : "Exc: "}{term['termType'] + ": " + term['term']}</Badge>))}
                     </div>
                   </div>
                 </Row>
@@ -143,7 +153,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
                     <div>
                       <h5>Query Terms</h5>
                       <div>
-                        {terms.map((term) => (<Badge className="m-1" bg={term.inclusive ? "success" : "danger"} key={term['term']}>{term.inclusive ? "Inc: " : "Exc: "}{term['termType'] + ": " + term['term']}</Badge>))}
+                        {terms.map((term) => (<Badge onClick={(e) => { e.preventDefault(); handleDeleteTerm(term['id']) }} className="m-1" bg={term["inclusive"] ? "success" : "danger"} key={term['term']}>{term.inclusive ? "Inc: " : "Exc: "}{term['termType'] + ": " + term['term']}</Badge>))}
                       </div>
                     </div>
                     <div className="mt-3 d-flex" style={{ "flex-direction": "column" }}>
