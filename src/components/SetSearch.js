@@ -52,7 +52,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
     }
 
     return (
-        <Container>
+        <>
+        <div className="w-75 mx-auto">
             <Card>
                 <Card.Body>
                     <Row className="mb-3">
@@ -61,7 +62,6 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
                                 setSearch={setSearch}
                                 setSetSearch={setSetSearch}></SetIntersectionDropdown>
                         </Col>
-                        <Col md={{ span: 10 }}><h2 className="text-center">Set Search</h2></Col>
                     </Row>
                     <Row>
                         <Col>
@@ -104,7 +104,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
                     </Row>
                 </Card.Body>
             </Card>
-        </Container>
+        </div>
+        </>
     );
 };
 

@@ -17,7 +17,7 @@ export default function ImportChecklist() {
   }
 
   return (
-    <div>
+    <div className="w-75 mx-auto">
       <div>
         <ImportCsv setData={setData} setColumnValidationStatus={setColumnValidationStatus} />
       </div>

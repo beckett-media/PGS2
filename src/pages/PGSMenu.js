@@ -8,27 +8,27 @@ const PGSMenu = ({ logout }) => {
 
   return (
     <>
-      <Navbar collapseOnSelect expand="lg" bg="light" variant="light">
+      <Navbar collapseOnSelect expand="lg" bg="light" variant="light" className="mb-5">
         <Container fluid="md">
-          <Navbar.Brand key='home' eventKey="/" as={Link} to="/">
+          <Navbar.Brand key='home' as={Link} to="/">
             PGS
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-auto" activeKey={currentEndpoint}>
-              <Nav.Link key='import-checklist' eventKey="/import-checklist" as={Link} to="/import-checklist">
+              <Nav.Link key='import-checklist' as={Link} to="/import-checklist">
                 Import Checklist
               </Nav.Link>
-              <Nav.Link key='search-and-view' eventKey="/search-and-view" as={Link} to="/search-and-view">
+              <Nav.Link key='search-and-view' as={Link} to="/search-and-view">
                 Search & View
               </Nav.Link>
-              <Nav.Link key='market-tracking' eventKey="/market-tracking" as={Link} to="/market-tracking">
+              <Nav.Link key='market-tracking' as={Link} to="/market-tracking">
                 Market Tracking
               </Nav.Link>
-              <Nav.Link key='players-teams-testing' eventKey="/players-teams-testing" as={Link} to="/players-teams-testing">
+              <Nav.Link key='players-teams-testing' as={Link} to="/players-teams-testing">
                 Players and Teams Testing
               </Nav.Link>
-              <Nav.Link key='testing' eventKey="/testing" as={Link} to="/testing">
+              <Nav.Link key='testing' as={Link} to="/testing">
                 Testing
               </Nav.Link>
             </Nav>

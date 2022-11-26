@@ -47,7 +47,7 @@ export default function TestPlayerTeams() {
   }
 
   return (
-    <div>
+    <div className='w-75 mx-auto'>
       <Card className="my-4">
         <Card.Body>
           <Form className="mb-4" onSubmit={handleSearch}>
