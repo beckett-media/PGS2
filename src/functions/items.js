@@ -70,17 +70,17 @@ function apiExecutor(functionRID, version, nextPageToken, body = null) {
 
 export async function getItemsBase(nextPageToken = null) {
   const url = urlBase + '/objects/RegularItemsBase';
-  return await callAPI('GET', url, nextPageToken);
+  return callAPI('GET', url, nextPageToken);
 }
 
 export async function getViewMainTable(nextPageToken = null) {
   const url = urlBase + '/objects/RegularViewMainTable';
-  return await callAPI('GET', url, nextPageToken);
+  return callAPI('GET', url, nextPageToken);
 }
 
 export async function getItemsSportsCard(nextPageToken = null) {
   const url = urlBase + '/objects/RegularItemsSportsCard';
-  return await callAPI('GET', url, nextPageToken);
+  return callAPI('GET', url, nextPageToken);
 }
 
 export async function getTeamsBasedOnTeamName(nextPageToken = null, teamName) {
@@ -124,13 +124,13 @@ function rowParamsHelper(row, header) {
 async function importItems(rowParams) {
   const url = urlBase + '/actions/import-card-string/apply';
   const params = { parameters: rowParams };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 async function importThreeItems(rowParams) {
   const url = urlBase + '/actions/import-three-cards/apply';
   const params = { parameters: rowParams };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 function modifyParams(paramsArray) {
@@ -221,7 +221,7 @@ export async function importDriver(data) {
 export async function getItemsFromSetSearch(setIDParam, nextPageToken = null) {
   const params = { parameters: { setIDParam: setIDParam } };
   const functionRID = 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65';
-  const version = '4.5.2';
+  const version = '4.6.2';
   return apiExecutor(functionRID, version, nextPageToken, JSON.stringify(params));
 }
 
@@ -233,7 +233,7 @@ export async function getItemsFromSetSearch(setIDParam, nextPageToken = null) {
 export async function addPlayer(playerName) {
   const url = urlBase + '/actions/add-player/apply';
   const params = { parameters: { playerName } };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 /**
@@ -244,7 +244,7 @@ export async function addPlayer(playerName) {
 export async function addTeam(teamName) {
   const url = urlBase + '/actions/add-team/apply';
   const params = { parameters: { teamName } };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 /**
@@ -261,7 +261,7 @@ export async function addStaticGroups(groupName, newStaticGroup) {
       newStaticGroup,
     },
   };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 
 /**
@@ -303,7 +303,7 @@ export async function editItemInfo(
       changeDouble,
     },
   };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
 }
 /**
  * This links a new player to all teams on a card, or a team to all players on a card.
@@ -326,5 +326,124 @@ export async function addPlayersAndTeams(itemId, playerNames, teamNames) {
       sportsCard: itemId,
     },
   };
-  return await callAPI('POST', url, null, JSON.stringify(params));
+  return callAPI('POST', url, null, JSON.stringify(params));
+}
+
+export async function intersectionSearchDriver(data) {
+  const params = {};
+  params['inclusivePlayerName'] = [];
+  params['exclusivePlayerName'] = [];
+  params['inclusiveSet'] = [];
+  params['exclusiveSet'] = [];
+  params['inclusiveYear'] = [];
+  params['exclusiveYear'] = [];
+  params['inclusiveAttribute'] = [];
+  params['exclusiveAttribute'] = [];
+  params['inclusiveSetType'] = [];
+  params['exclusiveSetType'] = [];
+  params['inclusiveTeamName'] = [];
+  params['exclusiveTeamName'] = [];
+  params['inclusiveBrand'] = [];
+  params['exclusiveBrand'] = [];
+  params['inclusiveManufacturer'] = [];
+  params['exclusiveManufacturer'] = [];
+
+  let base = '';
+  let termType = '';
+
+  for (let i = 0; i < data.length; i++) {
+    base = data[i].inclusive ? 'inclusive' : 'exclusive';
+    termType = data[i].termType.replace(/\s+/g, '');
+    params[base + termType].push(data[i].term);
+  }
+  return this.intersectionSearch(
+    params['inclusivePlayerName'],
+    params['exclusivePlayerName'],
+    params['inclusiveSet'],
+    params['exclusiveSet'],
+    params['inclusiveYear'],
+    params['exclusiveYear'],
+    params['inclusiveAttribute'],
+    params['exclusiveAttribute'],
+    [],
+    [],
+    params['inclusiveSetType'],
+    params['exclusiveSetType'],
+    params['inclusiveTeamName'],
+    params['exclusiveTeamName'],
+    params['inclusiveBrand'],
+    params['exclusiveBrand'],
+    params['inclusiveManufacturer'],
+    params['exclusiveManufacturer']
+  );
+}
+
+/**
+ * This searches for Items using the Intersection API.
+ * @param {string[]} inclusivePlayerNames
+ * @param {string[]} exclusivePlayerNames,
+ * @param {string[]} inclusiveSetIDs,
+ * @param {string[]} exclusiveSetIDs,
+ * @param {string[]} inclusiveYears,
+ * @param {string[]} exclusiveYears,
+ * @param {string[]} inclusiveAttributes,
+ * @param {string[]} exclusiveAttributes,
+ * @param {string[]} inclusiveSportIDs,
+ * @param {string[]} exclusiveSportIDs,
+ * @param {string[]} inclusiveTypes,
+ * @param {string[]} exclusiveTypes,
+ * @param {string[]} inclusiveTeamNames,
+ * @param {string[]} exclusiveTeamNames,
+ * @param {string[]} inclusiveBrands,
+ * @param {string[]} exclusiveBrands,
+ * @param {string[]} inclusiveManus,
+ * @param {string[]} exclusiveManus
+ */
+export async function intersectionSearch(
+  inclusivePlayerNames,
+  exclusivePlayerNames,
+  inclusiveSetIDs,
+  exclusiveSetIDs,
+  inclusiveYears,
+  exclusiveYears,
+  inclusiveAttributes,
+  exclusiveAttributes,
+  inclusiveSportIDs,
+  exclusiveSportIDs,
+  inclusiveTypes,
+  exclusiveTypes,
+  inclusiveTeamNames,
+  exclusiveTeamNames,
+  inclusiveBrands,
+  exclusiveBrands,
+  inclusiveManus,
+  exclusiveManus
+) {
+  const functionRID = 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8';
+  const version = '4.6.2';
+  const params = {
+    parameters: {
+      inclusivePlayerNames: inclusivePlayerNames,
+      exclusivePlayerNames: exclusivePlayerNames,
+      inclusiveSetIDs: inclusiveSetIDs,
+      exclusiveSetIDs: exclusiveSetIDs,
+      inclusiveYears: inclusiveYears,
+      exclusiveYears: exclusiveYears,
+      inclusiveAttributes: inclusiveAttributes,
+      exclusiveAttributes: exclusiveAttributes,
+      inclusiveSportIDs: inclusiveSportIDs,
+      exclusiveSportIDs: exclusiveSportIDs,
+      inclusiveTypes: inclusiveTypes,
+      exclusiveTypes: exclusiveTypes,
+      inclusiveTeams: inclusiveTeamNames,
+      exclusiveTeams: exclusiveTeamNames,
+      inclusiveBrands: inclusiveBrands,
+      exclusiveBrands: exclusiveBrands,
+      inclusiveManus: inclusiveManus,
+      exclusiveManus: exclusiveManus,
+    },
+  };
+  return apiExecutor(functionRID, version, null, JSON.stringify(params)).then((response) => {
+    return response['executionResult']['success']['returnValue'];
+  });
 }
