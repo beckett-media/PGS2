@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Dropdown } from "react-bootstrap";
 export default function SetIntersectionDropdown({ setSearch, setSetSearch }) {
   const handleDropdownChange = (e) => {
-    if (e.target.outerText === "Set") {
+    if (e.target.outerText === "Set Search") {
       setSetSearch(true)
     } else {
       setSetSearch(false)
