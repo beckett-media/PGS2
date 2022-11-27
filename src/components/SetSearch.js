@@ -40,7 +40,6 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
     ].sort((a,b) => (a[1] > b[1]) ? 1 : ((b[1] > a[1]) ? -1 : 0))
 
     const handleInputChange = (name, value) => {
-        console.log(name, value)
         setInputValues({
             ...inputValues,
             [name]: value,

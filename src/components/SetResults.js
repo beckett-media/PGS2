@@ -19,7 +19,6 @@ export default function SetResults({ data, setTableData, setInputValues, setTabl
     async function handleSearch(e) {
         e.preventDefault()
         let items = await item.getItemsFromSetSearch(checked)
-        console.log(items.executionResult.success.returnValue)
         let setInfo = await sets.getSetInfo(checked)
         setTableData(items.executionResult.success.returnValue)
         setInputValues(setInfo)

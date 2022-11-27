@@ -8,10 +8,6 @@ registerAllModules();
 
 const QueryTable = ({ data, columnHeaders, onChange, height }) => {
     const hotRef = useRef(null);
-
-    useEffect(()=>{
-        console.log(data, 'daata')
-    }, [data])
     const handleChange = (changes) => {
         if (hotRef.current) {
             const hot = hotRef.current.hotInstance;
