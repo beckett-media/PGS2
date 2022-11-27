@@ -99,6 +99,6 @@ export async function getSets(keywordParam, yearParam, categoryParm) {
   const functionRID = 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534';
   const version = '4.3.6';
   return apiExecutor(functionRID, version, null, JSON.stringify(params)).then((data) => {
-    return data['executionResult']['success']['returnValue'];
+      return data['executionResult']['success']['returnValue'];
   });
 }
