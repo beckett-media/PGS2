@@ -14,9 +14,9 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
         getStaticSetInfo()
     }, [])
     return (
-        <div className="SetInfo">
-         <Container>
-                <h3>Set Info</h3>
+        <>
+         <Container className={"m-5 d-flex flex-column"}>
+                <h3 className={"align-self-center"}>Set Info</h3>
                 <Row>
                     <Col>
                         <InputGroup className="mb-3">
@@ -144,7 +144,7 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                     </Col>
                 </Row>
             </Container> 
-        </div> 
+        </> 
     );
 }
 

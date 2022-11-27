@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Container } from 'react-bootstrap';
+import { Container, Collapse, Fade } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
 import QueryTable from '../components/QueryTable';
@@ -33,13 +33,14 @@ const SearchAndView = () => {
     const [inputValues, setInputValues] = useState(initialInputValues);
     // Tables states
     // TODO: Retrieve card data in as a result of queries
-    const [tableData, setTableData] = useState();
+    const [tableData, setTableData] = useState([]);
+    const [tableDataRecieved, setTableDataRecieved] = useState(false)
+    const [setResultDataRecieved, setSetResultDataRecieved] = useState(false)
     const [tableChanges, setTableChanges] = useState({});
     // Set vs Intersection search
     const [setSearch, setSetSearch] = useState(true);
     // Set Results Table
-    const [setResultsData, setSetResultsData] = useState('');
-
+    const [setResultsData, setSetResultsData] = useState([]);
     // Change Handlers
     const handleInputChange = (name, value) => {
         setInputValues({
@@ -61,46 +62,62 @@ const SearchAndView = () => {
         // delete tempObj;
     }
     return (
-        <div className="SearchAndView d-flex flex-grow-1" style={{"flexDirection":"column"}}>
+        <>
             {setSearch ?
-                <div className='d-flex flex-grow-1' style={{"flexDirection":"column"}}>
+                <Col className='d-flex flex-grow-1' style={{"flexDirection":"column"}}>
                     <Row>
                         <SetSearch
+                            setSetResultDataRecieved = {setSetResultDataRecieved}
                             setSearch={setSearch}
                             setSetSearch={setSetSearch}
                             setSetResultsData={setSetResultsData}></SetSearch>
                     </Row>
                     <Row>
-                        <div className='setInfo'>
-                            {setResultsData ? <>
-                                <SetResults
-                                    setInputValues={setInputValues}
-                                    data={setResultsData}
-                                    setTableData={setTableData}></SetResults>
-                                <SetInfo
-                                    inputValues={inputValues}
-                                    handleInputChange={handleInputChange}></SetInfo>
-                            </> : null}
-                        </div>
+                        <Col className='d-flex justify-content-center'>
+                            <Collapse in={!setResultDataRecieved}>
+                                <Fade in={!setResultDataRecieved}>
+                                    <Row>
+                                        <SetResults
+                                            setTableDataRecieved={setTableDataRecieved}
+                                            setInputValues={setInputValues}
+                                            data={setResultsData}
+                                            setTableData={setTableData}></SetResults>
+                                    </Row>
+                                </Fade>
+                            </Collapse>
+                            <Collapse in={tableDataRecieved}>
+                                <Fade in={tableDataRecieved}>
+                                    <Row className={"flex-grow-1 w-100"}>
+                                        <SetInfo
+                                        inputValues={inputValues}
+                                        handleInputChange={handleInputChange}></SetInfo>
+                                    </Row>
+                                </Fade>
+                            </Collapse>   
+                        </Col>
                     </Row>
-                    <Row>
-                        {tableData ? <QueryTable
-                            data={tableData}
-                            columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
-                                "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
-                                "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
-                                "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
-                            onChange={handleTableChange}
-                            height={"50vh"}
-                        /> : null}
-                    </Row>
-                </div> :
+                    <Collapse in={tableDataRecieved}>
+                        <Fade in={tableDataRecieved}>
+                            <Row>
+                                <QueryTable
+                                    data={tableData}
+                                    columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
+                                        "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
+                                        "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
+                                        "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
+                                    onChange={handleTableChange}
+                                    height={"50vh"}
+                                />
+                            </Row>
+                        </Fade>
+                    </Collapse>  
+                </Col> :
                 <IntersectionSearch
                     setSearch={setSearch}
                     setSetSearch={setSetSearch}>
                 </IntersectionSearch>
             }
-        </div >
+        </>
     );
 }
 
