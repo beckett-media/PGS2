@@ -1,12 +1,14 @@
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
+import IntersectionSearch from '../components/IntersectionSearch';
 
 const MarketTracking = () => {
   const authToken = useContext(TokenContext);
 
   return (
-    <div className="MarketTracking w-75 mx-auto">
-      <h1>Market Tracking</h1>
+    <div className="SearchAndView d-flex flex-grow-1" style={{ "flexDirection": "column" }}>
+      <IntersectionSearch>
+      </IntersectionSearch>
     </div>
   );
 };
