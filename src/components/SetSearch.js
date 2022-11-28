@@ -2,18 +2,22 @@ import { useEffect, useState } from 'react';
 import SetIntersectionDropdown from './SetIntersectionDropdown';
 import { Form, Dropdown, Button, InputGroup, Collapse, Fade } from 'react-bootstrap';
 import SearchableDropdown from './SearchableDropdown';
-import * as item from '../functions/items';
-import * as sets from '../functions/sets.js';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Card from 'react-bootstrap/Card';
 import { Container } from 'react-bootstrap';
+import * as API from '../services/API';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
+
 const initialInputValues = {
   setName: '',
   setYear: '',
   setCategory: { name: 'Category', id: 0 },
 };
 export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }) {
+  const oauthtoken = useContext(TokenContext);
+
   const [inputValues, setInputValues] = useState(initialInputValues);
   const [setResultQuery, setSetResultQuery] = useState(true);
   let categories = [
@@ -50,7 +54,12 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
   };
   async function handleSubmit(e) {
     e.preventDefault();
-    let searchResults = await sets.getSets(inputValues.setName, inputValues.setYear, inputValues.setCategory.id);
+    let searchResults = await API.getSets(
+      oauthtoken,
+      inputValues.setName,
+      inputValues.setYear,
+      inputValues.setCategory.id
+    );
     setSetResultsData(searchResults);
     setSetResultQuery(false);
   }

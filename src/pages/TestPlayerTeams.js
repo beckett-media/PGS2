@@ -6,12 +6,13 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Card from 'react-bootstrap/Card';
 import { TokenContext } from '../AppRouter';
-import * as items from '../functions/items';
+//import * as API from '../functions/items';
 import PlayerTable from '../components/PlayerTable';
 import TeamTable from '../components/TeamTable';
+import * as API from '../services/API';
 
 export default function TestPlayerTeams() {
-  const authToken = useContext(TokenContext);
+  const oauthToken = useContext(TokenContext);
   const [playerData, setPlayerData] = useState();
   const [teamData, setTeamData] = useState();
 
@@ -23,31 +24,37 @@ export default function TestPlayerTeams() {
     const isPlayer = typeof player === 'string' && player.trim().length > 0;
     const isTeam = typeof team === 'string' && team.trim().length > 0;
     if (isPlayer && isTeam) {
-      items.getTeamsBasedOnTeamName(null, team).then((data) => {
+      API.getTeamsBasedOnTeamName(oauthToken, team).then((data) => {
+        console.log(data);
         setTeamData([data['executionResult']['success']['returnValue']]);
       });
-      items.getPlayersBasedOnPlayerName(null, player).then((data) => {
+      API.getPlayersBasedOnPlayerName(oauthToken, player).then((data) => {
+        console.log(data);
         setPlayerData([data['executionResult']['success']['returnValue']]);
       });
     } else if (isPlayer) {
-      items.getTeamsBasedOnPlayerName(null, player).then((data) => {
+      API.getTeamsBasedOnPlayerName(oauthToken, player).then((data) => {
+        console.log(data);
         setTeamData([data['executionResult']['success']['returnValue']]);
       });
-      items.getPlayersBasedOnPlayerName(null, player).then((data) => {
+      API.getPlayersBasedOnPlayerName(oauthToken, player).then((data) => {
+        console.log(data);
         setPlayerData([data['executionResult']['success']['returnValue']]);
       });
     } else if (isTeam) {
-      items.getTeamsBasedOnTeamName(null, team).then((data) => {
+      API.getTeamsBasedOnTeamName(oauthToken, team).then((data) => {
+        console.log(data);
         setTeamData([data['executionResult']['success']['returnValue']]);
       });
-      items.getPlayersBasedOnTeamName(null, team).then((data) => {
+      API.getPlayersBasedOnTeamName(oauthToken, team).then((data) => {
+        console.log(data);
         setPlayerData([data['executionResult']['success']['returnValue']]);
       });
     }
   }
 
   return (
-    <div className='w-75 mx-auto'>
+    <div className="w-75 mx-auto">
       <Card className="my-4">
         <Card.Body>
           <Form className="mb-4" onSubmit={handleSearch}>

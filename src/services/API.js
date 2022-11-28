@@ -77,7 +77,7 @@ const EXEC_FUNCS = {
   },
   getItemsFromSetSearch: {
     functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
-    version: '4.5.2',
+    version: '4.6.2',
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
@@ -99,6 +99,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.b671d045-3e99-49a9-9440-bfee9875b09f',
     version: '2.0.0',
   },
+  intersectionSearch: {
+    functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
+    version: '4.6.2',
+  },
 };
 
 // Foundry API call
@@ -107,7 +111,7 @@ const foundryApiCall = (oauthToken, url, method, pageToken, body) => {
     method: method,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken}`,
+      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken.access_token}`,
     },
     body: body,
   }).then((response) => {
@@ -276,124 +280,55 @@ export const getValidatedEbayLinksForItem = async (
 };
 
 // intersections
-// export async function intersectionSearchDriver(data) {
-//   const params = {};
-//   params['inclusivePlayerName'] = [];
-//   params['exclusivePlayerName'] = [];
-//   params['inclusiveSet'] = [];
-//   params['exclusiveSet'] = [];
-//   params['inclusiveYear'] = [];
-//   params['exclusiveYear'] = [];
-//   params['inclusiveAttribute'] = [];
-//   params['exclusiveAttribute'] = [];
-//   params['inclusiveSetType'] = [];
-//   params['exclusiveSetType'] = [];
-//   params['inclusiveTeamName'] = [];
-//   params['exclusiveTeamName'] = [];
-//   params['inclusiveBrand'] = [];
-//   params['exclusiveBrand'] = [];
-//   params['inclusiveManufacturer'] = [];
-//   params['exclusiveManufacturer'] = [];
+export async function intersectionSearchDriver(oauthToken, data) {
+  // TODO: make global constant and use in intersection query interface files as well
+  let queryList = [
+    'inclusivePlayerNames',
+    'exclusivePlayerNames',
+    'inclusiveSetIDs',
+    'exclusiveSetIDs',
+    'inclusiveYears',
+    'exclusiveYears',
+    'inclusiveAttributes',
+    'exclusiveAttributes',
+    'inclusiveSportIDs',
+    'exclusiveSportIDs',
+    'inclusiveTypes',
+    'exclusiveTypes',
+    'inclusiveTeams',
+    'exclusiveTeams',
+    'inclusiveBrands',
+    'exclusiveBrands',
+    'inclusiveManus',
+    'exclusiveManus',
+  ];
 
-//   let base = '';
-//   let termType = '';
+  const params = {};
+  queryList.forEach((query) => {
+    params[query] = [];
+  });
 
-//   for (let i = 0; i < data.length; i++) {
-//     base = data[i].inclusive ? 'inclusive' : 'exclusive';
-//     termType = data[i].termType.replace(/\s+/g, '');
-//     params[base + termType].push(data[i].term);
-//   }
-//   return this.intersectionSearch(
-//     params['inclusivePlayerName'],
-//     params['exclusivePlayerName'],
-//     params['inclusiveSet'],
-//     params['exclusiveSet'],
-//     params['inclusiveYear'],
-//     params['exclusiveYear'],
-//     params['inclusiveAttribute'],
-//     params['exclusiveAttribute'],
-//     [],
-//     [],
-//     params['inclusiveSetType'],
-//     params['exclusiveSetType'],
-//     params['inclusiveTeamName'],
-//     params['exclusiveTeamName'],
-//     params['inclusiveBrand'],
-//     params['exclusiveBrand'],
-//     params['inclusiveManufacturer'],
-//     params['exclusiveManufacturer']
-//   );
-// }
+  let base = '';
+  let termType = '';
 
-// /**
-//  * This searches for Items using the Intersection API.
-//  * @param {string[]} inclusivePlayerNames
-//  * @param {string[]} exclusivePlayerNames,
-//  * @param {string[]} inclusiveSetIDs,
-//  * @param {string[]} exclusiveSetIDs,
-//  * @param {string[]} inclusiveYears,
-//  * @param {string[]} exclusiveYears,
-//  * @param {string[]} inclusiveAttributes,
-//  * @param {string[]} exclusiveAttributes,
-//  * @param {string[]} inclusiveSportIDs,
-//  * @param {string[]} exclusiveSportIDs,
-//  * @param {string[]} inclusiveTypes,
-//  * @param {string[]} exclusiveTypes,
-//  * @param {string[]} inclusiveTeamNames,
-//  * @param {string[]} exclusiveTeamNames,
-//  * @param {string[]} inclusiveBrands,
-//  * @param {string[]} exclusiveBrands,
-//  * @param {string[]} inclusiveManus,
-//  * @param {string[]} exclusiveManus
-//  */
-// export async function intersectionSearch(
-//   inclusivePlayerNames,
-//   exclusivePlayerNames,
-//   inclusiveSetIDs,
-//   exclusiveSetIDs,
-//   inclusiveYears,
-//   exclusiveYears,
-//   inclusiveAttributes,
-//   exclusiveAttributes,
-//   inclusiveSportIDs,
-//   exclusiveSportIDs,
-//   inclusiveTypes,
-//   exclusiveTypes,
-//   inclusiveTeamNames,
-//   exclusiveTeamNames,
-//   inclusiveBrands,
-//   exclusiveBrands,
-//   inclusiveManus,
-//   exclusiveManus
-// ) {
-//   const functionRID = 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8';
-//   const version = '4.6.2';
-//   const params = {
-//     parameters: {
-//       inclusivePlayerNames: inclusivePlayerNames,
-//       exclusivePlayerNames: exclusivePlayerNames,
-//       inclusiveSetIDs: inclusiveSetIDs,
-//       exclusiveSetIDs: exclusiveSetIDs,
-//       inclusiveYears: inclusiveYears,
-//       exclusiveYears: exclusiveYears,
-//       inclusiveAttributes: inclusiveAttributes,
-//       exclusiveAttributes: exclusiveAttributes,
-//       inclusiveSportIDs: inclusiveSportIDs,
-//       exclusiveSportIDs: exclusiveSportIDs,
-//       inclusiveTypes: inclusiveTypes,
-//       exclusiveTypes: exclusiveTypes,
-//       inclusiveTeams: inclusiveTeamNames,
-//       exclusiveTeams: exclusiveTeamNames,
-//       inclusiveBrands: inclusiveBrands,
-//       exclusiveBrands: exclusiveBrands,
-//       inclusiveManus: inclusiveManus,
-//       exclusiveManus: exclusiveManus,
-//     },
-//   };
-//   return apiExecutor(functionRID, version, null, JSON.stringify(params)).then((response) => {
-//     return response['executionResult']['success']['returnValue'];
-//   });
-// }
+  for (let i = 0; i < data.length; i++) {
+    base = data[i].inclusive ? 'inclusive' : 'exclusive';
+    termType = data[i].termType.replace(/\s+/g, '');
+    params[base + termType].push(data[i].term);
+  }
+  return this.intersectionSearch(oauthToken, params);
+}
+
+export const intersectionSearch = async (oauthToken, paramsObj, pageToken = null) => {
+  const params = {
+    parameters: paramsObj,
+  };
+  const functionRID = EXEC_FUNCS.intersectionSearch.functionRID;
+  const version = EXEC_FUNCS.intersectionSearch.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
 
 // import API calls
 export const importItems = async (oauthToken, rowParams) => {

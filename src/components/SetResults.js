@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Button, Collapse, Fade, Card, ListGroup, Form, Row, Col } from 'react-bootstrap';
-import * as item from '../functions/items';
-import * as sets from '../functions/sets.js';
+import * as API from '../services/API';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 
 export default function SetResults({ data, setTableData, setInputValues, setTableDataRecieved }) {
+  const oauthtoken = useContext(TokenContext);
+
   const [checked, setChecked] = useState('');
   const [hideSetResults, setHideSetResults] = useState(false);
   const handleRadioChange = (e, id) => {
@@ -17,8 +20,8 @@ export default function SetResults({ data, setTableData, setInputValues, setTabl
   };
   async function handleSearch(e) {
     e.preventDefault();
-    let items = await item.getItemsFromSetSearch(checked);
-    let setInfo = await sets.getSetInfo(checked);
+    let items = await API.getItemsFromSetSearch(oauthtoken, checked);
+    let setInfo = await API.getSetInfo(oauthtoken, checked);
     setTableData(items.executionResult.success.returnValue);
     setInputValues(setInfo);
     setTableDataRecieved(true);
