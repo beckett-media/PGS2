@@ -15,7 +15,7 @@ const initialInputValues = {
   setYear: '',
   setCategory: { name: 'Category', id: 0 },
 };
-export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, setResultQuery, setSetResultQuery }) {
+export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, queryActive, setQueryActive }) {
   const oauthtoken = useContext(TokenContext);
 
   const [inputValues, setInputValues] = useState(initialInputValues);
@@ -49,10 +49,11 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
     });
   };
   const handleToggleQuery = () => {
-    setSetResultQuery(!setResultQuery);
+    setQueryActive(!queryActive);
   };
   async function handleSubmit(e) {
     e.preventDefault();
+    setQueryActive(true);
     let searchResults = await API.getSets(
       oauthtoken,
       inputValues.setName,
@@ -60,126 +61,113 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
       inputValues.setCategory.id
     );
     setSetResultsData(searchResults);
-    setSetResultQuery(false);
   }
 
   return (
-    <>
-      <div className={setResultQuery ? 'w-25 mx-auto mt-5 p-0' : 'h-3'}>
-        {setResultQuery ? (
-          <Collapse in={setResultQuery}>
-            <Fade in={setResultQuery}>
-              <Card
-                style={{
-                  height: !setResultQuery ? '5vh' : '',
-                }}
-              >
-                <Card.Body>
-                  <Col className="mb-3 d-flex justify-content-between">
-                    <Row md={1}>
-                      <SetIntersectionDropdown
-                        setSearch={setSearch}
-                        setSetSearch={setSetSearch}
-                      ></SetIntersectionDropdown>
-                    </Row>
-                    <Row>
-                      <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
-                        Minimize
-                      </Button>
-                    </Row>
-                  </Col>
-                  <Col className="d-flex flex-column justify-content-center align-items-center">
-                    <Form onSubmit={handleSubmit}>
-                      <Row className="mb-2">
-                        <InputGroup>
-                          <InputGroup.Text className="w-3">Set Name</InputGroup.Text>
-                          <Form.Control
-                            type="text"
-                            placeholder="Enter Set Name"
-                            aria-label="Set Name"
-                            aria-describedby="set-name"
-                            name="setName"
-                            value={inputValues.setName}
-                            onChange={(e) => {
-                              handleInputChange('setName', e.target.value);
-                            }}
-                          />
-                        </InputGroup>
-                      </Row>
-                      <Row className="mb-2">
-                        <InputGroup>
-                          <InputGroup.Text>Set Year</InputGroup.Text>
-                          <Form.Control
-                            type="text"
-                            placeholder="Enter Set Year"
-                            aria-label="Set year"
-                            aria-describedby="set-year"
-                            name="setYear"
-                            value={inputValues.setYear}
-                            onChange={(e) => {
-                              handleInputChange('setYear', e.target.value);
-                            }}
-                          />
-                        </InputGroup>
-                      </Row>
-                      <Row className="mb-2">
-                        <InputGroup>
-                          {/* <InputGroup.Text>Category</InputGroup.Text> */}
-                          <SearchableDropdown
-                            value={inputValues.setCategory}
-                            handleValueChange={(e) => {
-                              handleInputChange('setCategory', e);
-                            }}
-                            possibleValues={
-                              categories
-                                ? categories.map((category) => {
-                                    return { name: category[1], id: category[0] };
-                                  })
-                                : ['']
-                            }
-                          />
-                        </InputGroup>
-                      </Row>
-                      <Row>
-                        <Button variant="success" type="submit">
-                          Search
-                        </Button>
-                      </Row>
-                    </Form>
-                  </Col>
-                </Card.Body>
-              </Card>
-            </Fade>
-          </Collapse>
-        ) : (
-          <Collapse in={!setResultQuery}>
-            <Fade in={!setResultQuery}>
-              <Card
-                style={{
-                  height: '4vh',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  marginBottom: '3px',
-                }}
-              >
-                <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
-                  <Col>
+    <div className={!queryActive ? 'w-25 mx-auto mt-5 p-0' : 'h-3'}>
+      {!queryActive ? (
+        <Collapse in={!queryActive}>
+          <Fade in={!queryActive}>
+            <Card>
+              <Card.Body>
+                <Col className="mb-3 d-flex justify-content-between">
+                  <Row md={1}>
                     <SetIntersectionDropdown
                       setSearch={setSearch}
                       setSetSearch={setSetSearch}
+                      setQueryActive={setQueryActive}
                     ></SetIntersectionDropdown>
-                  </Col>
-                  <Col className="d-flex justify-content-end" style={{ flexDirection: 'row' }}>
-                    <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
-                      Edit Search
-                    </Button>
-                  </Col>
-                </Card.Body>
-              </Card>
-            </Fade>
-          </Collapse>
-        )}
-      </div>
-    </>
+                  </Row>
+                  <Row></Row>
+                </Col>
+                <Col className="d-flex flex-column justify-content-center align-items-center">
+                  <Form onSubmit={handleSubmit}>
+                    <Row className="mb-2">
+                      <InputGroup>
+                        <InputGroup.Text className="w-3">Set Name</InputGroup.Text>
+                        <Form.Control
+                          type="text"
+                          placeholder="Enter Set Name"
+                          aria-label="Set Name"
+                          aria-describedby="set-name"
+                          name="setName"
+                          value={inputValues.setName}
+                          onChange={(e) => {
+                            handleInputChange('setName', e.target.value);
+                          }}
+                        />
+                      </InputGroup>
+                    </Row>
+                    <Row className="mb-2">
+                      <InputGroup>
+                        <InputGroup.Text>Set Year</InputGroup.Text>
+                        <Form.Control
+                          type="text"
+                          placeholder="Enter Set Year"
+                          aria-label="Set year"
+                          aria-describedby="set-year"
+                          name="setYear"
+                          value={inputValues.setYear}
+                          onChange={(e) => {
+                            handleInputChange('setYear', e.target.value);
+                          }}
+                        />
+                      </InputGroup>
+                    </Row>
+                    <Row className="mb-2">
+                      <InputGroup>
+                        {/* <InputGroup.Text>Category</InputGroup.Text> */}
+                        <SearchableDropdown
+                          value={inputValues.setCategory}
+                          handleValueChange={(e) => {
+                            handleInputChange('setCategory', e);
+                          }}
+                          possibleValues={
+                            categories
+                              ? categories.map((category) => {
+                                  return { name: category[1], id: category[0] };
+                                })
+                              : ['']
+                          }
+                        />
+                      </InputGroup>
+                    </Row>
+                    <Row>
+                      <Button variant="success" type="submit">
+                        Search
+                      </Button>
+                    </Row>
+                  </Form>
+                </Col>
+              </Card.Body>
+            </Card>
+          </Fade>
+        </Collapse>
+      ) : (
+        <Collapse in={queryActive}>
+          <Fade in={queryActive}>
+            <Card
+              style={{
+                height: '4vh',
+                display: 'flex',
+                justifyContent: 'center',
+                marginBottom: '3px',
+              }}
+            >
+              <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
+                <Col>
+                  <SetIntersectionDropdown setSearch={setSearch} setSetSearch={setSetSearch}></SetIntersectionDropdown>
+                </Col>
+                <Col className="d-flex justify-content-end" style={{ flexDirection: 'row' }}>
+                  <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
+                    Edit Search
+                  </Button>
+                </Col>
+              </Card.Body>
+            </Card>
+          </Fade>
+        </Collapse>
+      )}
+    </div>
   );
 }

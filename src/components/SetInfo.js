@@ -147,14 +147,9 @@ export default function SetInfo({ inputValues, handleInputChange }) {
               }}
             />
           </InputGroup>
-
-          <DatePicker
-            selected={inputValues?.setReleaseDate}
-            onChange={(date) => handleInputChange('setReleaseDate', date)}
-          />
         </Col>
         <Col>
-          <InputGroup>
+          <InputGroup className="mb-3">
             <InputGroup.Text>Set Blurb</InputGroup.Text>
             <Form.Control
               as="textarea"
@@ -164,6 +159,16 @@ export default function SetInfo({ inputValues, handleInputChange }) {
               onChange={(e) => {
                 handleInputChange('setBlurb', e.target.value);
               }}
+            />
+          </InputGroup>
+
+          <InputGroup>
+            <InputGroup.Text md={6}>Release Date</InputGroup.Text>
+            <DatePicker
+              md={6}
+              style={{ display: 'inline', width: '3em!' }}
+              selected={inputValues?.setReleaseDate}
+              onChange={(date) => handleInputChange('setReleaseDate', date)}
             />
           </InputGroup>
         </Col>

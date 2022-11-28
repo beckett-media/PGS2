@@ -38,17 +38,19 @@ const SearchAndView = () => {
   const [tableData, setTableData] = useState([]);
   const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
-  const [setResultDataRecieved, setSetResultDataRecieved] = useState(false);
-  const [setResultQuery, setSetResultQuery] = useState(true);
   // Set vs Intersection search
   const [setSearch, setSetSearch] = useState(true);
+
   // Set Results Table
   const [setResultsData, setSetResultsData] = useState([]);
   // Query Terms Variable
   const [intersectionTerms, setIntersectionTerms] = useState([]);
 
-  // True/False Query Active
+  // True/False Query Active (ie set name, year, category OR intersection terms locked in)
   const [queryActive, setQueryActive] = useState(false);
+
+  // whether to minimize Set Results list
+  const [hideSetResults, setHideSetResults] = useState(false);
 
   // Change Handlers
   const handleInputChange = (name, value) => {
@@ -56,9 +58,6 @@ const SearchAndView = () => {
       ...inputValues,
       [name]: value,
     });
-  };
-  const handleSetSearchType = (val) => {
-    setSetSearch(val);
   };
   const handleTableChange = (data, changes) => {
     let tempObj = JSON.parse(JSON.stringify(tableChanges));
@@ -73,9 +72,6 @@ const SearchAndView = () => {
     console.log(data, 'data');
     // delete tempObj;
   };
-  async function handleToggleSetQuery(e) {
-    setQueryActive(!queryActive);
-  }
   async function handleToggleIntersectionQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
@@ -98,36 +94,37 @@ const SearchAndView = () => {
         <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
           <Row className="m-0 p-0">
             <SetSearch
-              setSetResultDataRecieved={setSetResultDataRecieved}
               setSearch={setSearch}
               setSetSearch={setSetSearch}
               setSetResultsData={setSetResultsData}
-              setResultQuery={setResultQuery}
-              setSetResultQuery={setSetResultQuery}
+              queryActive={queryActive}
+              setQueryActive={setQueryActive}
             ></SetSearch>
           </Row>
-          <Row className="m-0 p-0">
-            {setResultsData && !setResultQuery ? (
-              <Col md={3}>
+          {queryActive ? (
+            <Row className="m-0 p-0">
+              <Col md={hideSetResults ? 1 : 3}>
                 <SetResults
                   setTableDataRecieved={setTableDataRecieved}
                   setInputValues={setInputValues}
                   data={setResultsData}
                   setTableData={setTableData}
+                  hideSetResults={hideSetResults}
+                  setHideSetResults={setHideSetResults}
                   className={!tableDataRecieved ? 'w-50' : ''}
                 ></SetResults>
               </Col>
-            ) : null}
-            <Col md={9}>
-              <Collapse in={tableDataRecieved}>
-                <Fade in={tableDataRecieved}>
-                  <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
-                </Fade>
-              </Collapse>
-            </Col>
-          </Row>
-          <Fade in={tableDataRecieved}>
-            <Row className="m-0 p-0">
+              <Col md={hideSetResults ? 11 : 9}>
+                <Collapse in={queryActive}>
+                  <Fade in={queryActive}>
+                    <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
+                  </Fade>
+                </Collapse>
+              </Col>
+            </Row>
+          ) : null}
+          <Fade in={tableDataRecieved && queryActive}>
+            <Row className="m-0 p-0 d-flex flex-grow-1">
               <QueryTable
                 data={tableData}
                 columnHeaders={[
@@ -163,28 +160,27 @@ const SearchAndView = () => {
                   'weight',
                 ]}
                 onChange={handleTableChange}
-                height={'50vh'}
+                height={'100%'}
               />
             </Row>
           </Fade>
         </Col>
       ) : (
-        <div className="SearchAndView d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-          <IntersectionSearch
-            setSearch={setSearch}
-            setSetSearch={(args) => {
-              handleSetSearchType(args);
-            }}
-            intersectionTerms={intersectionTerms}
-            setIntersectionTerms={(args) => {
-              setIntersectionTerms(args);
-            }}
-            queryActive={queryActive}
-            handleToggleQuery={handleToggleIntersectionQuery}
-          ></IntersectionSearch>
-          <Row className="d-flex flex-grow-1 w-100" style={{ flexDirection: 'column' }}>
-            <Collapse in={queryActive}>
-              <Fade in={queryActive}>
+        <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
+          <Row className="m-0 p-0">
+            <IntersectionSearch
+              setSearch={setSearch}
+              setSetSearch={setSetSearch}
+              intersectionTerms={intersectionTerms}
+              setIntersectionTerms={setIntersectionTerms}
+              queryActive={queryActive}
+              setQueryActive={setQueryActive}
+              handleToggleQuery={handleToggleIntersectionQuery}
+            ></IntersectionSearch>
+          </Row>
+          {queryActive ? (
+            <Fade in={queryActive}>
+              <Row className="m-0 p-0 d-flex flex-grow-1">
                 <QueryTable
                   data={tableData}
                   columnHeaders={[
@@ -220,19 +216,10 @@ const SearchAndView = () => {
                     'weight',
                   ]}
                 />
-              </Fade>
-            </Collapse>
-          </Row>
-          <Row>
-            <Collapse in={queryActive}>
-              <Fade in={queryActive}>
-                <Button variant="success" type="submit" className="" onClick={handleSave}>
-                  Save Changes
-                </Button>
-              </Fade>
-            </Collapse>
-          </Row>
-        </div>
+              </Row>
+            </Fade>
+          ) : null}
+        </Col>
       )}
     </>
   );

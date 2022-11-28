@@ -4,11 +4,16 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 
-export default function SetResults({ data, setTableData, setInputValues, setTableDataRecieved }) {
+export default function SetResults({ 
+  data,
+  setTableData,
+  setInputValues,
+  setTableDataRecieved,
+  hideSetResults,
+  setHideSetResults }) {
   const oauthtoken = useContext(TokenContext);
 
   const [checked, setChecked] = useState('');
-  const [hideSetResults, setHideSetResults] = useState(false);
   const handleRadioChange = (e, id) => {
     setChecked(id);
   };
@@ -29,11 +34,11 @@ export default function SetResults({ data, setTableData, setInputValues, setTabl
   }
 
   return (
-    <Col className="m-4">
+    <Col className="m-4 h-100">
       {!hideSetResults ? (
         <Form onSubmit={handleSearch}>
           <h5>Set Results</h5>
-          <Card className="m-2" style={{ maxHeight: '30vh', overflow: 'scroll' }}>
+          <Card className="m-2 h-100" style={{ overflow: 'scroll', maxHeight: '25vh' }}>
             <ListGroup variant="flush">
               {data.map((item) => {
                 return (
@@ -59,15 +64,14 @@ export default function SetResults({ data, setTableData, setInputValues, setTabl
             Search
           </Button>
           <Button variant="outline-secondary" onClick={toggleHideSetResults}>
-            Minimize
+            Hide
           </Button>
         </Form>
-      ) : null}
-      {hideSetResults ? (
-        <Button variant="outline-secondary" onClick={toggleHideSetResults} size="sm">
-          Expand
+      ) : (
+        <Button className="h-75" variant="outline-secondary" onClick={toggleHideSetResults} size="sm">
+          Switch Set
         </Button>
-      ) : null}
+      )}
     </Col>
   );
 }
