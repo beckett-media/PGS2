@@ -9,7 +9,6 @@ import SetIntersectionDropdown from './SetIntersectionDropdown';
 import Fade from 'react-bootstrap/Fade';
 import Collapse from 'react-bootstrap/Collapse';
 import QueryTable from '../components/QueryTable';
-import * as items from '../functions/items';
 
 const initialInputValues = {
   termType: 'Query For',
@@ -17,13 +16,18 @@ const initialInputValues = {
   inclusive: true,
 };
 
-const IntersectionSearch = ({ setSearch, setSetSearch }) => {
+export default function IntersectionSearch({
+  setSearch,
+  setSetSearch,
+  intersectionTerms,
+  setIntersectionTerms,
+  queryActive,
+  handleToggleQuery,
+}) {
   const [inputValues, setInputValues] = useState(initialInputValues);
-  const [terms, setTerms] = useState([]);
-  const [query, setQuery] = useState(false);
   const [error, setError] = useState(false);
   const [nextId, setNextId] = useState(0);
-  const [tableData, setTableData] = useState("")
+
   const handleDropdownChange = (e) => {
     handleInputChange('termType', e.target.outerText);
   };
@@ -38,7 +42,7 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
     if (inputValues['termType'] === 'Query For' || !inputValues['term']) {
       setError(true);
     } else {
-      setTerms([...terms, { ...inputValues, id: nextId }]);
+      setIntersectionTerms([...intersectionTerms, { ...inputValues, id: nextId }]);
       setNextId(nextId + 1);
       setInputValues({
         ...inputValues,
@@ -47,185 +51,174 @@ const IntersectionSearch = ({ setSearch, setSetSearch }) => {
       });
     }
   }
-  async function handleToggleQuery(e) {
+  async function handleValidateAndSubmitQuery(e) {
     e.preventDefault();
-    if (!terms.length) return;
-    if (!query) {
-      items.intersectionSearchDriver(terms).then((res) => {
-        setTableData(res)
-      });
-    }else {
-        setTableData("")
+    if (intersectionTerms.length === 0) {
+      setError(true);
+    } else {
+      handleToggleQuery(e);
     }
-    setQuery(!query);
   }
   async function handleDeleteTerm(theId) {
-    const copyTerms = [...terms];
-    let i = terms.findIndex((element) => element['id'] === theId);
+    const copyTerms = [...intersectionTerms];
+    let i = intersectionTerms.findIndex((element) => element['id'] === theId);
     delete copyTerms[i];
-    setTerms(
+    setIntersectionTerms(
       copyTerms.filter((element) => {
         return element !== null;
       })
     );
   }
-  async function handleSave(e) {
-    e.preventDefault();
-    alert('Save now');
-  }
   return (
-    <Col className="d-flex flex-grow-1" style={{ 'flex-direction': 'column' }}>
-      <Row className={'m-0' + (!query ? ' mx-auto mt-5' : ' w-100')}>
-        <Card>
-          <Card.Body>
-            <Row className="justify-content-between m-0">
+    <Row className={'m-0' + (!queryActive ? ' mx-auto mt-5 w-75' : ' w-100')}>
+      <Card>
+        <Card.Body>
+          <Row className="justify-content-between m-0">
+            {setSetSearch !== undefined ? (
               <Col md={2} className="p-0">
-                <SetIntersectionDropdown setSearch={setSearch} setSetSearch={setSetSearch}></SetIntersectionDropdown>
+                <SetIntersectionDropdown
+                  setSearch={setSearch}
+                  setSetSearch={(args) => {
+                    setSetSearch(args);
+                  }}
+                ></SetIntersectionDropdown>
               </Col>
-              <Col md={2}>
-                <Row className="justify-content-end">
-                  {query ? (
-                    <Button variant="outline-dark" type="submit" onClick={handleToggleQuery}>
-                      Edit Query
-                    </Button>
-                  ) : null}
-                </Row>
+            ) : (
+              <Col className="px-0">
+                <h3>Intersection Search</h3>
               </Col>
-            </Row>
-            <Collapse in={query}>
-              <Fade in={query}>
-                <Row className="mt-3">
-                  <div>
-                    <div>
-                      {terms.map((term) => (
+            )}
+            <Col md={2}>
+              <Row className="justify-content-end">
+                {queryActive ? (
+                  <Button variant="outline-dark" type="submit" onClick={handleToggleQuery}>
+                    Edit Query
+                  </Button>
+                ) : null}
+              </Row>
+            </Col>
+          </Row>
+          <Collapse in={queryActive}>
+            <Fade in={queryActive}>
+              <Row className="mt-3">
+                <div>
+                  {console.log(intersectionTerms)}
+                  {intersectionTerms
+                    ? intersectionTerms.map((term) => (
                         <Badge className="m-1" text="dark" bg="light" key={term['id']}>
                           {term.inclusive ? 'Inc: ' : 'Exc: '}
                           {term['termType'] + ': ' + term['term']}
                         </Badge>
-                      ))}
+                      ))
+                    : null}
+                </div>
+              </Row>
+            </Fade>
+          </Collapse>
+          <Collapse in={!queryActive}>
+            <Fade in={!queryActive}>
+              <div className="mt-5">
+                <Collapse in={error}>
+                  <Fade in={error}>
+                    <Row className="">
+                      <div className="text-wrap w-100 mb-4">
+                        Please select a query type, enter a phrase and choose whether to include or exclude the term
+                        from the query.
+                      </div>
+                    </Row>
+                  </Fade>
+                </Collapse>
+                <Row>
+                  <Form onSubmit={handleSubmit}>
+                    <InputGroup>
+                      <Col>
+                        <Row className="mx-0">
+                          <Form.Control
+                            type="text"
+                            placeholder="Enter Term"
+                            aria-label="Term"
+                            aria-describedby="term"
+                            name="term"
+                            value={inputValues.term}
+                            onChange={(e) => {
+                              handleInputChange('term', e.target.value);
+                            }}
+                          />
+                        </Row>
+                        <Row className="d-flex mt-3" style={{ flexDirection: 'row' }}>
+                          <Col className="mx-0 pr-0" md={2}>
+                            <Dropdown className="d-inline w-100">
+                              <Dropdown.Toggle id="dropdown-term-type" className="w-100">
+                                {inputValues['termType']}
+                              </Dropdown.Toggle>
+                              <Dropdown.Menu>
+                                <Dropdown.Item onClick={handleDropdownChange}>Player Name</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Attribute</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Set</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Set Type</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Year</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Brand</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Team Name</Dropdown.Item>
+                                <Dropdown.Item onClick={handleDropdownChange}>Manufacturer</Dropdown.Item>
+                              </Dropdown.Menu>
+                            </Dropdown>
+                          </Col>
+                          <Col className="mx-0 px-0" md={8}>
+                            <InputGroup.Text>
+                              <Form.Switch
+                                id="inclusive-switch"
+                                label={inputValues['inclusive'] ? 'Include' : 'Exclude'}
+                                checked={inputValues['inclusive']}
+                                onChange={(e) => {
+                                  handleInputChange('inclusive', !inputValues['inclusive']);
+                                }}
+                                className="ml-2 mr-2"
+                              />
+                            </InputGroup.Text>
+                          </Col>
+                          <Col md={2}>
+                            <Button variant="primary" type="submit" className="h-100 w-100">
+                              Add to Query
+                            </Button>
+                          </Col>
+                        </Row>
+                      </Col>
+                    </InputGroup>
+                  </Form>
+                </Row>
+                <Row className="d-flex justify-content-between p-0 ml-4 mt-5">
+                  <div>
+                    <h5>Query Terms</h5>
+                    <div>
+                      {intersectionTerms
+                        ? intersectionTerms.map((term) => (
+                            <Badge
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleDeleteTerm(term['id']);
+                              }}
+                              className="m-1"
+                              bg={term['inclusive'] ? 'success' : 'danger'}
+                              key={term['term']}
+                            >
+                              {term.inclusive ? 'Inc: ' : 'Exc: '}
+                              {term['termType'] + ': ' + term['term']}
+                            </Badge>
+                          ))
+                        : null}
                     </div>
                   </div>
+                  <div className="mt-3 d-flex" style={{ flexDirection: 'column' }}>
+                    <Button variant="success" type="submit" onClick={handleValidateAndSubmitQuery}>
+                      Search for Intersection
+                    </Button>
+                  </div>
                 </Row>
-              </Fade>
-            </Collapse>
-            <Collapse in={!query}>
-              <Fade in={!query}>
-                <div className="mt-5">
-                  <Collapse in={error}>
-                    <Fade in={error}>
-                      <Row className="">
-                        <div className="text-wrap w-100 mb-4">
-                          Please select a query type, enter a phrase and choose whether to include or exclude the term
-                          from the query.
-                        </div>
-                      </Row>
-                    </Fade>
-                  </Collapse>
-                  <Row>
-                    <Form onSubmit={handleSubmit}>
-                      <InputGroup>
-                        <Dropdown className="d-inline">
-                          <Dropdown.Toggle id="dropdown-term-type">{inputValues['termType']}</Dropdown.Toggle>
-                          <Dropdown.Menu>
-                            <Dropdown.Item onClick={handleDropdownChange}>Player Name</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Attribute</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Set</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Set Type</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Year</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Brand</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Team Name</Dropdown.Item>
-                            <Dropdown.Item onClick={handleDropdownChange}>Manufacturer</Dropdown.Item>
-                          </Dropdown.Menu>
-                        </Dropdown>
-                        <Form.Control
-                          type="text"
-                          placeholder="Enter Term"
-                          aria-label="Term"
-                          aria-describedby="term"
-                          name="term"
-                          value={inputValues.term}
-                          onChange={(e) => {
-                            handleInputChange('term', e.target.value);
-                          }}
-                        />
-                        <InputGroup.Text>
-                          <Form.Switch
-                            id="inclusive-switch"
-                            label={inputValues['inclusive'] ? 'Include' : 'Exclude'}
-                            checked={inputValues['inclusive']}
-                            onChange={(e) => {
-                              handleInputChange('inclusive', !inputValues['inclusive']);
-                            }}
-                            className="ml-2 mr-2"
-                          />
-                        </InputGroup.Text>
-                        <Button variant="primary" type="submit">
-                          Add to Query
-                        </Button>
-                      </InputGroup>
-                    </Form>
-                  </Row>
-                  <Row className="d-flex justify-content-between p-0 ml-4 mt-5">
-                    <div>
-                      <h5>Query Terms</h5>
-                      <div>
-                        {terms.map((term) => (
-                          <Badge
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleDeleteTerm(term['id']);
-                            }}
-                            className="m-1"
-                            bg={term['inclusive'] ? 'success' : 'danger'}
-                            key={term['term']}
-                          >
-                            {term.inclusive ? 'Inc: ' : 'Exc: '}
-                            {term['termType'] + ': ' + term['term']}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="mt-3 d-flex" style={{ 'flex-direction': 'column' }}>
-                      <Button variant="success" type="submit" className="flex-grow-1" onClick={handleToggleQuery}>
-                        Search for Intersection
-                      </Button>
-                    </div>
-                  </Row>
-                </div>
-              </Fade>
-            </Collapse>
-          </Card.Body>
-        </Card>
-      </Row>
-      <Row className="flex-grow-1">
-        <Collapse in={query}>
-          <Fade in={query}>
-            <Card>
-              <Card.Body>
-                 <QueryTable
-                    data={tableData}
-                    columnHeaders={["attributes", "baseItemId", "bookDescription", "cardNum", "cardSize", "cardSort", 
-                        "character", "currentHighPrice", "currentLowPrice", "defaultDescription", "eBayCardDescription", "factor", "flags", "genre",
-                        "gradedCardDescription", "itemId", "magDescription", "percentage", "playerName", "prop", "publishedHighPrice",
-                        "publishedLowPrice", "runPrint", "serial", "setId", "setYear","sports", "teamName", "webDescription", "weight"]}
-                    height={"75vh"}
-                    />
-              </Card.Body>
-            </Card>
-          </Fade>
-        </Collapse>
-      </Row>
-      <Row>
-        <Collapse in={query}>
-          <Fade in={query}>
-            <Button variant="success" type="submit" className="mt-3" onClick={handleSave}>
-              Save Changes
-            </Button>
-          </Fade>
-        </Collapse>
-      </Row>
-    </Col>
+              </div>
+            </Fade>
+          </Collapse>
+        </Card.Body>
+      </Card>
+    </Row>
   );
-};
-
-export default IntersectionSearch;
+}
