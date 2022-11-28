@@ -1,0 +1,537 @@
+const BEARER_TOKEN = process.env.REACT_APP_PGS_BEARER_TOKEN;
+const CORS_PROXY = process.env.REACT_APP_CORS_PROXY
+  ? process.env.REACT_APP_CORS_PROXY
+  : 'https://cors-pgs.herokuapp.com/';
+const FOUNDRY_DOMAIN = 'https://beckett.palantirfoundry.com';
+
+// authentication constants
+export const AUTH_PROVIDER = `${FOUNDRY_DOMAIN}/multipass/api/oauth2`;
+export const TOKEN_ENDPOINT = `${AUTH_PROVIDER}/token`;
+export const AUTH_ENDPOINT = `${AUTH_PROVIDER}/authorize`;
+export const REDIRECT_URI = process.env.REACT_APP_REDIRECT_URI
+  ? process.env.REACT_APP_REDIRECT_URI
+  : 'http://localhost:3000/';
+export const APP_CLIENT_ID = process.env.REACT_APP_CLIENT_ID
+  ? process.env.REACT_APP_CLIENT_ID
+  : '94d50bb47fb823de593e09fed74cb340';
+export const PERMISSIONS = [
+  'api:read-data',
+  'api:write-data',
+  'function-executor:execute-function',
+  'function-registry:read-function',
+  'offline_access',
+];
+
+// foundry ontology api constants
+
+const ONTOLOGY_RID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
+const ONTOLOGY_API_URL = `${CORS_PROXY}${FOUNDRY_DOMAIN}/api/v1/ontologies/${ONTOLOGY_RID}`;
+const VALIDATION_STATUSES = {
+  validated: '1',
+  devalidated: '2',
+  unseen: '3',
+  autovalidated: '4',
+};
+const ONTOLOGY_ENDPOINTS = {
+  getItemsBase: '/objects/RegularItemsBase',
+  getViewMainTable: '/objects/RegularViewMainTable',
+  getItemsSportsCard: '/objects/RegularItemsSportsCard',
+  importItems: '/actions/import-card-string/apply',
+  importThreeItems: '/actions/import-three-cards/apply',
+  addPlayer: '/actions/add-player/apply',
+  addTeam: '/actions/add-team/apply',
+  addStaticGroups: '/actions/add-static-groups/apply',
+  editItemInfo: '/actions/edit-items/apply',
+  addPlayersAndTeams: '/actions/addplayersandteam/apply',
+  getItemsSet: '/objects/RegularItemsSet',
+  getSetTypesInfo: '/objects/RegularSetTypesInfo',
+  getPricesRaw: '/objects/RegularPricesRaw',
+  getPricesRawCoin: '/objects/RegularPricesRawCoin',
+  getAllEbayLinks: '/objects/EbayParserSuggestedEbayLinks',
+  getManuallyValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.validated}`,
+  getAllValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.autovalidated}&p.validated.eq=${VALIDATION_STATUSES.validated}`,
+  getUnseenEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.unseen}`,
+  getDeValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.devalidated}`,
+  changeEbayLinkValidationStatus: '/actions/validate-ebay-link/apply',
+  changeEbayLink: '/actions/ebay-update/apply',
+};
+
+// foundry executor function api constants
+const EXEC_API_URL = `${CORS_PROXY}${FOUNDRY_DOMAIN}/function-executor/api/functions`;
+const EXEC_FUNCS = {
+  getTeamsBasedOnTeamName: {
+    functionRID: 'ri.function-registry.main.function.23d256ec-d5d7-4239-a6d6-cdd2123bc4b6',
+    version: '4.2.4',
+  },
+  getPlayersBasedOnPlayerName: {
+    functionRID: 'ri.function-registry.main.function.a2895049-7f8f-4026-aa34-4b803eb0923f',
+    version: '4.2.4',
+  },
+  getPlayersBasedOnTeamName: {
+    functionRID: 'ri.function-registry.main.function.e60387c7-d2bf-47dd-9eee-c434621cd23a',
+    version: '4.2.3',
+  },
+  getTeamsBasedOnPlayerName: {
+    functionRID: 'ri.function-registry.main.function.f8466857-1969-4c5f-8630-095bc78234fd',
+    version: '4.2.3',
+  },
+  getItemsFromSetSearch: {
+    functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
+    version: '4.5.2',
+  },
+  getSetInfo: {
+    functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
+    version: '4.3.4',
+  },
+  getStaticGroups: {
+    functionRID: 'ri.function-registry.main.function.0a0cd42c-39b8-4568-859b-6f793fbe72d0',
+    version: '4.3.5',
+  },
+  getSets: {
+    functionRID: 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534',
+    version: '4.3.6',
+  },
+  getEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
+    version: '2.0.0',
+  },
+  getValidatedEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.b671d045-3e99-49a9-9440-bfee9875b09f',
+    version: '2.0.0',
+  },
+};
+
+// Foundry API call
+const foundryApiCall = (oauthToken, url, method, pageToken, body) => {
+  return fetch(url + (pageToken ? `?pageToken=${pageToken}` : ''), {
+    method: method,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken}`,
+    },
+    body: body,
+  }).then((response) => {
+    if (response.ok) {
+      return response.json();
+    } else {
+      throw new Error(response.statusText);
+    }
+  });
+};
+
+// Ontology API call
+const ontologyCall = (oauthToken, endpoint, method, pageToken, body = null) => {
+  let url = ONTOLOGY_API_URL + endpoint;
+  return foundryApiCall(oauthToken, url, method, pageToken, body);
+};
+
+// Executor Function API call
+const executorCall = (oauthToken, functionRID, version, pageToken, body = null) => {
+  let url = `${EXEC_API_URL}/${functionRID}/versions/${version}/executeUntyped`;
+  return foundryApiCall(oauthToken, url, 'POST', pageToken, body);
+};
+
+// TODO: there is a lot of repetitive code doing the functions this way, it can be abstracted if we refactor this
+// TODO: standardize on await or callback
+// getter API calls
+export const getItemsBase = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getItemsBase, 'GET', pageToken);
+};
+export const getViewMainTable = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getViewMainTable, 'GET', pageToken);
+};
+export const getItemsSportsCard = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getItemsSportsCard, 'GET', pageToken);
+};
+export const getItemsSet = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getItemsSet, 'GET', pageToken);
+};
+export const getSetTypesInfo = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getSetTypesInfo, 'GET', pageToken);
+};
+export const getPricesRaw = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getPricesRaw, 'GET', pageToken);
+};
+export const getPricesRawCoin = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getPricesRawCoin, 'GET', pageToken);
+};
+export const getAllEbayLinks = async (oauthToken, pageToken = null) => {
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getAllEbayLinks, 'GET', pageToken);
+};
+export const getTeamsBasedOnTeamName = async (oauthToken, teamName, pageToken = null) => {
+  const params = { parameters: { teamName: teamName } };
+  const functionRID = EXEC_FUNCS.getTeamsBasedOnTeamName.functionRID;
+  const version = EXEC_FUNCS.getTeamsBasedOnTeamName.version;
+  return await executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params));
+};
+export const getPlayersBasedOnPlayerName = async (oauthToken, playerName, pageToken = null) => {
+  const params = { parameters: { playerName: playerName } };
+  const functionRID = EXEC_FUNCS.getPlayersBasedOnPlayerName.functionRID;
+  const version = EXEC_FUNCS.getPlayersBasedOnPlayerName.version;
+  return await executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params));
+};
+export const getPlayersBasedOnTeamName = async (oauthToken, teamName, pageToken = null) => {
+  const params = { parameters: { teamName: teamName } };
+  const functionRID = EXEC_FUNCS.getPlayersBasedOnTeamName.functionRID;
+  const version = EXEC_FUNCS.getPlayersBasedOnTeamName.version;
+  return await executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params));
+};
+export const getTeamsBasedOnPlayerName = async (oauthToken, playerName, pageToken = null) => {
+  const params = { parameters: { playerName: playerName } };
+  const functionRID = EXEC_FUNCS.getTeamsBasedOnPlayerName.functionRID;
+  const version = EXEC_FUNCS.getTeamsBasedOnPlayerName.version;
+  return await executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params));
+};
+export const getItemsFromSetSearch = async (oauthToken, setIDParam, pageToken = null) => {
+  const params = { parameters: { setIDParam: setIDParam } };
+  const functionRID = EXEC_FUNCS.getItemsFromSetSearch.functionRID;
+  const version = EXEC_FUNCS.getItemsFromSetSearch.version;
+  return await executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params));
+};
+export const getSetInfo = async (oauthToken, setID, pageToken = null) => {
+  const params = { parameters: { currSetID: setID } };
+  const functionRID = EXEC_FUNCS.getSetInfo.functionRID;
+  const version = EXEC_FUNCS.getSetInfo.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    let dataArray = data['executionResult']['success']['returnValue'];
+    return Object.assign({}, ...dataArray.map((attr) => ({ [attr['key']]: attr['value'] })));
+  });
+};
+export const getStaticGroups = async (oauthToken, pageToken = null) => {
+  const params = { parameters: {} };
+  const functionRID = EXEC_FUNCS.getStaticGroups.functionRID;
+  const version = EXEC_FUNCS.getStaticGroups.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    let dataArray = data['executionResult']['success']['returnValue'];
+    return Object.assign({}, ...dataArray.map((attr) => ({ [attr['key']]: attr['value'] })));
+  });
+};
+export const getSets = async (oauthToken, keywordParam, yearParam, categoryParm, pageToken = null) => {
+  const params = {
+    parameters: {
+      keywordParam: keywordParam,
+      yearParam: yearParam,
+      categoryID: categoryParm,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getSets.functionRID;
+  const version = EXEC_FUNCS.getSets.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+export const getManuallyValidatedEbayLinks = async (oauthToken, pageToken = null) => {
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getManuallyValidatedEbayLinks, 'GET', pageToken);
+};
+export const getAllValidatedEbayLinks = async (oauthToken, pageToken = null) => {
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getAllValidatedEbayLinks, 'GET', pageToken);
+};
+export const getUnseenEbayLinks = async (oauthToken, pageToken = null) => {
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getUnseenEbayLinks, 'GET', pageToken);
+};
+export const getDeValidatedEbayLinks = async (oauthToken, pageToken = null) => {
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.getDeValidatedEbayLinks, 'GET', pageToken);
+};
+/**
+ * Returns all ebay links for a given item.
+ * @param { string } itemID
+ * @param { string } nextPageToken
+ */
+export const getEbayLinksForItem = async (oauthToken, itemID, pageToken = null) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all manual validated ebay links for a given item.
+ * If autoValidAccepted is true, it will also return links that are auto validated.
+ * @param { string } itemID
+ * @param { boolean } autoValidatedAccepted
+ * @param { string } nextPageToken
+ */
+export const getValidatedEbayLinksForItem = async (
+  oauthToken,
+  itemID,
+  autoValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+      autoValidatedAccepted: autoValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+// intersections
+// export async function intersectionSearchDriver(data) {
+//   const params = {};
+//   params['inclusivePlayerName'] = [];
+//   params['exclusivePlayerName'] = [];
+//   params['inclusiveSet'] = [];
+//   params['exclusiveSet'] = [];
+//   params['inclusiveYear'] = [];
+//   params['exclusiveYear'] = [];
+//   params['inclusiveAttribute'] = [];
+//   params['exclusiveAttribute'] = [];
+//   params['inclusiveSetType'] = [];
+//   params['exclusiveSetType'] = [];
+//   params['inclusiveTeamName'] = [];
+//   params['exclusiveTeamName'] = [];
+//   params['inclusiveBrand'] = [];
+//   params['exclusiveBrand'] = [];
+//   params['inclusiveManufacturer'] = [];
+//   params['exclusiveManufacturer'] = [];
+
+//   let base = '';
+//   let termType = '';
+
+//   for (let i = 0; i < data.length; i++) {
+//     base = data[i].inclusive ? 'inclusive' : 'exclusive';
+//     termType = data[i].termType.replace(/\s+/g, '');
+//     params[base + termType].push(data[i].term);
+//   }
+//   return this.intersectionSearch(
+//     params['inclusivePlayerName'],
+//     params['exclusivePlayerName'],
+//     params['inclusiveSet'],
+//     params['exclusiveSet'],
+//     params['inclusiveYear'],
+//     params['exclusiveYear'],
+//     params['inclusiveAttribute'],
+//     params['exclusiveAttribute'],
+//     [],
+//     [],
+//     params['inclusiveSetType'],
+//     params['exclusiveSetType'],
+//     params['inclusiveTeamName'],
+//     params['exclusiveTeamName'],
+//     params['inclusiveBrand'],
+//     params['exclusiveBrand'],
+//     params['inclusiveManufacturer'],
+//     params['exclusiveManufacturer']
+//   );
+// }
+
+// /**
+//  * This searches for Items using the Intersection API.
+//  * @param {string[]} inclusivePlayerNames
+//  * @param {string[]} exclusivePlayerNames,
+//  * @param {string[]} inclusiveSetIDs,
+//  * @param {string[]} exclusiveSetIDs,
+//  * @param {string[]} inclusiveYears,
+//  * @param {string[]} exclusiveYears,
+//  * @param {string[]} inclusiveAttributes,
+//  * @param {string[]} exclusiveAttributes,
+//  * @param {string[]} inclusiveSportIDs,
+//  * @param {string[]} exclusiveSportIDs,
+//  * @param {string[]} inclusiveTypes,
+//  * @param {string[]} exclusiveTypes,
+//  * @param {string[]} inclusiveTeamNames,
+//  * @param {string[]} exclusiveTeamNames,
+//  * @param {string[]} inclusiveBrands,
+//  * @param {string[]} exclusiveBrands,
+//  * @param {string[]} inclusiveManus,
+//  * @param {string[]} exclusiveManus
+//  */
+// export async function intersectionSearch(
+//   inclusivePlayerNames,
+//   exclusivePlayerNames,
+//   inclusiveSetIDs,
+//   exclusiveSetIDs,
+//   inclusiveYears,
+//   exclusiveYears,
+//   inclusiveAttributes,
+//   exclusiveAttributes,
+//   inclusiveSportIDs,
+//   exclusiveSportIDs,
+//   inclusiveTypes,
+//   exclusiveTypes,
+//   inclusiveTeamNames,
+//   exclusiveTeamNames,
+//   inclusiveBrands,
+//   exclusiveBrands,
+//   inclusiveManus,
+//   exclusiveManus
+// ) {
+//   const functionRID = 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8';
+//   const version = '4.6.2';
+//   const params = {
+//     parameters: {
+//       inclusivePlayerNames: inclusivePlayerNames,
+//       exclusivePlayerNames: exclusivePlayerNames,
+//       inclusiveSetIDs: inclusiveSetIDs,
+//       exclusiveSetIDs: exclusiveSetIDs,
+//       inclusiveYears: inclusiveYears,
+//       exclusiveYears: exclusiveYears,
+//       inclusiveAttributes: inclusiveAttributes,
+//       exclusiveAttributes: exclusiveAttributes,
+//       inclusiveSportIDs: inclusiveSportIDs,
+//       exclusiveSportIDs: exclusiveSportIDs,
+//       inclusiveTypes: inclusiveTypes,
+//       exclusiveTypes: exclusiveTypes,
+//       inclusiveTeams: inclusiveTeamNames,
+//       exclusiveTeams: exclusiveTeamNames,
+//       inclusiveBrands: inclusiveBrands,
+//       exclusiveBrands: exclusiveBrands,
+//       inclusiveManus: inclusiveManus,
+//       exclusiveManus: exclusiveManus,
+//     },
+//   };
+//   return apiExecutor(functionRID, version, null, JSON.stringify(params)).then((response) => {
+//     return response['executionResult']['success']['returnValue'];
+//   });
+// }
+
+// import API calls
+export const importItems = async (oauthToken, rowParams) => {
+  const params = { parameters: rowParams };
+  return /*await*/ ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importItems, 'POST', null, JSON.stringify(params));
+};
+export const importThreeItems = async (oauthToken, rowParams) => {
+  const params = { parameters: rowParams };
+  return /*await*/ ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importThreeItems, 'POST', null, JSON.stringify(params));
+};
+
+// setter API calls
+/**
+ * This creates a new player, does not add link to sports card
+ * @param {string} playerName
+ * @returns
+ */
+export const addPlayer = async (oauthToken, playerName) => {
+  const params = { parameters: { playerName } };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addPlayer, 'POST', null, JSON.stringify(params));
+};
+/**
+ * This creates a new team, does not add link to sports card
+ * @param {string} teamName
+ * @returns
+ */
+export const addTeam = async (oauthToken, teamName) => {
+  const params = { parameters: { teamName } };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addTeam, 'POST', null, JSON.stringify(params));
+};
+/**
+ * This creates a new static group, within a specific groupname
+ * @param {string} groupName
+ * @param {string} newStaticGroup
+ * @returns
+ */
+export const addStaticGroups = async (oauthToken, groupName, newStaticGroup) => {
+  const params = {
+    parameters: {
+      groupName,
+      newStaticGroup,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addStaticGroups, 'POST', null, JSON.stringify(params));
+};
+/**
+ * The main function to call to edit items in PGS search and view table. This works for all columns
+ * excluding players/teams and percentage.
+ *
+ * @param {string} itemId;
+ * @param {string} changeColumn;
+ * @param {string} changeString;
+ * @param {string} changeInt;
+ * @param {string} changeDouble;
+ */
+export const editItemInfo = async (
+  oauthToken,
+  itemId,
+  changeColumn,
+  changeString = undefined,
+  changeInt = undefined,
+  changeDouble = undefined
+) => {
+  const params = {
+    parameters: {
+      viewMainTable: itemId,
+      itemsBase: itemId,
+      changeColumn,
+      changeString,
+      changeInt,
+      changeDouble,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editItemInfo, 'POST', null, JSON.stringify(params));
+};
+/**
+ * This links a new player to all teams on a card, or a team to all players on a card.
+ * It then links all new player-team combos to the sports card. If adding a player, send
+ * the playerName and all teams (seperated with "; ") currently on card. If adding a
+ * team, send a team with all players (seperated with "; ") on the card
+ *
+ * @param {*} itemId
+ * @param {*} playerNames
+ * @param {*} teamNames
+ * @returns
+ */
+export const addPlayersAndTeams = async (oauthToken, itemId, playerNames, teamNames) => {
+  const params = {
+    parameters: {
+      viewMainTable: itemId,
+      playerNames,
+      teamNames,
+      sportsCard: itemId,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addPlayersAndTeams, 'POST', null, JSON.stringify(params));
+};
+/**
+ * Change the validation status of a given ebay link.
+ * @param { string } ebayLinkID
+ * @param { string } validationStatus
+ */
+export const changeEbayLinkValidationStatus = async (oauthToken, ebayLinkID, validationStatus) => {
+  const params = {
+    parameters: {
+      ebay_object: ebayLinkID,
+      validation_status: validationStatus,
+    },
+  };
+  return await ontologyCall(
+    oauthToken,
+    ONTOLOGY_ENDPOINTS.changeEbayLinkValidationStatus,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+};
+/**
+ * Change the grade or associated item of a given ebay link.
+ * @param { string } ebayLinkID
+ * @param { Double } grade
+ * @param { string } gradedBy
+ * @param { string } itemID
+ */
+export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, gradedBy = null, itemID = null) => {
+  const params = {
+    parameters: {
+      ebay_object: ebayLinkID,
+    },
+  };
+  if (grade) {
+    params.parameters.grade = grade;
+  }
+  if (gradedBy) {
+    params.parameters.graded_by = gradedBy;
+  }
+  if (itemID) {
+    params.parameters.new_item = itemID;
+  }
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
+};

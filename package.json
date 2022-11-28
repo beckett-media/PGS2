@@ -10,6 +10,7 @@
     "@testing-library/user-event": "^13.5.0",
     "bootstrap": "^5.2.2",
     "chart.js": "^4.0.1",
+    "env-cmd": "^10.1.0",
     "handsontable": "^12.2.0",
     "papaparse": "^5.3.2",
     "react": "^18.2.0",
@@ -24,9 +25,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-app-rewired start",
-    "build": "react-app-rewired build",
-    "test": "react-app-rewired test",
+    "start": "env-cmd -f .env.development react-app-rewired start",
+    "build": "env-cmd -f .env.production react-app-rewired build",
+    "test": "env-cmd -f .env.testing react-app-rewired test",
     "eject": "react-scripts eject",
     "format": "prettier --write \"./**/*.{js,jsx,scss,css,md,json}\"",
     "pretty-quick": "pretty-quick",
