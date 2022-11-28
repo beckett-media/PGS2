@@ -14,7 +14,7 @@ on:
       AWS_REGION:
         required: false
         type: string
-        default: 'us-west-1'
+        default: 'us-east-1'
       ENV:
         required: true
         type: string
