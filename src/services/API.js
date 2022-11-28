@@ -54,6 +54,7 @@ const ONTOLOGY_ENDPOINTS = {
   getDeValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.devalidated}`,
   changeEbayLinkValidationStatus: '/actions/validate-ebay-link/apply',
   changeEbayLink: '/actions/ebay-update/apply',
+  updateEbaySale: '/actions/update-sale-ebay/apply',
 };
 
 // foundry executor function api constants
@@ -93,11 +94,31 @@ const EXEC_FUNCS = {
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
-    version: '2.0.0',
+    version: '2.5.0',
   },
   getValidatedEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.b671d045-3e99-49a9-9440-bfee9875b09f',
-    version: '2.0.0',
+    version: '2.5.0',
+  },
+  getUnseenEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.91f49877-ef9f-4f59-98ef-3bac098af3ab',
+    version: '2.5.0',
+  },
+  getBatchEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
+    version: '2.5.0',
+  },
+  getBatchValidatedEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.e6cd7afb-1811-4ec9-aa85-ba17fe6057d5',
+    version: '2.5.0',
+  },
+  getBatchUnseenEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.22de3032-2bcc-410a-8c93-0a7c22fe40f3',
+    version: '2.5.0',
+  },
+  getAlternateSalesForEbay: {
+    functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
+    version: '2.5.0',
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
@@ -272,8 +293,120 @@ export const getValidatedEbayLinksForItem = async (
       autoValidatedAccepted: autoValidatedAccepted,
     },
   };
-  const functionRID = EXEC_FUNCS.getEbayLinksForItem.functionRID;
-  const version = EXEC_FUNCS.getEbayLinksForItem.version;
+  const functionRID = EXEC_FUNCS.getValidatedEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getValidatedEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all unseen ebay links for a given item.
+ * If autoValidatedAccepted is true, it will also return links that are auto validated.
+ * If deValidatedAccepted is true, it will also return links that are de validated.
+ * @param { string } itemID
+ * @param { boolean } autoValidatedAccepted
+ * @param { boolean } deValidatedAccepted
+ */
+export const getUnseenEbayLinksForItem = async (
+  oauthToken,
+  itemID,
+  autoValidatedAccepted = false,
+  deValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+      autoValidatedAccepted: autoValidatedAccepted,
+      deValidatedAccepted: deValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getUnseenEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getUnseenEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all ebay links for a batch of items.
+ * @param { string[] } itemIDs
+ */
+export const getBatchEbayLinksForItems = async (oauthToken, itemIDs, pageToken = null) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all manual validated ebay links for a batch of items.
+ * If autoValidAccepted is true, it will also return links that are auto validated.
+ * @param { string[] } itemIDs
+ * @param { boolean } autoValidatedAccepted
+ */
+export const getBatchValidatedEbayLinksForItems = async (
+  oauthToken,
+  itemIDs,
+  autoValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+      autoValidatedAccepted: autoValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchValidatedEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchValidatedEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all unseen ebay links for a batch of items.
+ * If autoValidatedAccepted is true, it will also return links that are auto validated.
+ * If deValidatedAccepted is true, it will also return links that are de validated.
+ * @param { string[] } itemIDs
+ * @param { boolean } autoValidatedAccepted
+ * @param { boolean } deValidatedAccepted
+ */
+export const getBatchUnseenEbayLinksForItems = async (
+  oauthToken,
+  itemIDs,
+  autoValidatedAccepted = false,
+  deValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+      autoValidatedAccepted: autoValidatedAccepted,
+      deValidatedAccepted: deValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchUnseenEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchUnseenEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns alternate ebay links given an ebay link.
+ * @param { string } ebayID
+ */
+export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null) => {
+  const params = {
+    parameters: {
+      ebayID: ebayID,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getAlternateEbayLinks.functionRID;
+  const version = EXEC_FUNCS.getAlternateEbayLinks.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
@@ -282,39 +415,36 @@ export const getValidatedEbayLinksForItem = async (
 // intersections
 export async function intersectionSearchDriver(oauthToken, data) {
   // TODO: make global constant and use in intersection query interface files as well
-  let queryList = [
-    'inclusivePlayerNames',
-    'exclusivePlayerNames',
-    'inclusiveSetIDs',
-    'exclusiveSetIDs',
-    'inclusiveYears',
-    'exclusiveYears',
-    'inclusiveAttributes',
-    'exclusiveAttributes',
-    'inclusiveSportIDs',
-    'exclusiveSportIDs',
-    'inclusiveTypes',
-    'exclusiveTypes',
-    'inclusiveTeams',
-    'exclusiveTeams',
-    'inclusiveBrands',
-    'exclusiveBrands',
-    'inclusiveManus',
-    'exclusiveManus',
-  ];
-
+  let queryList = {
+    inclusivePlayerName: 'inclusivePlayerNames',
+    exclusivePlayerName: 'exclusivePlayerNames',
+    inclusiveSet: 'inclusiveSetIDs',
+    exclusiveSet: 'exclusiveSetIDs',
+    inclusiveSport: 'inclusiveSportIDs',
+    exclusiveSport: 'exclusiveSportIDs',
+    inclusiveYear: 'inclusiveYears',
+    exclusiveYear: 'exclusiveYears',
+    inclusiveAttribute: 'inclusiveAttributes',
+    exclusiveAttribute: 'exclusiveAttributes',
+    inclusiveSetType: 'inclusiveTypes',
+    exclusiveSetType: 'exclusiveTypes',
+    inclusiveTeamName: 'inclusiveTeams',
+    exclusiveTeamName: 'exclusiveTeams',
+    inclusiveBrand: 'inclusiveBrands',
+    exclusiveBrand: 'exclusiveBrands',
+    inclusiveManufacturer: 'inclusiveManus',
+    exclusiveManufacturer: 'exclusiveManus',
+  };
   const params = {};
-  queryList.forEach((query) => {
-    params[query] = [];
-  });
-
+  for (let key in queryList) {
+    params[queryList[key]] = [];
+  }
   let base = '';
   let termType = '';
-
   for (let i = 0; i < data.length; i++) {
     base = data[i].inclusive ? 'inclusive' : 'exclusive';
     termType = data[i].termType.replace(/\s+/g, '');
-    params[base + termType].push(data[i].term);
+    params[queryList[base + termType]].push(data[i].term);
   }
   return this.intersectionSearch(oauthToken, params);
 }
@@ -469,4 +599,18 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
     params.parameters.new_item = itemID;
   }
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
+};
+/**
+ * Update an eBay Sale with a new Linkage
+ * @param { string } ebayLinkID
+ * @param { string } altLinkID
+ */
+export const updateEbaySaleLink = async (oauthToken, ebayLinkID, altLinkID) => {
+  const params = {
+    parameters: {
+      ebayObject: ebayLinkID,
+      rawObject: altLinkID,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.updateEbaySaleLink, 'POST', null, JSON.stringify(params));
 };

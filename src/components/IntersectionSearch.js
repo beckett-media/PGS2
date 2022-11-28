@@ -56,6 +56,7 @@ export default function IntersectionSearch({
     if (intersectionTerms.length === 0) {
       setError(true);
     } else {
+      console.log(intersectionTerms);
       handleToggleQuery(e);
     }
   }
@@ -102,7 +103,6 @@ export default function IntersectionSearch({
             <Fade in={queryActive}>
               <Row className="mt-3">
                 <div>
-                  {console.log(intersectionTerms)}
                   {intersectionTerms
                     ? intersectionTerms.map((term) => (
                         <Badge className="m-1" text="dark" bg="light" key={term['id']}>
