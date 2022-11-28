@@ -1,3 +1,4 @@
+// OLD
 const ontologyRID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const bearerToken = process.env.REACT_APP_PGS_BEARER_TOKEN;
 const headers = {
@@ -99,6 +100,6 @@ export async function getSets(keywordParam, yearParam, categoryParm) {
   const functionRID = 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534';
   const version = '4.3.6';
   return apiExecutor(functionRID, version, null, JSON.stringify(params)).then((data) => {
-      return data['executionResult']['success']['returnValue'];
+    return data['executionResult']['success']['returnValue'];
   });
 }

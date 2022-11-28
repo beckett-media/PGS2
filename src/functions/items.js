@@ -1,3 +1,4 @@
+// OLD
 const ontologyRID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const bearerToken = process.env.REACT_APP_PGS_BEARER_TOKEN;
 const headers = {

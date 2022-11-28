@@ -4,7 +4,7 @@ import ImportTable from '../components/ImportTable';
 import React, { useState } from 'react';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
-import * as item from '../functions/items';
+import { importDriver } from '../utils/importFunctions';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -13,7 +13,7 @@ export default function ImportChecklist() {
   const [columnValidationStatus, setColumnValidationStatus] = useState();
 
   function submitChecklist() {
-    item.importDriver(data);
+    importDriver(data);
   }
 
   return (

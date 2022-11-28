@@ -96,7 +96,7 @@ class PromiseQueue {
   }
 
   static dequeue() {
-    if (this.pendingPromises > 2) {
+    if (this.pendingPromises > 60) {
       return false;
     }
     if (this.stop) {

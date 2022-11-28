@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { useEffect, useState } from 'react';
 import Tab from 'react-bootstrap/Tab';
 import Nav from 'react-bootstrap/Nav';
@@ -22,15 +21,16 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { TokenContext } from '../AppRouter';
 import IntersectionSearch from '../components/IntersectionSearch';
-import * as items from '../functions/items';
 import MarketDataReport from '../components/MarketDataReport';
+import * as API from '../services/API';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
 const MarketTracking = () => {
-  const authToken = useContext(TokenContext);
+  const oauthToken = useContext(TokenContext);
 
   const [tab, setTab] = useState('market');
 
@@ -94,7 +94,7 @@ const MarketTracking = () => {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      items.intersectionSearchDriver(intersectionTerms).then((res) => {
+      API.intersectionSearchDriver(oauthToken, intersectionTerms).then((res) => {
         alert('Report Data Ready');
       });
     } else {

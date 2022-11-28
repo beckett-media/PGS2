@@ -2,13 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, InputGroup, Form, Dropdown, Card } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import SearchableDropdown from './SearchableDropdown';
-import * as sets from '../functions/sets.js';
+import * as API from '../services/API';
+import { useContext } from 'react';
+import { TokenContext } from '../AppRouter';
 
 export default function SetInfo({ inputValues, handleInputChange }) {
+  const oauthToken = useContext(TokenContext);
+
   const [staticSetInfo, setStaticSetInfo] = useState('');
   useEffect(() => {
     const getStaticSetInfo = async () => {
-      const staticSetInfoPromise = await sets.getStaticGroups();
+      const staticSetInfoPromise = await API.getStaticGroups(oauthToken);
       setStaticSetInfo(staticSetInfoPromise);
     };
     getStaticSetInfo();
