@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Container } from 'react-bootstrap';
+import { Container, Collapse, Fade } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
 import QueryTable from '../components/QueryTable';
 import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
-import Fade from 'react-bootstrap/Fade';
-import Collapse from 'react-bootstrap/Collapse';
 import * as sets from '../functions/sets.js';
 import * as item from '../functions/items';
 import Row from 'react-bootstrap/Row';
@@ -37,12 +35,14 @@ const SearchAndView = () => {
   const [inputValues, setInputValues] = useState(initialInputValues);
   // Tables states
   // TODO: Retrieve card data in as a result of queries
-  const [tableData, setTableData] = useState();
+  const [tableData, setTableData] = useState([]);
+  const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
+  const [setResultDataRecieved, setSetResultDataRecieved] = useState(false);
   // Set vs Intersection search
   const [setSearch, setSetSearch] = useState(true);
   // Set Results Table
-  const [setResultsData, setSetResultsData] = useState('');
+  const [setResultsData, setSetResultsData] = useState([]);
   // Query Terms Variable
   const [intersectionTerms, setIntersectionTerms] = useState([]);
 
@@ -94,71 +94,82 @@ const SearchAndView = () => {
   return (
     <>
       {setSearch ? (
-        <div className="" style={{ flexDirection: 'column' }}>
-          <Row className="w-100 m-0">
+        <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
+          <Row>
             <SetSearch
+              setSetResultDataRecieved={setSetResultDataRecieved}
               setSearch={setSearch}
-              setSetSearch={handleSetSearchType}
+              setSetSearch={setSetSearch}
               setSetResultsData={setSetResultsData}
-              queryActive={queryActive}
-              handleToggleQuery={handleToggleSetQuery}
             ></SetSearch>
           </Row>
-          <Row className="w-100 m-0">
-            <div className="setInfo">
-              {setResultsData ? (
-                <>
-                  <SetResults
-                    setInputValues={setInputValues}
-                    data={setResultsData}
-                    setTableData={setTableData}
-                  ></SetResults>
-                  <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
-                </>
-              ) : null}
-            </div>
+          <Row>
+            <Col className="d-flex justify-content-center">
+              <Collapse in={!setResultDataRecieved}>
+                <Fade in={!setResultDataRecieved}>
+                  <Row>
+                    <SetResults
+                      setTableDataRecieved={setTableDataRecieved}
+                      setInputValues={setInputValues}
+                      data={setResultsData}
+                      setTableData={setTableData}
+                    ></SetResults>
+                  </Row>
+                </Fade>
+              </Collapse>
+              <Collapse in={tableDataRecieved}>
+                <Fade in={tableDataRecieved}>
+                  <Row className={'flex-grow-1 w-100'}>
+                    <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
+                  </Row>
+                </Fade>
+              </Collapse>
+            </Col>
           </Row>
-          <Row className="w-100 m-0">
-            {tableData ? (
-              <QueryTable
-                data={tableData}
-                columnHeaders={[
-                  'attributes',
-                  'baseItemId',
-                  'bookDescription',
-                  'cardNum',
-                  'cardSize',
-                  'cardSort',
-                  'character',
-                  'currentHighPrice',
-                  'currentLowPrice',
-                  'defaultDescription',
-                  'eBayCardDescription',
-                  'factor',
-                  'flags',
-                  'genre',
-                  'gradedCardDescription',
-                  'itemId',
-                  'magDescription',
-                  'percentage',
-                  'playerName',
-                  'prop',
-                  'publishedHighPrice',
-                  'publishedLowPrice',
-                  'runPrint',
-                  'serial',
-                  'setId',
-                  'setYear',
-                  'sports',
-                  'teamName',
-                  'webDescription',
-                  'weight',
-                ]}
-                onChange={handleTableChange}
-              />
-            ) : null}
-          </Row>
-        </div>
+          <Collapse in={tableDataRecieved}>
+            <Fade in={tableDataRecieved}>
+              <Row>
+                <QueryTable
+                  data={tableData}
+                  columnHeaders={[
+                    'attributes',
+                    'baseItemId',
+                    'bookDescription',
+                    'cardNum',
+                    'cardSize',
+                    'cardSort',
+                    'character',
+                    'currentHighPrice',
+                    'currentLowPrice',
+                    'defaultDescription',
+                    'eBayCardDescription',
+                    'factor',
+                    'flags',
+                    'genre',
+                    'gradedCardDescription',
+                    'itemId',
+                    'magDescription',
+                    'percentage',
+                    'playerName',
+                    'prop',
+                    'publishedHighPrice',
+                    'publishedLowPrice',
+                    'runPrint',
+                    'serial',
+                    'setId',
+                    'setYear',
+                    'sports',
+                    'teamName',
+                    'webDescription',
+                    'weight',
+                  ]}
+                  onChange={handleTableChange}
+                  height={'50vh'}
+                />
+              </Row>
+            </Fade>
+          </Collapse>
+        </Col>
       ) : (
         <div className="SearchAndView d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
           <IntersectionSearch

@@ -14,9 +14,9 @@ export default function SetInfo({ inputValues, handleInputChange }) {
     getStaticSetInfo();
   }, []);
   return (
-    <Card className="SetInfo">
-      <Card.Header>Set Info</Card.Header>
-      <Card.Body>
+    <>
+      <Container className={'m-5 d-flex flex-column'}>
+        <h3 className={'align-self-center'}>Set Info</h3>
         <Row>
           <Col>
             <InputGroup className="mb-3">
@@ -163,7 +163,7 @@ export default function SetInfo({ inputValues, handleInputChange }) {
             </InputGroup>
           </Col>
         </Row>
-      </Card.Body>
-    </Card>
+      </Container>
+    </>
   );
 }
