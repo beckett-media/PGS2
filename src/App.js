@@ -3,6 +3,8 @@ import './App.css';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
+import 'ag-grid-community/dist/styles/ag-grid.css';
+import 'ag-grid-community/dist/styles/ag-theme-alpine.css';
 
 import { AuthProvider, AuthService } from 'react-oauth2-pkce';
 import AppRouter from './AppRouter';

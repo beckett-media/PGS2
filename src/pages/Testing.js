@@ -1,9 +1,17 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { TokenContext } from '../AppRouter';
+import Table from '../components/Table';
 
 const Testing = () => {
+  const [rowData, setRowData] = useState([]);
   // Retrieve token from context
   const token = useContext(TokenContext);
+
+  useEffect(() => {
+    fetch('https://www.ag-grid.com/example-assets/row-data.json')
+      .then((result) => result.json())
+      .then((rowData) => setRowData(rowData));
+  }, []);
 
   console.log('Token:', token);
   return (
@@ -14,6 +22,12 @@ const Testing = () => {
       {[...Array(10).keys()].map((_, val) => {
         return <span key={val}> {val} </span>;
       })}
+
+      <div className="mt-4">
+        <h1>Table demo</h1>
+
+        <Table rowData={rowData} />
+      </div>
     </div>
   );
 };
