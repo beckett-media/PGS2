@@ -24,6 +24,9 @@ const PGSMenu = ({ logout }) => {
             <Nav.Link key='market-tracking' as={Link} to="/market-tracking">
               Market Tracking
             </Nav.Link>
+            <Nav.Link key='parser-validation' as={Link} to="/parser-validation">
+              eBay Parser Validation
+            </Nav.Link>
             <Nav.Link key='players-teams-testing' as={Link} to="/players-teams-testing">
               Players and Teams Testing
             </Nav.Link>
