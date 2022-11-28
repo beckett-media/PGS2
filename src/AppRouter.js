@@ -8,6 +8,7 @@ import ImportChecklist from './pages/ImportChecklist';
 import SearchAndView from './pages/SearchAndView';
 import TestPlayerTeams from './pages/TestPlayerTeams';
 import MarketTracking from './pages/MarketTracking';
+import ParserValidation from './pages/ParserValidation';
 import Login from './pages/Login';
 import NoPage from './pages/NoPage';
 import Testing from './pages/Testing';
@@ -38,6 +39,7 @@ const AppRouter = () => {
             <Route path="import-checklist" element={<ImportChecklist />} className="h-100" />
             <Route path="search-and-view" element={<SearchAndView />} className="h-100" />
             <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
+            <Route path="parser-validation" element={<ParserValidation />} className="h-100" />
             <Route path="players-teams-testing" element={<TestPlayerTeams />} className="h-100" />
             <Route path="testing" element={<Testing />} className="h-100" />
             <Route path="*" element={<NoPage />} className="h-100" />
