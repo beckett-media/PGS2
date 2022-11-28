@@ -77,7 +77,7 @@ const EXEC_FUNCS = {
   },
   getItemsFromSetSearch: {
     functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
-    version: '4.5.2',
+    version: '4.6.2',
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
@@ -111,7 +111,7 @@ const foundryApiCall = (oauthToken, url, method, pageToken, body) => {
     method: method,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken}`,
+      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken.access_token}`,
     },
     body: body,
   }).then((response) => {

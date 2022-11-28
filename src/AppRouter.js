@@ -67,12 +67,10 @@ const AppRouter = () => {
       return <Login login={login} />;
     } else {
       console.log('Authenticated..');
-      console.log('Access Token:', authService.getAuthTokens().access_token);
+      console.log('Access Token:', authService.getAuthTokens());
       // TODO: check if token is still good -- if not, reauthenticate using refresh token
       // (may not be necessary if done when call is made with refresh token)
-      return (
-        <TokenContext.Provider value={authService.getAuthTokens().access_token}>{appContent}</TokenContext.Provider>
-      );
+      return <TokenContext.Provider value={authService.getAuthTokens()}>{appContent}</TokenContext.Provider>;
     }
   }
 };
