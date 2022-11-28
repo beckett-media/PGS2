@@ -15,11 +15,10 @@ const initialInputValues = {
   setYear: '',
   setCategory: { name: 'Category', id: 0 },
 };
-export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }) {
+export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, setResultQuery, setSetResultQuery }) {
   const oauthtoken = useContext(TokenContext);
 
   const [inputValues, setInputValues] = useState(initialInputValues);
-  const [setResultQuery, setSetResultQuery] = useState(true);
   let categories = [
     [687027, 'Australian Rules FB'],
     [185223, 'Baseball'],
@@ -163,20 +162,18 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData }
                   marginBottom: '3px',
                 }}
               >
-                <Card.Body>
-                  <Row style={{ margin: '0px' }}>
-                    <Col>
-                      <SetIntersectionDropdown
-                        setSearch={setSearch}
-                        setSetSearch={setSetSearch}
-                      ></SetIntersectionDropdown>
-                    </Col>
-                    <Col style={{ justifySelf: 'flex-end', maxWidth: 'fit-content' }}>
-                      <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
-                        Expand
-                      </Button>
-                    </Col>
-                  </Row>
+                <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
+                  <Col>
+                    <SetIntersectionDropdown
+                      setSearch={setSearch}
+                      setSetSearch={setSetSearch}
+                    ></SetIntersectionDropdown>
+                  </Col>
+                  <Col className="d-flex justify-content-end" style={{ flexDirection: 'row' }}>
+                    <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
+                      Edit Search
+                    </Button>
+                  </Col>
                 </Card.Body>
               </Card>
             </Fade>

@@ -39,6 +39,7 @@ const SearchAndView = () => {
   const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
   const [setResultDataRecieved, setSetResultDataRecieved] = useState(false);
+  const [setResultQuery, setSetResultQuery] = useState(true);
   // Set vs Intersection search
   const [setSearch, setSetSearch] = useState(true);
   // Set Results Table
@@ -101,34 +102,89 @@ const SearchAndView = () => {
               setSearch={setSearch}
               setSetSearch={setSetSearch}
               setSetResultsData={setSetResultsData}
+              setResultQuery={setResultQuery}
+              setSetResultQuery={setSetResultQuery}
             ></SetSearch>
           </Row>
           <Row>
-            <Col className="d-flex justify-content-center">
-              <Collapse in={!setResultDataRecieved}>
-                <Fade in={!setResultDataRecieved}>
-                  <Row>
-                    <SetResults
-                      setTableDataRecieved={setTableDataRecieved}
-                      setInputValues={setInputValues}
-                      data={setResultsData}
-                      setTableData={setTableData}
-                    ></SetResults>
-                  </Row>
-                </Fade>
-              </Collapse>
+            {setResultsData && !setResultQuery ? (
+              <Col md={3}>
+                <SetResults
+                  setTableDataRecieved={setTableDataRecieved}
+                  setInputValues={setInputValues}
+                  data={setResultsData}
+                  setTableData={setTableData}
+                  className={!tableDataRecieved ? 'w-50' : ''}
+                ></SetResults>
+              </Col>
+            ) : null}
+            <Col md={9}>
               <Collapse in={tableDataRecieved}>
                 <Fade in={tableDataRecieved}>
-                  <Row className={'flex-grow-1 w-100'}>
-                    <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
-                  </Row>
+                  <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
                 </Fade>
               </Collapse>
             </Col>
           </Row>
-          <Collapse in={tableDataRecieved}>
-            <Fade in={tableDataRecieved}>
-              <Row>
+          <Fade in={tableDataRecieved}>
+            <Row>
+              <QueryTable
+                data={tableData}
+                columnHeaders={[
+                  'attributes',
+                  'baseItemId',
+                  'bookDescription',
+                  'cardNum',
+                  'cardSize',
+                  'cardSort',
+                  'character',
+                  'currentHighPrice',
+                  'currentLowPrice',
+                  'defaultDescription',
+                  'eBayCardDescription',
+                  'factor',
+                  'flags',
+                  'genre',
+                  'gradedCardDescription',
+                  'itemId',
+                  'magDescription',
+                  'percentage',
+                  'playerName',
+                  'prop',
+                  'publishedHighPrice',
+                  'publishedLowPrice',
+                  'runPrint',
+                  'serial',
+                  'setId',
+                  'setYear',
+                  'sports',
+                  'teamName',
+                  'webDescription',
+                  'weight',
+                ]}
+                onChange={handleTableChange}
+                height={'50vh'}
+              />
+            </Row>
+          </Fade>
+        </Col>
+      ) : (
+        <div className="SearchAndView d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
+          <IntersectionSearch
+            setSearch={setSearch}
+            setSetSearch={(args) => {
+              handleSetSearchType(args);
+            }}
+            intersectionTerms={intersectionTerms}
+            setIntersectionTerms={(args) => {
+              setIntersectionTerms(args);
+            }}
+            queryActive={queryActive}
+            handleToggleQuery={handleToggleIntersectionQuery}
+          ></IntersectionSearch>
+          <Row className="d-flex flex-grow-1 w-100" style={{ flexDirection: 'column' }}>
+            <Collapse in={queryActive}>
+              <Fade in={queryActive}>
                 <QueryTable
                   data={tableData}
                   columnHeaders={[
@@ -163,69 +219,7 @@ const SearchAndView = () => {
                     'webDescription',
                     'weight',
                   ]}
-                  onChange={handleTableChange}
-                  height={'50vh'}
                 />
-              </Row>
-            </Fade>
-          </Collapse>
-        </Col>
-      ) : (
-        <div className="SearchAndView d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-          <IntersectionSearch
-            setSearch={setSearch}
-            setSetSearch={(args) => {
-              handleSetSearchType(args);
-            }}
-            intersectionTerms={intersectionTerms}
-            setIntersectionTerms={(args) => {
-              setIntersectionTerms(args);
-            }}
-            queryActive={queryActive}
-            handleToggleQuery={handleToggleIntersectionQuery}
-          ></IntersectionSearch>
-          <Row className="d-flex flex-grow-1 w-100" style={{ flexDirection: 'column' }}>
-            <Collapse in={queryActive}>
-              <Fade in={queryActive}>
-                <Card className="h-100">
-                  <Card.Body>
-                    <QueryTable
-                      data={tableData}
-                      columnHeaders={[
-                        'attributes',
-                        'baseItemId',
-                        'bookDescription',
-                        'cardNum',
-                        'cardSize',
-                        'cardSort',
-                        'character',
-                        'currentHighPrice',
-                        'currentLowPrice',
-                        'defaultDescription',
-                        'eBayCardDescription',
-                        'factor',
-                        'flags',
-                        'genre',
-                        'gradedCardDescription',
-                        'itemId',
-                        'magDescription',
-                        'percentage',
-                        'playerName',
-                        'prop',
-                        'publishedHighPrice',
-                        'publishedLowPrice',
-                        'runPrint',
-                        'serial',
-                        'setId',
-                        'setYear',
-                        'sports',
-                        'teamName',
-                        'webDescription',
-                        'weight',
-                      ]}
-                    />
-                  </Card.Body>
-                </Card>
               </Fade>
             </Collapse>
           </Row>
