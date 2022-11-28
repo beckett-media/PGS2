@@ -65,7 +65,7 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
 
   return (
     <>
-      <div className={setResultQuery ? 'w-25 mx-auto mt-5' : 'h-3'}>
+      <div className={setResultQuery ? 'w-25 mx-auto mt-5 p-0' : 'h-3'}>
         {setResultQuery ? (
           <Collapse in={setResultQuery}>
             <Fade in={setResultQuery}>

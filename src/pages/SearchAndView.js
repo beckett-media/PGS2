@@ -96,7 +96,7 @@ const SearchAndView = () => {
     <>
       {setSearch ? (
         <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-          <Row>
+          <Row className="m-0 p-0">
             <SetSearch
               setSetResultDataRecieved={setSetResultDataRecieved}
               setSearch={setSearch}
@@ -106,7 +106,7 @@ const SearchAndView = () => {
               setSetResultQuery={setSetResultQuery}
             ></SetSearch>
           </Row>
-          <Row>
+          <Row className="m-0 p-0">
             {setResultsData && !setResultQuery ? (
               <Col md={3}>
                 <SetResults
@@ -127,7 +127,7 @@ const SearchAndView = () => {
             </Col>
           </Row>
           <Fade in={tableDataRecieved}>
-            <Row>
+            <Row className="m-0 p-0">
               <QueryTable
                 data={tableData}
                 columnHeaders={[
