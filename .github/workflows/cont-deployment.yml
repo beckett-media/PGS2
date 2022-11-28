@@ -1,0 +1,75 @@
+on:
+  workflow_call:
+    inputs:
+      AWS_BUCKET_NAME:
+        required: true
+        type: string
+      CF_DISTRIBUTION_ID:
+        required: true
+        type: string
+      BUILD_DIR:
+        required: false
+        type: string
+        default: 'build/'
+      AWS_REGION:
+        required: false
+        type: string
+        default: 'us-west-1'
+      ENV:
+        required: true
+        type: string
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: true
+      AWS_SECRET_ACCESS_KEY:
+        required: true
+    
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Use Node.js 16.x
+        uses: actions/setup-node@v3
+        with:
+          node-version: 16.x
+      
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: |
+            **/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: NODE_ENV=development npx env-cmd -f .env.${{ inputs.ENV }} react-app-rewired build
+        env:
+          DISABLE_ESLINT_PLUGIN: true
+          CI: false
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.AWS_REGION }}
+
+
+      - name: Deploy to S3
+        run: |
+          S3_BUCKET=s3://${{ inputs.AWS_BUCKET_NAME }}
+          aws s3 sync . $S3_BUCKET --acl private
+        working-directory: ${{ inputs.BUILD_DIR }}
+
+      - name: Create Cloudfront Invalidation
+        run: |
+          
+          aws cloudfront create-invalidation --distribution-id ${{ inputs.CF_DISTRIBUTION_ID }} --paths '/*'
+        working-directory: ${{ inputs.BUILD_DIR }}
+      
