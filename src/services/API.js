@@ -42,6 +42,7 @@ const ONTOLOGY_ENDPOINTS = {
   addTeam: '/actions/add-team/apply',
   addStaticGroups: '/actions/add-static-groups/apply',
   editItemInfo: '/actions/edit-items/apply',
+  addItemToPPM: '/actions/new-action-8034d9c9-e20e-d234-c983-bc93978e8b2f/apply',
   addPlayersAndTeams: '/actions/addplayersandteam/apply',
   getItemsSet: '/objects/RegularItemsSet',
   getSetTypesInfo: '/objects/RegularSetTypesInfo',
@@ -54,6 +55,9 @@ const ONTOLOGY_ENDPOINTS = {
   getDeValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.devalidated}`,
   changeEbayLinkValidationStatus: '/actions/validate-ebay-link/apply',
   changeEbayLink: '/actions/ebay-update/apply',
+  handleChangePricePercentageMatrix: '/actions/new-action-7a47f7b3-2ede-d01f-18da-6973ec68d787/apply',
+  handlePPMPricingChangePricesRaw: '/actions/new-action-c3831497-d5c9-5942-4c56-952c71847176/apply',
+  handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
 };
 
 // foundry executor function api constants
@@ -101,6 +105,22 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
+    version: '4.6.2',
+  },
+  getPricePlayerPercentageMatrix: {
+    functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
+    version: '4.6.2',
+  },
+  getItemsBaseFromPPM: {
+    functionRID: 'ri.function-registry.main.function.f96be597-b48a-465f-86e6-237130637b6d',
+    version: '4.6.2',
+  },
+  getPricesCurrentBaseWithItemsBase: {
+    functionRID: 'ri.function-registry.main.function.2073cd8e-7004-4e4f-94c6-a5d90155a711',
+    version: '4.6.2',
+  },
+  getPricesRawWithPricesBase: {
+    functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
     version: '4.6.2',
   },
 };
@@ -470,3 +490,143 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   }
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
+
+export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemId,
+      playerName,
+      percentage,
+    },
+  };
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addItemToPPM, 'POST', null, JSON.stringify(params));
+};
+
+export const getPricePlayerPercentageMatrix = async (oauthToken, playerName, setYear, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      playerName,
+      setYear,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricePlayerPercentageMatrix.functionRID;
+  const version = EXEC_FUNCS.getPricePlayerPercentageMatrix.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const getItemsBaseFromPPM = async (oauthToken, PPM, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      PPM,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getItemsBaseFromPPM.functionRID;
+  const version = EXEC_FUNCS.getItemsBaseFromPPM.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export async function handleChangePricePercentageMatrix(oathToken, PPM, percentage) {
+  const params = {
+    parameters: {
+      PPM,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oathToken,
+    ONTOLOGY_ENDPOINTS.handleChangePricePercentageMatrix,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+}
+
+export const getPricesCurrentBaseWithItemsBase = async (oauthToken, itemsBase, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemsBase,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricesCurrentBaseWithItemsBase.functionRID;
+  const version = EXEC_FUNCS.getPricesCurrentBaseWithItemsBase.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const getPricesRawWithPricesBase = async (oauthToken, pricesBase, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      pricesBase,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricesRawWithPricesBase.functionRID;
+  const version = EXEC_FUNCS.getPricesRawWithPricesBase.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const handlePPMPricingChangePricesRaw = async (
+  oauthToken,
+  pricesRaw,
+  itemsBase,
+  percentage,
+  nextPageToken = null
+) => {
+  const params = {
+    parameters: {
+      pricesRaw,
+      itemsBase,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oauthToken,
+    ONTOLOGY_ENDPOINTS.handlePPMPricingChangePricesRaw,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+};
+
+export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase, percentage, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemsBase,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oauthToken,
+    ONTOLOGY_ENDPOINTS.handlePPMPricingChangeViewMainTable,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+};
+
+export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
+  try {
+    await addItemToPPM(oauthToken, itemId, playerName, percentage);
+    let PPM = await getPricePlayerPercentageMatrix(oauthToken, playerName, setYear);
+    PPM = PPM.executionResult.success.returnValue;
+    let PPMItemIds = PPM.map((ppm) => ppm.primaryKey.price_matrix_id);
+    let [itemsBase, ppmSuccess] = await Promise.all([
+      getItemsBaseFromPPM(oauthToken, PPM),
+      handleChangePricePercentageMatrix(oauthToken, PPMItemIds, percentage),
+    ]);
+    itemsBase = itemsBase.executionResult.success.returnValue;
+    let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
+    let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
+    pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
+    let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
+    pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
+    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
+    await Promise.all([
+      handlePPMPricingChangeViewMainTable(oauthToken, itemsBaseItemIds, percentage),
+      handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage),
+    ]);
+    console.log('success');
+    return 'success';
+  } catch (err) {
+    console.log(err);
+    return err;
+  }
+}
