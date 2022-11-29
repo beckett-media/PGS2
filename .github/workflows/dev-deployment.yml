@@ -12,7 +12,7 @@ jobs:
     uses: Plainspoken-Digital/PGS2/.github/workflows/cont-deployment.yml@main
     with:
       AWS_REGION: us-east-1
-      AWS_BUCKET_NAME: dev-pgs-pgs-frontend-assets-045259498304
+      AWS_BUCKET_NAME: dev-pgs-frontend-assets-045259498304
       CF_DISTRIBUTION_ID: E1O2QXG8NSCKYL
       ENV: awsdev
     secrets: inherit
