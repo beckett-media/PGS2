@@ -4,11 +4,11 @@ on:
   push:
     branches:
       - main
-    
+
 jobs:
   deploy:
     name: Deploy Dev
-    
+
     uses: Plainspoken-Digital/PGS2/.github/workflows/cont-deployment.yml@main
     with:
       AWS_REGION: us-east-1

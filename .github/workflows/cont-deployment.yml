@@ -23,7 +23,7 @@ on:
         required: true
       AWS_SECRET_ACCESS_KEY:
         required: true
-    
+
 jobs:
   deploy:
     name: Deploy
@@ -36,7 +36,7 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: 16.x
-      
+
       - name: Cache dependencies
         uses: actions/cache@v2
         with:
@@ -60,7 +60,6 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ inputs.AWS_REGION }}
 
-
       - name: Deploy to S3
         run: |
           S3_BUCKET=s3://${{ inputs.AWS_BUCKET_NAME }}
@@ -69,7 +68,6 @@ jobs:
 
       - name: Create Cloudfront Invalidation
         run: |
-          
+
           aws cloudfront create-invalidation --distribution-id ${{ inputs.CF_DISTRIBUTION_ID }} --paths '/*'
         working-directory: ${{ inputs.BUILD_DIR }}
-      

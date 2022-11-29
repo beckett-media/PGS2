@@ -4,13 +4,14 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 
-export default function SetResults({ 
+export default function SetResults({
   data,
   setTableData,
   setInputValues,
   setTableDataRecieved,
   hideSetResults,
-  setHideSetResults }) {
+  setHideSetResults,
+}) {
   const oauthtoken = useContext(TokenContext);
 
   const [checked, setChecked] = useState('');

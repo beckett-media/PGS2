@@ -2,14 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 
-const defaultColDef = {
-  sortable: true,
-  filter: true,
-  editable: true,
-  resizable: true,
-};
-
-const PricingGrid = ({ data = [], columnHeaders = [] }) => {
+const PricingGrid = ({
+  data = [],
+  columnHeaders = [],
+  sortable = true,
+  filter = true,
+  editable = true,
+  resizable = true,
+}) => {
   const [columnDefs] = useState(columnHeaders.map((key) => ({ field: key })));
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
@@ -28,14 +28,23 @@ const PricingGrid = ({ data = [], columnHeaders = [] }) => {
   }, [data, columnHeaders]);
 
   return (
-    <div className="ag-theme-alpine w-100 h-80">
-      <AgGridReact ref={gridRef} rowData={rowData} columnDefs={columnDefs} defaultColDef={defaultColDef}></AgGridReact>
+    <div className="ag-theme-alpine w-100 h-100">
+      <AgGridReact
+        ref={gridRef}
+        rowData={rowData}
+        columnDefs={columnDefs}
+        defaultColDef={{ sortable, filter, editable, resizable }}
+      ></AgGridReact>
     </div>
   );
 };
 
 PricingGrid.propTypes = {
   data: PropTypes.arrayOf(PropTypes.array).isRequired,
+  sortable: PropTypes.bool,
+  filter: PropTypes.bool,
+  editable: PropTypes.bool,
+  resizable: PropTypes.bool,
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
 
