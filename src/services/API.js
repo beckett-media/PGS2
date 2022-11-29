@@ -166,15 +166,15 @@ const foundryApiCall = async (oauthToken, url, method, pageToken, body, tried = 
 };
 
 // Ontology API call
-const ontologyCall = async (oauthToken, endpoint, method, pageToken, body = null) => {
+const ontologyCall = (oauthToken, endpoint, method, pageToken, body = null) => {
   let url = ONTOLOGY_API_URL + endpoint;
   return foundryApiCall(oauthToken, url, method, pageToken, body);
 };
 
 // Executor Function API call
-const executorCall = async (oauthToken, functionRID, version, pageToken, body = null) => {
+const executorCall = (oauthToken, functionRID, version, pageToken, body = null) => {
   let url = `${EXEC_API_URL}/${functionRID}/versions/${version}/executeUntyped`;
-  return await foundryApiCall(oauthToken, url, 'POST', pageToken, body);
+  return foundryApiCall(oauthToken, url, 'POST', pageToken, body);
 };
 
 // TODO: there is a lot of repetitive code doing the functions this way, it can be abstracted if we refactor this
