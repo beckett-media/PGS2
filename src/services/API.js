@@ -87,7 +87,7 @@ const EXEC_FUNCS = {
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
-    version: '4.3.4',
+    version: '4.7.0',
   },
   getStaticGroups: {
     functionRID: 'ri.function-registry.main.function.0a0cd42c-39b8-4568-859b-6f793fbe72d0',
