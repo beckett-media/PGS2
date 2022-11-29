@@ -1,6 +1,8 @@
 import { Outlet, Link } from 'react-router-dom';
 import Card from 'react-bootstrap/Card';
 import Accordion from 'react-bootstrap/Accordion';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
 import AccordionItem from 'react-bootstrap/esm/AccordionItem';
 import AccordionHeader from 'react-bootstrap/esm/AccordionHeader';
 import AccordionBody from 'react-bootstrap/esm/AccordionBody';
@@ -18,7 +20,7 @@ import marketReportPrint from '../demo_pics/market_report_print.png';
 
 const Layout = () => {
   return (
-    <div className="w-100 mx-auto">
+    <div className="w-100 mx-auto mt-5">
       <h3 className="text-center">Welcome to Price Guide Software 2.0.</h3>
       <Card className="w-50 mx-auto mt-5">
         <Card.Header>Getting Started & Instructions</Card.Header>
@@ -27,30 +29,39 @@ const Layout = () => {
             <AccordionItem eventKey="0">
               <AccordionHeader>Import a Set</AccordionHeader>
               <AccordionBody>
-                <ListGroup as="ol" numbered>
-                  <ListGroupItem as="li">
-                    To import a checklist, drag and drop OR click to select file for import upload.
-                    <br />
-                    <i>(Please note only *csv files will be accepted.)</i>
-                    <img src={importDemo} alt="pgs-import-demo" style={{ width: 400 }} />
+                <ListGroup as="div">
+                  <ListGroupItem as="li" className="p-4">
+                    <Col>
+                      <p>1. To import a checklist, drag and drop OR click to select file for import upload.</p>
+                      <p>
+                        <i>(Please note only *.csv files will be accepted.)</i>
+                      </p>
+                      <img src={importDemo} alt="pgs-import-demo" style={{ width: 400 }} />
+                    </Col>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    Upon upload, you will receive one of two messages:
-                    <ListGroup as="ul">
-                      <ListGroupItem as="li" variant="success">
-                        CSV is validated successfully
-                      </ListGroupItem>
-                      <i>OR</i>
-                      <ListGroupItem as="li" variant="danger">
-                        CSV is in wrong format!
-                      </ListGroupItem>
-                    </ListGroup>
+                  <ListGroupItem as="li" className="p-4">
+                    <Col>
+                      <p>2. Upon upload, you will receive one of two messages:</p>
+                      <ListGroup as="ul">
+                        <ListGroupItem as="li" variant="success">
+                          CSV is validated successfully
+                        </ListGroupItem>
+                        <p style={{ marginTop: '1em' }}>
+                          <i>OR</i>
+                        </p>
+                        <ListGroupItem as="li" variant="danger">
+                          CSV is in wrong format!
+                        </ListGroupItem>
+                      </ListGroup>
+                    </Col>
                   </ListGroupItem>
-                  <ListGroupItem as="ol" numbered>
-                    If the CSV is validated successfully, you will be able to import the file into the database.
-                    <br />
-                    <br />
-                    If the CSV is in the wrong format, you will be returned to Step 1.
+                  <ListGroupItem as="li" className="p-4">
+                    <Col>
+                      <p>
+                        3. If the CSV is validated successfully, you will be able to import the file into the database.
+                      </p>
+                      <p>If the CSV is in the wrong format, you will be returned to Step 1.</p>
+                    </Col>
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>
