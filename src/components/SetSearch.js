@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import SetIntersectionDropdown from './SetIntersectionDropdown';
-import { Form, Dropdown, Button, InputGroup, Collapse, Fade } from 'react-bootstrap';
+import { Form, Dropdown, Button, InputGroup, Collapse, Fade, Badge } from 'react-bootstrap';
 import SearchableDropdown from './SearchableDropdown';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
@@ -157,6 +157,27 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
               <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
                 <Col>
                   <SetIntersectionDropdown setSearch={setSearch} setSetSearch={setSetSearch}></SetIntersectionDropdown>
+                </Col>
+                <Col className="align-self-center">
+                  <Row className="align-items-center">
+                    <Badge className="m-1" text="dark" bg="light">
+                      Set Name: {inputValues.setName}
+                    </Badge>
+                  </Row>
+                </Col>
+                <Col className="align-self-center">
+                  <Row className="align-items-center">
+                    <Badge className="m-1" text="dark" bg="light">
+                      Set Year: {inputValues.setYear}
+                    </Badge>
+                  </Row>
+                </Col>
+                <Col className="align-self-center">
+                  <Row className="align-items-center">
+                    <Badge className="m-1" text="dark" bg="light">
+                      Category: {inputValues.setCategory.name}
+                    </Badge>
+                  </Row>
                 </Col>
                 <Col className="d-flex justify-content-end" style={{ flexDirection: 'row' }}>
                   <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>

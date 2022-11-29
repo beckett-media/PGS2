@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { TokenContext } from '../AppRouter';
-import Table from '../components/Table';
+import PricingGrid from '../components/PricingGrid';
 
 const Testing = () => {
   const [rowData, setRowData] = useState([]);
@@ -25,7 +25,7 @@ const Testing = () => {
       <div className="mt-4">
         <h1>Table demo</h1>
 
-        <Table rowData={rowData} />
+        <PricingGrid rowData={rowData} />
       </div>
     </div>
   );

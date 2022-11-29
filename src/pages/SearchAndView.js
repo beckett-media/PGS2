@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Container, Collapse, Fade } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
-import QueryTable from '../components/QueryTable';
+import PricingGrid from '../components/PricingGrid';
 import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
 import Row from 'react-bootstrap/Row';
@@ -125,8 +125,8 @@ const SearchAndView = () => {
           ) : null}
           <Fade in={tableDataRecieved && queryActive}>
             <Row className="m-0 p-0 d-flex flex-grow-1">
-              <QueryTable
-                data={tableData}
+              <PricingGrid
+                rowData={tableData}
                 columnHeaders={[
                   'attributes',
                   'baseItemId',
@@ -159,8 +159,6 @@ const SearchAndView = () => {
                   'webDescription',
                   'weight',
                 ]}
-                onChange={handleTableChange}
-                height={'100%'}
               />
             </Row>
           </Fade>
@@ -181,8 +179,8 @@ const SearchAndView = () => {
           {queryActive ? (
             <Fade in={queryActive}>
               <Row className="m-0 p-0 d-flex flex-grow-1">
-                <QueryTable
-                  data={tableData}
+                <PricingGrid
+                  rowData={tableData}
                   columnHeaders={[
                     'attributes',
                     'baseItemId',
