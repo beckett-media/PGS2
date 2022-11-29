@@ -18,6 +18,7 @@ export default function ImportChecklist() {
 
   function submitChecklist() {
     setLoading(true);
+    setShowAlert(false);
     importDriver(authToken, data).finally(() => setLoading(false));
   }
 
