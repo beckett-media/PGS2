@@ -28,7 +28,7 @@ const PricingGrid = ({ data = [], columnHeaders = [] }) => {
   }, [data, columnHeaders]);
 
   return (
-    <div className="ag-theme-alpine w-100 h-80">
+    <div className="ag-theme-alpine w-100 h-100">
       <AgGridReact ref={gridRef} rowData={rowData} columnDefs={columnDefs} defaultColDef={defaultColDef}></AgGridReact>
     </div>
   );

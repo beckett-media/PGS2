@@ -1,26 +1,11 @@
 import React from 'react';
-import { HotTable } from '@handsontable/react';
-import { registerAllModules } from 'handsontable/registry';
-import 'handsontable/dist/handsontable.full.min.css';
-
-// register Handsontable's modules
-registerAllModules();
+import PricingGrid from './PricingGrid';
 
 export default function ImportTable({ data, columnValidationStatus }) {
+  console.log({ data });
   return (
-    <div>
-      {columnValidationStatus?.status ? (
-        <HotTable
-          data={data.slice(1)}
-          rowHeaders={true}
-          colHeaders={data[0]}
-          multiColumnSorting={true}
-          height="auto"
-          licenseKey="non-commercial-and-evaluation"
-          renderAllRows={false}
-          readOnly={true}
-        />
-      ) : null}
+    <div style={{ height: 500 }}>
+      {columnValidationStatus?.status ? <PricingGrid columnHeaders={data[0]} data={data.slice(1)} /> : null}
     </div>
   );
 }
