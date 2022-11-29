@@ -133,11 +133,8 @@ class PromiseQueue {
 
 const asyncFunc = (text, ms) =>
   new Promise((r) => {
-    console.log(`starting ${text}`);
     setTimeout(() => r(text), ms);
-  }).then((res) => {
-    console.log(res, 'is fulfilled');
-  });
+  }).then((res) => {});
 
 export const test = () => {
   const timeout = [7000, 3000, 3000, 4000, 4000];
@@ -183,7 +180,7 @@ export const batchCalls = async (newSetParams, oldSetParams) => {
   }
 };
 
-async function promiseDeliverer(newSetParams, oldSetParams) {
+async function promiseDeliverer(oauthToken, newSetParams, oldSetParams) {
   let position = 0;
   let batch = [];
   let newSetPromises = [];
@@ -196,11 +193,11 @@ async function promiseDeliverer(newSetParams, oldSetParams) {
       paramList = batch.slice(i, i + REQ_SIZE);
       if (paramList.length < REQ_SIZE) {
         for (var j = 0; j < paramList.length; j++) {
-          newSetPromises.push(importItems(paramList[j]));
+          newSetPromises.push(importItems(oauthToken, paramList[j]));
         }
       } else {
         modifiedParams = modifyParams(paramList);
-        newSetPromises.push(importThreeItems(modifiedParams));
+        newSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
     }
     await Promise.allSettled(newSetPromises);
@@ -214,11 +211,11 @@ async function promiseDeliverer(newSetParams, oldSetParams) {
       paramList = batch.slice(i, i + REQ_SIZE);
       if (paramList.length < REQ_SIZE) {
         for (j = 0; j < paramList.length; j++) {
-          oldSetPromises.push(importItems(paramList[j]));
+          oldSetPromises.push(importItems(oauthToken, paramList[j]));
         }
       } else {
         modifiedParams = modifyParams(paramList);
-        oldSetPromises.push(importThreeItems(modifiedParams));
+        oldSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
       await Promise.allSettled(oldSetPromises);
       position += REQ_BATCH_SIZE;
@@ -226,7 +223,7 @@ async function promiseDeliverer(newSetParams, oldSetParams) {
   }
 }
 
-export async function importDriver(data) {
+export async function importDriver(oauthToken, data) {
   const newSetParams = [];
   const oldSetParams = [];
   const header = data[0];
@@ -252,5 +249,5 @@ export async function importDriver(data) {
       oldSetParams.push(rowParams);
     }
   }
-  await promiseDeliverer(newSetParams, oldSetParams);
+  await promiseDeliverer(oauthToken, newSetParams, oldSetParams);
 }

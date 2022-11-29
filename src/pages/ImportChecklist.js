@@ -13,7 +13,7 @@ export default function ImportChecklist() {
   const [columnValidationStatus, setColumnValidationStatus] = useState();
 
   function submitChecklist() {
-    importDriver(data);
+    importDriver(authToken, data);
   }
 
   return (
