@@ -71,7 +71,7 @@ const MarketTracking = () => {
     if (!queryActive) {
       setLoading(true);
       const BATCH_SIZE = 50;
-      const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
+      const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
       setMarketData(await API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)));
       setLoading(false);
       for (let i = BATCH_SIZE; i < itemIDList.length; i += BATCH_SIZE) {

@@ -90,18 +90,15 @@ const Pricing = () => {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      setTableData([]);
-      setPendingIntersection(true);
-      API.intersectionSearchDriver(oauthToken, intersectionTerms)
-        .then((res) => {
-          setTableData(res);
-          setPendingIntersection(false);
-        })
-        .catch((error) => {
-          console.error('ERROR:', error);
-          alert('Call Failed! ' + error);
-          setPendingIntersection(false);
-        });
+      API.intersectionSearchDriver(oauthToken, 0, intersectionTerms).then((res) => {
+        setTableData(res);
+        let previousLegacyId = +res[res.length - 1][16];
+        if (res.length === 5000) {
+          API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
+            setTableData((currentData) => [...currentData, ...res]);
+          });
+        }
+      });
     } else {
       // setTableData('');
     }
