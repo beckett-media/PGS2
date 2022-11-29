@@ -79,27 +79,29 @@ export default function ImportChecklist() {
       ) : null}
 
       {columnValidationStatus?.status ? (
-        <Row className="w-full mx-0 px-0">
-          <Col md={1} className="mx-0 px-0">
-            <Button
-              variant="primary"
-              onClick={submitChecklist}
-              className={styles.checklistSubmitBtn}
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                  <span className="visually-hidden">Loading...</span>
-                </>
-              ) : (
-                'Submit'
-              )}
-            </Button>
-          </Col>
-          <Col md={11} className="mx-0 px-0">
-            <ProgressBar now={progress * 100} className="" />
-          </Col>
+        <Row className="w-full mx-0 px-0 my-5">
+          {!loading ? (
+            <Col className="mx-0 px-0">
+              <Button
+                variant="primary"
+                onClick={submitChecklist}
+                className={styles.checklistSubmitBtn}
+                disabled={loading}
+              >
+                Submit
+              </Button>
+            </Col>
+          ) : (
+            <Row className="mx-0 px-0">
+              <Col md={1} className="px-0 d-flex justify-content-center">
+                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+              </Col>
+              <Col md={11} className="mx-0 px-0">
+                <ProgressBar now={progress * 100} className="" />
+                <span className="visually-hidden">Loading...</span>
+              </Col>
+            </Row>
+          )}
         </Row>
       ) : null}
 
