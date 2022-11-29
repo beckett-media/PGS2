@@ -22,6 +22,7 @@ export default function IntersectionSearch({
   intersectionTerms,
   setIntersectionTerms,
   queryActive,
+  setQueryActive,
   handleToggleQuery,
 }) {
   const [inputValues, setInputValues] = useState(initialInputValues);
@@ -79,9 +80,8 @@ export default function IntersectionSearch({
               <Col md={2} className="p-0">
                 <SetIntersectionDropdown
                   setSearch={setSearch}
-                  setSetSearch={(args) => {
-                    setSetSearch(args);
-                  }}
+                  setSetSearch={setSetSearch}
+                  setQueryActive={setQueryActive}
                 ></SetIntersectionDropdown>
               </Col>
             ) : (

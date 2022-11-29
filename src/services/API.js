@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   'api:write-data',
   'function-executor:execute-function',
   'function-registry:read-function',
+  'artifacts:read-artifact',
   'offline_access',
 ];
 
@@ -150,7 +151,7 @@ const EXEC_FUNCS = {
 const foundryApiCall = async (oauthToken, url, method, pageToken, body, tried = false) => {
   let currentTime = new Date().getTime();
   // check if oauth token is expired
-  if (oauthToken && oauthToken.getAuthTokens().expires_at - currentTime <= 0 && tried === false) {
+  if (oauthToken && oauthToken.getAuthTokens().expires_at <= currentTime && tried === false) {
     // refresh token
     return await oauthToken.fetchToken(oauthToken.getAuthTokens().refresh_token, true).then(async (newAuth) => {
       // retry with fresh token
@@ -504,11 +505,11 @@ export const intersectionSearch = async (oauthToken, paramsObj, pageToken = null
 // import API calls
 export const importItems = async (oauthToken, rowParams) => {
   const params = { parameters: rowParams };
-  return /*await*/ ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importItems, 'POST', null, JSON.stringify(params));
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importItems, 'POST', null, JSON.stringify(params));
 };
 export const importThreeItems = async (oauthToken, rowParams) => {
   const params = { parameters: rowParams };
-  return /*await*/ ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importThreeItems, 'POST', null, JSON.stringify(params));
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importThreeItems, 'POST', null, JSON.stringify(params));
 };
 
 // setter API calls
@@ -774,10 +775,8 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
       handlePPMPricingChangeViewMainTable(oauthToken, itemsBaseItemIds, percentage),
       handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage),
     ]);
-    console.log('success');
     return 'success';
   } catch (err) {
-    console.log(err);
     return err;
   }
 }

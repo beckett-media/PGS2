@@ -20,8 +20,7 @@ export default function ImportChecklist() {
 
   function submitChecklist() {
     setLoading(true);
-    sleep(2000).finally(() => setLoading(false));
-    importDriver(data);
+    importDriver(authToken, data).finally(() => setLoading(false));
   }
 
   useEffect(() => {
