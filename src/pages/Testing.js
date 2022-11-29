@@ -4,7 +4,6 @@ import Table from '../components/Table';
 
 const Testing = () => {
   const [rowData, setRowData] = useState([]);
-  // Retrieve token from context
   const token = useContext(TokenContext);
 
   useEffect(() => {
