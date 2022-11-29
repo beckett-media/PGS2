@@ -4,11 +4,16 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 
-export default function SetResults({ data, setTableData, setInputValues, setTableDataRecieved }) {
+export default function SetResults({ 
+  data,
+  setTableData,
+  setInputValues,
+  setTableDataRecieved,
+  hideSetResults,
+  setHideSetResults }) {
   const oauthtoken = useContext(TokenContext);
 
   const [checked, setChecked] = useState('');
-  const [hideSetResults, setHideSetResults] = useState(false);
   const handleRadioChange = (e, id) => {
     setChecked(id);
   };
@@ -29,57 +34,44 @@ export default function SetResults({ data, setTableData, setInputValues, setTabl
   }
 
   return (
-    <Collapse in={data.length}>
-      <Fade in={data.length}>
-        <Col
-          style={{
-            width: hideSetResults ? '5vw' : '',
-          }}
-        >
-          <Collapse in={!hideSetResults}>
-            <Fade in={!hideSetResults}>
-              <Form onSubmit={handleSearch}>
-                <h3>Set Results</h3>
-                <Card className="mb-2" style={{ maxHeight: '30vh', overflow: 'scroll' }}>
-                  <ListGroup variant="flush">
-                    {data.map((item) => {
-                      return (
-                        <ListGroup.Item id={item[2]} key={item[2]} onClick={handleClick}>
-                          <Col className="d-flex" id={item[2]}>
-                            <Row className={'me-1'} id={item[2]}>
-                              <Form.Check
-                                checked={item[2] === checked}
-                                type={'radio'}
-                                onChange={(e) => handleRadioChange(e, item[2])}
-                              />
-                            </Row>
-                            <Row id={item[2]} value={item[2]}>
-                              {`${item[0]}, ${item[1]}`}
-                            </Row>
-                          </Col>
-                        </ListGroup.Item>
-                      );
-                    })}
-                  </ListGroup>
-                </Card>
-                <Button className="m-1" variant="success" type="submit">
-                  Search
-                </Button>
-                <Button variant="outline-secondary" onClick={toggleHideSetResults}>
-                  Minimize
-                </Button>
-              </Form>
-            </Fade>
-          </Collapse>
-          <Collapse in={hideSetResults}>
-            <Fade in={hideSetResults}>
-              <Button variant="outline-secondary" onClick={toggleHideSetResults} size="sm">
-                Expand
-              </Button>
-            </Fade>
-          </Collapse>
-        </Col>
-      </Fade>
-    </Collapse>
+    <Col className="m-4 h-100">
+      {!hideSetResults ? (
+        <Form onSubmit={handleSearch}>
+          <h5>Set Results</h5>
+          <Card className="m-2 h-100" style={{ overflow: 'scroll', maxHeight: '25vh' }}>
+            <ListGroup variant="flush">
+              {data.map((item) => {
+                return (
+                  <ListGroup.Item id={item[2]} key={item[2]} onClick={handleClick}>
+                    <Col className="d-flex" id={item[2]}>
+                      <Row className={'me-1'} id={item[2]}>
+                        <Form.Check
+                          checked={item[2] === checked}
+                          type={'radio'}
+                          onChange={(e) => handleRadioChange(e, item[2])}
+                        />
+                      </Row>
+                      <Row id={item[2]} value={item[2]}>
+                        {`${item[0]}, ${item[1]}`}
+                      </Row>
+                    </Col>
+                  </ListGroup.Item>
+                );
+              })}
+            </ListGroup>
+          </Card>
+          <Button className="m-1" variant="success" type="submit">
+            Search
+          </Button>
+          <Button variant="outline-secondary" onClick={toggleHideSetResults}>
+            Hide
+          </Button>
+        </Form>
+      ) : (
+        <Button className="h-75" variant="outline-secondary" onClick={toggleHideSetResults} size="sm">
+          Switch Set
+        </Button>
+      )}
+    </Col>
   );
 }
