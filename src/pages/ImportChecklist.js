@@ -17,10 +17,11 @@ export default function ImportChecklist() {
   const [data, setData] = useState();
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
-  const [columnValidationStatus, setColumnValidationStatus] = useState();
+  const [columnValidationStatus, setColumnValidationStatus] = useState(false);
   const [successMessage, setSuccessMessage] = useState();
-  const [errorMessage, setErrorMessge] = useState();
+  const [errorMessage, setErrorMessage] = useState();
   const [progress, setProgress] = useState(0.0);
+  const [lastFilePath, setLastFilePath] = useState('');
 
   function submitChecklist() {
     setLoading(true);
@@ -28,12 +29,16 @@ export default function ImportChecklist() {
     setShowAlert(false);
     importDriver(authToken, data, setProgress)
       .then(() => {
-        setSuccessMessage('Items Successfully Uploaded!');
+        setSuccessMessage('Items Successfully Uploaded: '.concat(lastFilePath));
       })
       .catch((e) => {
-        setErrorMessge('Items Not Uploaded Successfully');
+        setErrorMessage('Items Not Uploaded Successfully');
+        setProgress(0.0);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        setProgress(0.0);
+      });
   }
 
   const shouldShowMessage = !!successMessage || !!errorMessage;
@@ -42,13 +47,13 @@ export default function ImportChecklist() {
     if (successMessage) {
       setSuccessMessage();
     } else if (errorMessage) {
-      setErrorMessge();
+      setErrorMessage();
     }
   };
 
   const initMessage = useCallback(() => {
     setSuccessMessage();
-    setErrorMessge();
+    setErrorMessage();
   }, []);
 
   useEffect(() => {
@@ -57,29 +62,36 @@ export default function ImportChecklist() {
   }, [columnValidationStatus, initMessage]);
 
   return (
-    <div className="w-75 mx-auto">
-      <div>
-        <ImportCsv setData={setData} setColumnValidationStatus={setColumnValidationStatus} />
-      </div>
-      {!columnValidationStatus || !showAlert ? null : columnValidationStatus.status ? (
-        <Alert variant="success" onClose={() => setShowAlert(false)} dismissible>
-          CSV is validated successfully
-        </Alert>
-      ) : (
-        <Alert variant="danger" onClose={() => setShowAlert(false)} dismissible>
-          <Alert.Heading>CSV is in wrong format!</Alert.Heading>
-          <p>{columnValidationStatus.reason}</p>
-        </Alert>
-      )}
+    <Col className="d-flex w-100" style={{ flexDirection: 'column' }}>
+      <Row className="w-75 mx-auto">
+        <ImportCsv
+          setData={setData}
+          setColumnValidationStatus={setColumnValidationStatus}
+          setLastFilePath={setLastFilePath}
+          getReadyForNewFile={!loading}
+        />
+      </Row>
+      <Row className="w-75 mx-auto px-3 mt-4">
+        {!columnValidationStatus || !showAlert ? null : columnValidationStatus.status ? (
+          <Alert variant="success" className="mt-0 mb-4" onClose={() => setShowAlert(false)} dismissible>
+            CSV is validated successfully
+          </Alert>
+        ) : (
+          <Alert variant="danger" className="mt-0 mb-4" onClose={() => setShowAlert(false)} dismissible>
+            <Alert.Heading>CSV is in wrong format!</Alert.Heading>
+            <p>{columnValidationStatus.reason}</p>
+          </Alert>
+        )}
 
-      {shouldShowMessage ? (
-        <Alert variant={successMessage ? 'success' : 'danger'} onClose={hideMessage} dismissible>
-          {successMessage || errorMessage}
-        </Alert>
-      ) : null}
+        {shouldShowMessage ? (
+          <Alert variant={successMessage ? 'success' : 'danger'} onClose={hideMessage} dismissible>
+            {successMessage || errorMessage}
+          </Alert>
+        ) : null}
+      </Row>
 
       {columnValidationStatus?.status ? (
-        <Row className="w-full mx-0 px-0 my-5">
+        <Row className="w-75 mx-auto px-3 mb-3">
           {!loading ? (
             <Col className="mx-0 px-0">
               <Button
@@ -92,7 +104,7 @@ export default function ImportChecklist() {
               </Button>
             </Col>
           ) : (
-            <Row className="mx-0 px-0">
+            <Row className="mt-0 mb-1 pl-0 pr-n3">
               <Col md={1} className="px-0 d-flex justify-content-center">
                 <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
               </Col>
@@ -105,9 +117,9 @@ export default function ImportChecklist() {
         </Row>
       ) : null}
 
-      <div className={styles.checklistTableContainer}>
+      <Row className={styles.checklistTableContainer + 'd-flex flex-grow-1 m-0 p-0'}>
         <ImportTable data={data} columnValidationStatus={columnValidationStatus} />
-      </div>
-    </div>
+      </Row>
+    </Col>
   );
 }
