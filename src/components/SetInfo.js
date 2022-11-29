@@ -9,7 +9,6 @@ import { TokenContext } from '../AppRouter';
 
 export default function SetInfo({ inputValues, handleInputChange }) {
   const oauthToken = useContext(TokenContext);
-  console.log(inputValues, 'inputValues');
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   useEffect(() => {
@@ -47,9 +46,9 @@ export default function SetInfo({ inputValues, handleInputChange }) {
                   aria-label="Set Type"
                   aria-describedby="set-type"
                   name="setType"
-                  value={inputValues.setID}
+                  value={inputValues.setType}
                   onChange={(e) => {
-                    handleInputChange('setID', e.target.value);
+                    handleInputChange('setType', e.target.value);
                   }}
                 />
               </InputGroup>
