@@ -5,7 +5,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import PGSMenu from './pages/PGSMenu';
 import PGSHome from './pages/PGSHome';
 import ImportChecklist from './pages/ImportChecklist';
-import SearchAndView from './pages/SearchAndView';
+import Pricing from './pages/Pricing';
 import TestPlayerTeams from './pages/TestPlayerTeams';
 import MarketTracking from './pages/MarketTracking';
 import ParserValidation from './pages/ParserValidation';
@@ -37,7 +37,7 @@ const AppRouter = () => {
           <Route path="/" element={<PGSMenu logout={logout} />} className="h-100 d-flex">
             <Route index element={<PGSHome />} className="h-100" />
             <Route path="import-checklist" element={<ImportChecklist />} className="h-100" />
-            <Route path="search-and-view" element={<SearchAndView />} className="h-100" />
+            <Route path="pricing" element={<Pricing />} className="h-100" />
             <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
             <Route path="parser-validation" element={<ParserValidation />} className="h-100" />
             <Route path="players-teams-testing" element={<TestPlayerTeams />} className="h-100" />

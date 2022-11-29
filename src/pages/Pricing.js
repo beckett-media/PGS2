@@ -30,7 +30,7 @@ const initialInputValues = {
   setName: '',
 };
 
-const SearchAndView = () => {
+const Pricing = () => {
   const oauthToken = useContext(TokenContext);
 
   // SetInfo values
@@ -226,4 +226,4 @@ const SearchAndView = () => {
   );
 };
 
-export default SearchAndView;
+export default Pricing;
