@@ -102,7 +102,7 @@ const SearchAndView = () => {
             ></SetSearch>
           </Row>
           {queryActive ? (
-            <Row className="m-0 p-0">
+            <Row className="m-0 p-0 mb-3">
               <Col md={hideSetResults ? 1 : 3}>
                 <SetResults
                   setTableDataRecieved={setTableDataRecieved}

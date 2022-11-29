@@ -42,6 +42,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
     [364956, 'Wrestling'],
   ].sort((a, b) => (a[1] > b[1] ? 1 : b[1] > a[1] ? -1 : 0));
 
+  console.log(setQueryActive);
+
   const handleInputChange = (name, value) => {
     setInputValues({
       ...inputValues,
@@ -155,8 +157,12 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
               }}
             >
               <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
-                <Col>
-                  <SetIntersectionDropdown setSearch={setSearch} setSetSearch={setSetSearch}></SetIntersectionDropdown>
+                <Col className="px-0">
+                  <SetIntersectionDropdown
+                    setSearch={setSearch}
+                    setSetSearch={setSetSearch}
+                    setQueryActive={setQueryActive}
+                  ></SetIntersectionDropdown>
                 </Col>
                 <Col className="align-self-center">
                   <Row className="align-items-center">
@@ -179,7 +185,7 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
                     </Badge>
                   </Row>
                 </Col>
-                <Col className="d-flex justify-content-end" style={{ flexDirection: 'row' }}>
+                <Col className="d-flex justify-content-end px-0" style={{ flexDirection: 'row' }}>
                   <Button onClick={handleToggleQuery} variant="light" style={{ alignSelf: 'flex-end' }}>
                     Edit Search
                   </Button>

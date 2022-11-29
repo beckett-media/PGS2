@@ -16,12 +16,15 @@ const PricingGrid = ({ rowData = [], columnHeaders = [] }) => {
   useEffect(() => {
     if (columnHeaders.length === 0) {
       if (Array.isArray(rowData) && rowData.length > 1) {
-        setColumnDefs(Object.keys(rowData[0]).map((key) => ({ field: key })));
+        setColumnDefs(Object.keys(rowData[0]).map((key) => ({ field: key, headerName: key.toUpperCase() })));
       } else {
         setColumnDefs([]);
       }
     } else {
       setColumnDefs(columnHeaders);
+    }
+
+    if (Array.isArray(rowData) && rowData.length > 1) {
     }
   }, [rowData, columnHeaders]);
 
