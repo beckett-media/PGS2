@@ -26,6 +26,8 @@ const initialInputValues = {
   setMCBlurb: '',
   setReleaseDate: '',
   setBlurb: '',
+  setType: '',
+  setName: '',
 };
 
 const SearchAndView = () => {
