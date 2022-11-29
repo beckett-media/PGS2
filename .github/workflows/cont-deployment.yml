@@ -48,7 +48,7 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: NODE_ENV=development npx env-cmd -f .env.${{ inputs.ENV }} react-app-rewired build
+        run: NODE_ENV=$([${{ inputs.ENV }} == "production"] && echo "production" || echo "development") npx env-cmd -f .env.${{ inputs.ENV }} react-app-rewired build
         env:
           DISABLE_ESLINT_PLUGIN: true
           CI: false
