@@ -127,33 +127,54 @@ const EXEC_FUNCS = {
 };
 
 // Foundry API call
-const foundryApiCall = (oauthToken, url, method, pageToken, body) => {
-  return fetch(url + (pageToken ? `?pageToken=${pageToken}` : ''), {
-    method: method,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken.access_token}`,
-    },
-    body: body,
-  }).then((response) => {
-    if (response.ok) {
-      return response.json();
-    } else {
-      throw new Error(response.statusText);
-    }
-  });
+const foundryApiCall = async (oauthToken, url, method, pageToken, body, tried = false) => {
+  let currentTime = new Date().getTime();
+  // check if oauth token is expired
+  if (oauthToken && (oauthToken.getAuthTokens().expires_at - currentTime <= 0 || tried === false)) {
+    // refresh token
+    return await oauthToken.fetchToken(oauthToken.getAuthTokens().refresh_token, true).then(async (newAuth) => {
+      // retry with fresh token
+      return await foundryApiCall(oauthToken, url, method, pageToken, body, true);
+    });
+  } else {
+    return fetch(url + (pageToken ? `?pageToken=${pageToken}` : ''), {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${BEARER_TOKEN ? BEARER_TOKEN : oauthToken.getAuthTokens().access_token}`,
+      },
+      body: body,
+    }).then(async (response) => {
+      // good response
+      if (response.ok) {
+        return response.json();
+      } else {
+        // unauthorized error response
+        if (response.status === 401) {
+          // try refresh
+          if (tried === false) {
+            return await foundryApiCall(oauthToken, url, method, pageToken, body, true);
+          } else {
+            // if refresh fails, reauthorize
+            oauthToken.authorize();
+          }
+        }
+        throw new Error(response.statusText);
+      }
+    });
+  }
 };
 
 // Ontology API call
-const ontologyCall = (oauthToken, endpoint, method, pageToken, body = null) => {
+const ontologyCall = async (oauthToken, endpoint, method, pageToken, body = null) => {
   let url = ONTOLOGY_API_URL + endpoint;
   return foundryApiCall(oauthToken, url, method, pageToken, body);
 };
 
 // Executor Function API call
-const executorCall = (oauthToken, functionRID, version, pageToken, body = null) => {
+const executorCall = async (oauthToken, functionRID, version, pageToken, body = null) => {
   let url = `${EXEC_API_URL}/${functionRID}/versions/${version}/executeUntyped`;
-  return foundryApiCall(oauthToken, url, 'POST', pageToken, body);
+  return await foundryApiCall(oauthToken, url, 'POST', pageToken, body);
 };
 
 // TODO: there is a lot of repetitive code doing the functions this way, it can be abstracted if we refactor this
