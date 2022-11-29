@@ -9,35 +9,34 @@ const defaultColDef = {
   resizable: true,
 };
 
-const PricingGrid = ({ rowData = [], columnHeaders = [] }) => {
-  const [columnDefs, setColumnDefs] = useState([]);
+const PricingGrid = ({ data = [], columnHeaders = [] }) => {
+  const [columnDefs] = useState(columnHeaders.map((key) => ({ field: key })));
+  const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
 
   useEffect(() => {
-    if (columnHeaders.length === 0) {
-      if (Array.isArray(rowData) && rowData.length > 1) {
-        setColumnDefs(Object.keys(rowData[0]).map((key) => ({ field: key, headerName: key.toUpperCase() })));
-      } else {
-        setColumnDefs([]);
+    const results = [];
+    for (const row of data) {
+      const obj = {};
+      for (let i = 0; i < columnHeaders.length; i++) {
+        obj[columnHeaders[i]] = row[i];
       }
-    } else {
-      setColumnDefs(columnHeaders);
+      results.push(obj);
     }
 
-    if (Array.isArray(rowData) && rowData.length > 1) {
-    }
-  }, [rowData, columnHeaders]);
+    setRowData(results);
+  }, [data, columnHeaders]);
 
   return (
-    <div className="ag-theme-alpine w-100 h-100">
+    <div className="ag-theme-alpine w-100 h-80">
       <AgGridReact ref={gridRef} rowData={rowData} columnDefs={columnDefs} defaultColDef={defaultColDef}></AgGridReact>
     </div>
   );
 };
 
 PricingGrid.propTypes = {
-  rowData: PropTypes.arrayOf(PropTypes.array).isRequired,
-  columnHeaders: PropTypes.arrayOf(PropTypes.string),
+  data: PropTypes.arrayOf(PropTypes.array).isRequired,
+  columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
 
 export default PricingGrid;

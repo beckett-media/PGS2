@@ -88,6 +88,7 @@ const SearchAndView = () => {
     e.preventDefault();
     alert('Save now');
   }
+
   return (
     <>
       {setSearch ? (
@@ -126,7 +127,7 @@ const SearchAndView = () => {
           <Fade in={tableDataRecieved && queryActive}>
             <Row className="m-0 p-0 d-flex flex-grow-1">
               <PricingGrid
-                rowData={tableData}
+                data={tableData}
                 columnHeaders={[
                   'attributes',
                   'baseItemId',
@@ -180,7 +181,7 @@ const SearchAndView = () => {
             <Fade in={queryActive}>
               <Row className="m-0 p-0 d-flex flex-grow-1">
                 <PricingGrid
-                  rowData={tableData}
+                  data={tableData}
                   columnHeaders={[
                     'attributes',
                     'baseItemId',

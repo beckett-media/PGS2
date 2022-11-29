@@ -9,7 +9,9 @@ const Testing = () => {
   useEffect(() => {
     fetch('https://www.ag-grid.com/example-assets/row-data.json')
       .then((result) => result.json())
-      .then((rowData) => setRowData(rowData));
+      .then((rowData) => {
+        setRowData(rowData.map((row) => Object.keys(row).map((key) => row[key])));
+      });
   }, []);
 
   console.log('Token:', token);
@@ -22,10 +24,10 @@ const Testing = () => {
         return <span key={val}> {val} </span>;
       })}
 
-      <div className="mt-4">
+      <div className="mt-4" style={{ height: 500 }}>
         <h1>Table demo</h1>
 
-        <PricingGrid rowData={rowData} />
+        <PricingGrid data={rowData} columnHeaders={['make', 'model', 'price']} />
       </div>
     </div>
   );
