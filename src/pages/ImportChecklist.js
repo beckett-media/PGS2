@@ -7,6 +7,9 @@ import ImportTable from '../components/ImportTable';
 import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
+import ProgressBar from 'react-bootstrap/ProgressBar';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -15,11 +18,12 @@ export default function ImportChecklist() {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
   const [columnValidationStatus, setColumnValidationStatus] = useState();
+  const [progress, setProgress] = useState(0.0);
 
   function submitChecklist() {
     setLoading(true);
     setShowAlert(false);
-    importDriver(authToken, data).finally(() => setLoading(false));
+    importDriver(authToken, data, setProgress).finally(() => setLoading(false));
   }
 
   useEffect(() => {
@@ -43,18 +47,28 @@ export default function ImportChecklist() {
       )}
 
       {columnValidationStatus?.status ? (
-        <div className="w-full">
-          <Button variant="primary" onClick={submitChecklist} className={styles.checklistSubmitBtn} disabled={loading}>
-            {loading ? (
-              <>
-                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                <span className="visually-hidden">Loading...</span>
-              </>
-            ) : (
-              'Submit'
-            )}
-          </Button>
-        </div>
+        <Row className="w-full mx-0 px-0">
+          <Col md={1} className="mx-0 px-0">
+            <Button
+              variant="primary"
+              onClick={submitChecklist}
+              className={styles.checklistSubmitBtn}
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                  <span className="visually-hidden">Loading...</span>
+                </>
+              ) : (
+                'Submit'
+              )}
+            </Button>
+          </Col>
+          <Col md={11} className="mx-0 px-0">
+            <ProgressBar now={progress * 100} className="" />
+          </Col>
+        </Row>
       ) : null}
 
       <div className={styles.checklistTableContainer}>

@@ -180,7 +180,8 @@ export const batchCalls = async (newSetParams, oldSetParams) => {
   }
 };
 
-async function promiseDeliverer(oauthToken, newSetParams, oldSetParams) {
+async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback = null) {
+  const originalOrderSize = newSetParams.length + oldSetParams.length;
   let position = 0;
   let batch = [];
   let newSetPromises = [];
@@ -202,6 +203,7 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams) {
     }
     await Promise.allSettled(newSetPromises);
     position += REQ_BATCH_SIZE;
+    if (stateCallback !== null) stateCallback((position * 1.0) / originalOrderSize);
   }
 
   position = 0;
@@ -219,11 +221,12 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams) {
       }
       await Promise.allSettled(oldSetPromises);
       position += REQ_BATCH_SIZE;
+      if (stateCallback !== null) stateCallback((position * 1.0) / originalOrderSize);
     }
   }
 }
 
-export async function importDriver(oauthToken, data) {
+export async function importDriver(oauthToken, data, stateCallback = null) {
   const newSetParams = [];
   const oldSetParams = [];
   const header = data[0];
@@ -249,5 +252,5 @@ export async function importDriver(oauthToken, data) {
       oldSetParams.push(rowParams);
     }
   }
-  await promiseDeliverer(oauthToken, newSetParams, oldSetParams);
+  await promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback);
 }
