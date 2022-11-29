@@ -15,6 +15,10 @@ const PricingGrid = ({
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
 
+  const onCellValueChanged = (event) => {
+    console.log('onCellValueChanged', event);
+  };
+
   useEffect(() => {
     const results = [];
     for (const row of data) {
@@ -39,6 +43,7 @@ const PricingGrid = ({
         rowData={rowData}
         columnDefs={columnDefs}
         defaultColDef={{ sortable, filter, editable, resizable }}
+        onCellValueChanged={onCellValueChanged}
       ></AgGridReact>
     </div>
   );
