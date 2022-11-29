@@ -130,7 +130,7 @@ const EXEC_FUNCS = {
 const foundryApiCall = async (oauthToken, url, method, pageToken, body, tried = false) => {
   let currentTime = new Date().getTime();
   // check if oauth token is expired
-  if (oauthToken && (oauthToken.getAuthTokens().expires_at - currentTime <= 0 || tried === false)) {
+  if (oauthToken && oauthToken.getAuthTokens().expires_at - currentTime <= 0 && tried === false) {
     // refresh token
     return await oauthToken.fetchToken(oauthToken.getAuthTokens().refresh_token, true).then(async (newAuth) => {
       // retry with fresh token
