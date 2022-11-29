@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
 import Button from 'react-bootstrap/Button';
 import Spinner from 'react-bootstrap/Spinner';
 import Alert from 'react-bootstrap/Alert';
@@ -15,16 +15,42 @@ export default function ImportChecklist() {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
   const [columnValidationStatus, setColumnValidationStatus] = useState();
+  const [successMessage, setSuccessMessage] = useState();
+  const [errorMessage, setErrorMessge] = useState();
 
   function submitChecklist() {
     setLoading(true);
+    initMessage();
     setShowAlert(false);
-    importDriver(authToken, data).finally(() => setLoading(false));
+    importDriver(authToken, data)
+      .then(() => {
+        setSuccessMessage('Items Successfully Uploaded!');
+      })
+      .catch((e) => {
+        setErrorMessge('Items Not Uploaded Successfully');
+      })
+      .finally(() => setLoading(false));
   }
+
+  const shouldShowMessage = !!successMessage || !!errorMessage;
+
+  const hideMessage = () => {
+    if (successMessage) {
+      setSuccessMessage();
+    } else if (errorMessage) {
+      setErrorMessge();
+    }
+  };
+
+  const initMessage = useCallback(() => {
+    setSuccessMessage();
+    setErrorMessge();
+  }, []);
 
   useEffect(() => {
     setShowAlert(true);
-  }, [columnValidationStatus]);
+    initMessage();
+  }, [columnValidationStatus, initMessage]);
 
   return (
     <div className="w-75 mx-auto">
@@ -41,6 +67,12 @@ export default function ImportChecklist() {
           <p>{columnValidationStatus.reason}</p>
         </Alert>
       )}
+
+      {shouldShowMessage ? (
+        <Alert variant={successMessage ? 'success' : 'danger'} onClose={hideMessage} dismissible>
+          {successMessage || errorMessage}
+        </Alert>
+      ) : null}
 
       {columnValidationStatus?.status ? (
         <div className="w-full">
