@@ -5,12 +5,13 @@ import PropTypes from 'prop-types';
 const PricingGrid = ({
   data = [],
   columnHeaders = [],
+  hidenHeaders = [],
   sortable = true,
   filter = true,
   editable = true,
   resizable = true,
 }) => {
-  const [columnDefs] = useState(columnHeaders.map((key) => ({ field: key })));
+  const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
 
@@ -26,6 +27,10 @@ const PricingGrid = ({
 
     setRowData(results);
   }, [data, columnHeaders]);
+
+  useEffect(() => {
+    setColumnDefs(columnHeaders.map((key) => ({ field: key, hide: hidenHeaders.indexOf(key) >= 0 })));
+  }, [columnHeaders, hidenHeaders]);
 
   return (
     <div className="ag-theme-alpine w-100 h-100">
@@ -46,6 +51,7 @@ PricingGrid.propTypes = {
   editable: PropTypes.bool,
   resizable: PropTypes.bool,
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
+  hidenHeaders: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default PricingGrid;
