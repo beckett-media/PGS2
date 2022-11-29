@@ -39,9 +39,6 @@ const AppRouter = () => {
             <Route path="import-checklist" element={<ImportChecklist />} className="h-100" />
             <Route path="search-and-view" element={<SearchAndView />} className="h-100" />
             <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
-            <Route path="parser-validation" element={<ParserValidation />} className="h-100" />
-            <Route path="players-teams-testing" element={<TestPlayerTeams />} className="h-100" />
-            <Route path="testing" element={<Testing />} className="h-100" />
             <Route path="*" element={<NoPage />} className="h-100" />
           </Route>
         </Routes>
