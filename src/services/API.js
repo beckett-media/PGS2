@@ -42,6 +42,7 @@ const ONTOLOGY_ENDPOINTS = {
   addTeam: '/actions/add-team/apply',
   addStaticGroups: '/actions/add-static-groups/apply',
   editItemInfo: '/actions/edit-items/apply',
+  addItemToPPM: '/actions/new-action-8034d9c9-e20e-d234-c983-bc93978e8b2f/apply',
   addPlayersAndTeams: '/actions/addplayersandteam/apply',
   getItemsSet: '/objects/RegularItemsSet',
   getSetTypesInfo: '/objects/RegularSetTypesInfo',
@@ -54,6 +55,10 @@ const ONTOLOGY_ENDPOINTS = {
   getDeValidatedEbayLinks: `/objects/EbayParserSuggestedEbayLinks?p.validated.eq=${VALIDATION_STATUSES.devalidated}`,
   changeEbayLinkValidationStatus: '/actions/validate-ebay-link/apply',
   changeEbayLink: '/actions/ebay-update/apply',
+  handleChangePricePercentageMatrix: '/actions/new-action-7a47f7b3-2ede-d01f-18da-6973ec68d787/apply',
+  handlePPMPricingChangePricesRaw: '/actions/new-action-c3831497-d5c9-5942-4c56-952c71847176/apply',
+  handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
+  updateEbaySale: '/actions/update-sale-ebay/apply',
 };
 
 // foundry executor function api constants
@@ -93,14 +98,50 @@ const EXEC_FUNCS = {
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
-    version: '2.0.0',
+    version: '2.5.0',
   },
   getValidatedEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.b671d045-3e99-49a9-9440-bfee9875b09f',
-    version: '2.0.0',
+    version: '2.5.0',
+  },
+  getUnseenEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.91f49877-ef9f-4f59-98ef-3bac098af3ab',
+    version: '2.5.0',
+  },
+  getBatchEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
+    version: '2.5.0',
+  },
+  getBatchValidatedEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.e6cd7afb-1811-4ec9-aa85-ba17fe6057d5',
+    version: '2.5.0',
+  },
+  getBatchUnseenEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.22de3032-2bcc-410a-8c93-0a7c22fe40f3',
+    version: '2.5.0',
+  },
+  getAlternateSalesForEbay: {
+    functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
+    version: '2.5.0',
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
+    version: '4.6.2',
+  },
+  getPricePlayerPercentageMatrix: {
+    functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
+    version: '4.6.2',
+  },
+  getItemsBaseFromPPM: {
+    functionRID: 'ri.function-registry.main.function.f96be597-b48a-465f-86e6-237130637b6d',
+    version: '4.6.2',
+  },
+  getPricesCurrentBaseWithItemsBase: {
+    functionRID: 'ri.function-registry.main.function.2073cd8e-7004-4e4f-94c6-a5d90155a711',
+    version: '4.6.2',
+  },
+  getPricesRawWithPricesBase: {
+    functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
     version: '4.6.2',
   },
 };
@@ -272,8 +313,120 @@ export const getValidatedEbayLinksForItem = async (
       autoValidatedAccepted: autoValidatedAccepted,
     },
   };
-  const functionRID = EXEC_FUNCS.getEbayLinksForItem.functionRID;
-  const version = EXEC_FUNCS.getEbayLinksForItem.version;
+  const functionRID = EXEC_FUNCS.getValidatedEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getValidatedEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all unseen ebay links for a given item.
+ * If autoValidatedAccepted is true, it will also return links that are auto validated.
+ * If deValidatedAccepted is true, it will also return links that are de validated.
+ * @param { string } itemID
+ * @param { boolean } autoValidatedAccepted
+ * @param { boolean } deValidatedAccepted
+ */
+export const getUnseenEbayLinksForItem = async (
+  oauthToken,
+  itemID,
+  autoValidatedAccepted = false,
+  deValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+      autoValidatedAccepted: autoValidatedAccepted,
+      deValidatedAccepted: deValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getUnseenEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getUnseenEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all ebay links for a batch of items.
+ * @param { string[] } itemIDs
+ */
+export const getBatchEbayLinksForItems = async (oauthToken, itemIDs, pageToken = null) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all manual validated ebay links for a batch of items.
+ * If autoValidAccepted is true, it will also return links that are auto validated.
+ * @param { string[] } itemIDs
+ * @param { boolean } autoValidatedAccepted
+ */
+export const getBatchValidatedEbayLinksForItems = async (
+  oauthToken,
+  itemIDs,
+  autoValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+      autoValidatedAccepted: autoValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchValidatedEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchValidatedEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all unseen ebay links for a batch of items.
+ * If autoValidatedAccepted is true, it will also return links that are auto validated.
+ * If deValidatedAccepted is true, it will also return links that are de validated.
+ * @param { string[] } itemIDs
+ * @param { boolean } autoValidatedAccepted
+ * @param { boolean } deValidatedAccepted
+ */
+export const getBatchUnseenEbayLinksForItems = async (
+  oauthToken,
+  itemIDs,
+  autoValidatedAccepted = false,
+  deValidatedAccepted = false,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+      autoValidatedAccepted: autoValidatedAccepted,
+      deValidatedAccepted: deValidatedAccepted,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getBatchUnseenEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchUnseenEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns alternate ebay links given an ebay link.
+ * @param { string } ebayID
+ */
+export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null) => {
+  const params = {
+    parameters: {
+      ebayID: ebayID,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getAlternateEbayLinks.functionRID;
+  const version = EXEC_FUNCS.getAlternateEbayLinks.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
@@ -282,39 +435,36 @@ export const getValidatedEbayLinksForItem = async (
 // intersections
 export async function intersectionSearchDriver(oauthToken, data) {
   // TODO: make global constant and use in intersection query interface files as well
-  let queryList = [
-    'inclusivePlayerNames',
-    'exclusivePlayerNames',
-    'inclusiveSetIDs',
-    'exclusiveSetIDs',
-    'inclusiveYears',
-    'exclusiveYears',
-    'inclusiveAttributes',
-    'exclusiveAttributes',
-    'inclusiveSportIDs',
-    'exclusiveSportIDs',
-    'inclusiveTypes',
-    'exclusiveTypes',
-    'inclusiveTeams',
-    'exclusiveTeams',
-    'inclusiveBrands',
-    'exclusiveBrands',
-    'inclusiveManus',
-    'exclusiveManus',
-  ];
-
+  let queryList = {
+    inclusivePlayerName: 'inclusivePlayerNames',
+    exclusivePlayerName: 'exclusivePlayerNames',
+    inclusiveSet: 'inclusiveSetIDs',
+    exclusiveSet: 'exclusiveSetIDs',
+    inclusiveSport: 'inclusiveSportIDs',
+    exclusiveSport: 'exclusiveSportIDs',
+    inclusiveYear: 'inclusiveYears',
+    exclusiveYear: 'exclusiveYears',
+    inclusiveAttribute: 'inclusiveAttributes',
+    exclusiveAttribute: 'exclusiveAttributes',
+    inclusiveSetType: 'inclusiveTypes',
+    exclusiveSetType: 'exclusiveTypes',
+    inclusiveTeamName: 'inclusiveTeams',
+    exclusiveTeamName: 'exclusiveTeams',
+    inclusiveBrand: 'inclusiveBrands',
+    exclusiveBrand: 'exclusiveBrands',
+    inclusiveManufacturer: 'inclusiveManus',
+    exclusiveManufacturer: 'exclusiveManus',
+  };
   const params = {};
-  queryList.forEach((query) => {
-    params[query] = [];
-  });
-
+  for (let key in queryList) {
+    params[queryList[key]] = [];
+  }
   let base = '';
   let termType = '';
-
   for (let i = 0; i < data.length; i++) {
     base = data[i].inclusive ? 'inclusive' : 'exclusive';
     termType = data[i].termType.replace(/\s+/g, '');
-    params[base + termType].push(data[i].term);
+    params[queryList[base + termType]].push(data[i].term);
   }
   return this.intersectionSearch(oauthToken, params);
 }
@@ -469,4 +619,159 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
     params.parameters.new_item = itemID;
   }
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
+};
+
+export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemId,
+      playerName,
+      percentage,
+    },
+  };
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addItemToPPM, 'POST', null, JSON.stringify(params));
+};
+
+export const getPricePlayerPercentageMatrix = async (oauthToken, playerName, setYear, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      playerName,
+      setYear,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricePlayerPercentageMatrix.functionRID;
+  const version = EXEC_FUNCS.getPricePlayerPercentageMatrix.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const getItemsBaseFromPPM = async (oauthToken, PPM, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      PPM,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getItemsBaseFromPPM.functionRID;
+  const version = EXEC_FUNCS.getItemsBaseFromPPM.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export async function handleChangePricePercentageMatrix(oathToken, PPM, percentage) {
+  const params = {
+    parameters: {
+      PPM,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oathToken,
+    ONTOLOGY_ENDPOINTS.handleChangePricePercentageMatrix,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+}
+
+export const getPricesCurrentBaseWithItemsBase = async (oauthToken, itemsBase, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemsBase,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricesCurrentBaseWithItemsBase.functionRID;
+  const version = EXEC_FUNCS.getPricesCurrentBaseWithItemsBase.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const getPricesRawWithPricesBase = async (oauthToken, pricesBase, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      pricesBase,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricesRawWithPricesBase.functionRID;
+  const version = EXEC_FUNCS.getPricesRawWithPricesBase.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
+export const handlePPMPricingChangePricesRaw = async (
+  oauthToken,
+  pricesRaw,
+  itemsBase,
+  percentage,
+  nextPageToken = null
+) => {
+  const params = {
+    parameters: {
+      pricesRaw,
+      itemsBase,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oauthToken,
+    ONTOLOGY_ENDPOINTS.handlePPMPricingChangePricesRaw,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+};
+
+export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase, percentage, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemsBase,
+      percentage,
+    },
+  };
+  return ontologyCall(
+    oauthToken,
+    ONTOLOGY_ENDPOINTS.handlePPMPricingChangeViewMainTable,
+    'POST',
+    null,
+    JSON.stringify(params)
+  );
+};
+
+export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
+  try {
+    await addItemToPPM(oauthToken, itemId, playerName, percentage);
+    let PPM = await getPricePlayerPercentageMatrix(oauthToken, playerName, setYear);
+    PPM = PPM.executionResult.success.returnValue;
+    let PPMItemIds = PPM.map((ppm) => ppm.primaryKey.price_matrix_id);
+    let [itemsBase, ppmSuccess] = await Promise.all([
+      getItemsBaseFromPPM(oauthToken, PPM),
+      handleChangePricePercentageMatrix(oauthToken, PPMItemIds, percentage),
+    ]);
+    itemsBase = itemsBase.executionResult.success.returnValue;
+    let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
+    let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
+    pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
+    let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
+    pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
+    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
+    await Promise.all([
+      handlePPMPricingChangeViewMainTable(oauthToken, itemsBaseItemIds, percentage),
+      handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage),
+    ]);
+    console.log('success');
+    return 'success';
+  } catch (err) {
+    console.log(err);
+    return err;
+  }
+}
+
+/**
+ * Update an eBay Sale with a new Linkage
+ * @param { string } ebayLinkID
+ * @param { string } altLinkID
+ */
+export const updateEbaySaleLink = async (oauthToken, ebayLinkID, altLinkID) => {
+  const params = {
+    parameters: {
+      ebayObject: ebayLinkID,
+      rawObject: altLinkID,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.updateEbaySaleLink, 'POST', null, JSON.stringify(params));
 };
