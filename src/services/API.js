@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   'api:write-data',
   'function-executor:execute-function',
   'function-registry:read-function',
+  'artifacts:read-artifact',
   'offline_access',
 ];
 
