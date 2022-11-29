@@ -1,5 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react';
 import Button from 'react-bootstrap/Button';
+import Spinner from 'react-bootstrap/Spinner';
 import Alert from 'react-bootstrap/Alert';
 import ImportCsv from '../components/ImportCsv';
 import ImportTable from '../components/ImportTable';
@@ -7,14 +8,19 @@ import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
 
   const [data, setData] = useState();
+  const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
   const [columnValidationStatus, setColumnValidationStatus] = useState();
 
   function submitChecklist() {
+    setLoading(true);
+    sleep(2000).finally(() => setLoading(false));
     importDriver(data);
   }
 
@@ -40,8 +46,15 @@ export default function ImportChecklist() {
 
       {columnValidationStatus?.status ? (
         <div className="w-full">
-          <Button variant="primary" onClick={submitChecklist} className={styles.checklistSubmitBtn}>
-            Submit
+          <Button variant="primary" onClick={submitChecklist} className={styles.checklistSubmitBtn} disabled={loading}>
+            {loading ? (
+              <>
+                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                <span className="visually-hidden">Loading...</span>
+              </>
+            ) : (
+              'Submit'
+            )}
           </Button>
         </div>
       ) : null}
