@@ -2,14 +2,14 @@ name: Continuous Deployment [PROD]
 
 on:
   push:
-    branches:
-      - prod
+    tags:
+      - 'v*'
     
 jobs:
   deploy:
     name: Deploy Prod
     
-    uses: Plainspoken-Digital/PGS2/.github/workflows/cont-deployment.yml@prod
+    uses: Plainspoken-Digital/PGS2/.github/workflows/cont-deployment.yml@${{ github.ref_name }}
     with:
       AWS_REGION: us-east-1
       AWS_BUCKET_NAME: prod-pgs-frontend-assets-045259498304
