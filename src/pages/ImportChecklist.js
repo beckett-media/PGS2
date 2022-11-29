@@ -8,8 +8,6 @@ import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
 
