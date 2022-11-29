@@ -33,7 +33,8 @@
     "eject": "react-scripts eject",
     "format": "prettier --write \"./**/*.{js,jsx,scss,css,md,json}\"",
     "pretty-quick": "pretty-quick",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "postinstall": "npm run prepare"
   },
   "eslintConfig": {
     "extends": [
