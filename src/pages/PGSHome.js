@@ -29,7 +29,7 @@ const Layout = () => {
             <AccordionItem eventKey="0">
               <AccordionHeader>Import a Set</AccordionHeader>
               <AccordionBody>
-                <ListGroup as="div">
+                <ListGroup as="ul">
                   <ListGroupItem as="li" className="p-4">
                     <Col>
                       <p>1. To import a checklist, drag and drop OR click to select file for import upload.</p>
