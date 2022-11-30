@@ -88,3 +88,5 @@ export const comparators = {
     return -1 * sortAlphaNum(valueA, valueB);
   },
 };
+
+export const columnsToFilterBy = ['cardNum'];

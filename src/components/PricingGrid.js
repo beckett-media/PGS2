@@ -7,6 +7,7 @@ const PricingGrid = ({
   columnHeaders = [],
   columnHeaderOrders = [],
   hiddenHeaders = [],
+  columnsToFilterBy = [],
   comparators = {},
   sortable = true,
   filter = true,
@@ -25,14 +26,26 @@ const PricingGrid = ({
     const results = [];
     for (const row of data) {
       const obj = {};
+      let filter = false;
       for (let i = 0; i < columnHeaders.length; i++) {
+        if (
+          columnsToFilterBy.indexOf(columnHeaders[i]) >= 0 &&
+          (row[i] === '' || row[i] === undefined || row[i] === null)
+        ) {
+          filter = true;
+          break;
+        }
+
         obj[columnHeaders[i]] = row[i];
       }
-      results.push(obj);
+
+      if (!filter) {
+        results.push(obj);
+      }
     }
 
     setRowData(results);
-  }, [data, columnHeaders]);
+  }, [data, columnHeaders, columnsToFilterBy]);
 
   const columnDefs = useMemo(
     () =>
@@ -71,6 +84,7 @@ PricingGrid.propTypes = {
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
   columnHeaderOrders: PropTypes.arrayOf(PropTypes.string),
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
+  columnsToFilterBy: PropTypes.arrayOf(PropTypes.string),
   comparators: PropTypes.objectOf(PropTypes.func),
 };
 
