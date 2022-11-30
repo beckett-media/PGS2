@@ -18,8 +18,8 @@ const PGSMenu = ({ logout }) => {
             <Nav.Link key="import-checklist" eventKey="/import-checklist" as={Link} to="/import-checklist">
               Import Checklist
             </Nav.Link>
-            <Nav.Link key="search-and-view" eventKey="/search-and-view" as={Link} to="/search-and-view">
-              Search & View
+            <Nav.Link key="search-and-view" eventKey="/pricing" as={Link} to="/pricing">
+              Pricing
             </Nav.Link>
             <Nav.Link key="market-tracking" eventKey="/market-tracking" as={Link} to="/market-tracking">
               Market Tracking

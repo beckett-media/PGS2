@@ -44,7 +44,7 @@ const ParserValidation = ({ login }) => {
   const handleShow = () => setShow(true);
 
   return (
-    <div className="SearchAndView d-flex flex-grow-1 w-75 mx-auto" style={{ flexDirection: 'column' }}>
+    <div className="Pricing d-flex flex-grow-1 w-75 mx-auto" style={{ flexDirection: 'column' }}>
       <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Edit eBay Parser Match</Modal.Title>

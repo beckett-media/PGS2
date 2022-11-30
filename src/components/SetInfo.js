@@ -9,7 +9,6 @@ import { TokenContext } from '../AppRouter';
 
 export default function SetInfo({ inputValues, handleInputChange }) {
   const oauthToken = useContext(TokenContext);
-
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   useEffect(() => {
@@ -32,25 +31,25 @@ export default function SetInfo({ inputValues, handleInputChange }) {
                   aria-label="Set Name"
                   aria-describedby="set-name"
                   name="setName"
-                  /*value={inputValues.setName}
-                onChange={(e) => {
-                  handleInputChange('setName', e.target.value);
-                }}*/
+                  value={inputValues.setName}
+                  onChange={(e) => {
+                    handleInputChange('setName', e.target.value);
+                  }}
                 />
               </InputGroup>
             </Col>
             <Col>
               <InputGroup className="mb-3">
-                <InputGroup.Text id="set-id">ID</InputGroup.Text>
+                <InputGroup.Text id="set-type">Set Type</InputGroup.Text>
                 <Form.Control
-                  placeholder="ID"
-                  aria-label="ID"
-                  aria-describedby="set-id"
-                  name="setID"
-                  /*value={inputValues.setID}
-                onChange={(e) => {
-                  handleInputChange('setID', e.target.value);
-                }}*/
+                  placeholder="Set Type"
+                  aria-label="Set Type"
+                  aria-describedby="set-type"
+                  name="setType"
+                  value={inputValues.setType}
+                  onChange={(e) => {
+                    handleInputChange('setType', e.target.value);
+                  }}
                 />
               </InputGroup>
             </Col>
@@ -70,7 +69,7 @@ export default function SetInfo({ inputValues, handleInputChange }) {
               <InputGroup className="mb-3">
                 <InputGroup.Text id="set-brand">Brand</InputGroup.Text>
                 <SearchableDropdown
-                  value={inputValues.setBrand}
+                  value={{ name: inputValues.setBrand, id: 0 }}
                   handleValueChange={(val) => handleInputChange('setBrand', val)}
                   possibleValues={
                     staticSetInfo.brands
@@ -86,7 +85,7 @@ export default function SetInfo({ inputValues, handleInputChange }) {
               <InputGroup className="mb-3">
                 <InputGroup.Text id="set-manufacturer">Manufacturer</InputGroup.Text>
                 <SearchableDropdown
-                  value={inputValues.setManuf}
+                  value={{ name: inputValues.setManuf, id: 0 }}
                   handleValueChange={(val) => {
                     handleInputChange('setManuf', val);
                   }}

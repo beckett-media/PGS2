@@ -104,7 +104,7 @@ const MarketTracking = () => {
 
   return (
     <>
-      <Row className="SearchAndView">
+      <Row className="Pricing">
         <IntersectionSearch
           intersectionTerms={intersectionTerms}
           setIntersectionTerms={(args) => {
