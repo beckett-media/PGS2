@@ -133,7 +133,14 @@ const Testing = () => {
       <div className="mt-4" style={{ height: 500 }}>
         <h1>Table demo</h1>
 
-        <PricingGrid data={rowData} columnHeaders={['make', 'model', 'price']} hidenHeaders={['make']} />
+        {rowData && rowData.length > 0 ? (
+          <PricingGrid
+            data={rowData}
+            columnHeaders={['make', 'model', 'price']}
+            hiddenHeaders={[]}
+            columnHeaderOrders={[]}
+          />
+        ) : null}
       </div>
     </div>
   );

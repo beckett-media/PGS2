@@ -10,6 +10,14 @@ import Col from 'react-bootstrap/Col';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
+import {
+  initialInputValues,
+  columnHeaderOrders,
+  columnHeaders,
+  hiddenHeaders,
+  comparators,
+  columnsToFilterBy,
+} from './Pricing.data';
 
 const initCardsetInputValues = {
   setName: '',
@@ -28,6 +36,7 @@ const initCardsetInputValues = {
   setType: '',
   setName: '',
 };
+
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -125,38 +134,11 @@ const Pricing = () => {
   let pricingGrid = (
     <PricingGrid
       data={tableData}
-      columnHeaders={[
-        'attributes',
-        'baseItemId',
-        'bookDescription',
-        'cardNum',
-        'cardSize',
-        'cardSort',
-        'character',
-        'currentHighPrice',
-        'currentLowPrice',
-        'defaultDescription',
-        'eBayCardDescription',
-        'factor',
-        'flags',
-        'genre',
-        'gradedCardDescription',
-        'itemId',
-        'magDescription',
-        'percentage',
-        'playerName',
-        'prop',
-        'publishedHighPrice',
-        'publishedLowPrice',
-        'runPrint',
-        'serial',
-        'setId',
-        'setYear',
-        'sports',
-        'teamName',
-        'webDescription',
-        'weight',
-      ]}
+      comparators={comparators}
+      columnHeaders={columnHeaders}
+      columnHeaderOrders={columnHeaderOrders}
+      hiddenHeaders={hiddenHeaders}
+      columnsToFilterBy={columnsToFilterBy}
       loading={pendingIntersection}
     />
   );
@@ -261,6 +243,7 @@ const Pricing = () => {
             </Row>
           </Fade> */}
       </Col>
+
     </>
   );
 };
