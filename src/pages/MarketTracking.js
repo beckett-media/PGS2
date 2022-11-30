@@ -4,8 +4,6 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import { Button, Spinner } from 'react-bootstrap';
 import Card from 'react-bootstrap/Card';
-import { Bar } from 'react-chartjs-2';
-import { Scatter } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -19,6 +17,8 @@ import {
 } from 'chart.js';
 import IntersectionSearch from '../components/IntersectionSearch';
 import MarketDataReport from '../components/MarketDataReport';
+import MarketDataScatter from '../components/MarketDataScatter';
+import MarketDataBar from '../components/MarketDataBar';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
@@ -29,7 +29,7 @@ const MarketTracking = () => {
   const oauthToken = useContext(TokenContext);
 
   const [tab, setTab] = useState('market');
-  const [data, setData] = useState();
+  const [marketData, setMarketData] = useState();
 
   // Query Terms Variable
   const [intersectionTerms, setIntersectionTerms] = useState([]);
@@ -54,16 +54,6 @@ const MarketTracking = () => {
     },
   };
 
-  const scatterOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      y: {
-        beginAtZero: true,
-      },
-    },
-  };
-
   const barData = {
     labels,
     datasets: [
@@ -75,19 +65,6 @@ const MarketTracking = () => {
     ],
   };
 
-  const scatterData = {
-    datasets: [
-      {
-        label: 'A dataset',
-        data: Array.from({ length: 100 }, () => ({
-          x: Math.random() * 10,
-          y: Math.random() * 10,
-        })),
-        backgroundColor: 'rgba(255, 99, 132, 1)',
-      },
-    ],
-  };
-
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
@@ -95,14 +72,12 @@ const MarketTracking = () => {
       setLoading(true);
       const BATCH_SIZE = 50;
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
-      API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)).then((data) => {
-        setData(data);
-        setLoading(false);
-      });
+      setMarketData(await API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)));
+      setLoading(false);
       for (let i = BATCH_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
         const batch = itemIDList.slice(i, i + BATCH_SIZE);
         API.getBatchEbayLinksForItems(oauthToken, batch).then((data) => {
-          setData((oldData) => [...oldData, ...data]);
+          setMarketData((oldData) => [...oldData, ...data]);
         });
       }
     } else {
@@ -175,20 +150,12 @@ const MarketTracking = () => {
                       className="h-100 w-100"
                       style={{ position: 'relative', display: 'inline-block', width: '100%' }}
                     >
-                      <Scatter options={scatterOptions} data={scatterData} />
-                    </div>
-                  </Row>
-                  <Row md={6} className="h-50">
-                    <div
-                      className="h-100 w-100"
-                      style={{ position: 'relative', display: 'inline-block', width: '100%' }}
-                    >
-                      <Bar options={barOptions} data={barData} />
+                      <MarketDataScatter data={marketData}></MarketDataScatter>
                     </div>
                   </Row>
                 </>
               ) : null}
-              {tab === 'detail' ? <MarketDataReport data={data}></MarketDataReport> : null}
+              {tab === 'detail' ? <MarketDataReport data={marketData}></MarketDataReport> : null}
               {tab === 'print' ? <Button>Print Data</Button> : null}
             </Col>
           </>

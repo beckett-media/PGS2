@@ -57,7 +57,6 @@ export default function IntersectionSearch({
     if (intersectionTerms.length === 0) {
       setError(true);
     } else {
-      console.log(intersectionTerms);
       handleToggleQuery(e);
     }
   }
