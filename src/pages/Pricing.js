@@ -12,7 +12,7 @@ import Card from 'react-bootstrap/Card';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
-import { initialInputValues, columnHeaderOrders, columnHeaders, hiddenHeaders } from './Pricing.data';
+import { initialInputValues, columnHeaderOrders, columnHeaders, hiddenHeaders, comparators } from './Pricing.data';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -114,6 +114,7 @@ const Pricing = () => {
             <Row className="m-0 p-0 d-flex flex-grow-1">
               <PricingGrid
                 data={tableData}
+                comparators={comparators}
                 columnHeaders={columnHeaders}
                 columnHeaderOrders={columnHeaderOrders}
                 hiddenHeaders={hiddenHeaders}
@@ -139,6 +140,7 @@ const Pricing = () => {
               <Row className="m-0 p-0 d-flex flex-grow-1">
                 <PricingGrid
                   data={tableData}
+                  comparators={comparators}
                   columnHeaders={columnHeaders}
                   columnHeaderOrders={columnHeaderOrders}
                   hiddenHeaders={hiddenHeaders}

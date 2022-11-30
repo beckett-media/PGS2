@@ -1,3 +1,5 @@
+import { sortAlphaNum } from '../utils/sort';
+
 export const initialInputValues = {
   setMagDesc: '',
   setBookDesc: '',
@@ -78,3 +80,11 @@ export const columnHeaderOrders = [
 ];
 
 export const hiddenHeaders = ['baseItemId', 'itemId', 'setId'];
+
+export const comparators = {
+  cardNum: (valueA, valueB, nodeA, nodeB, isDescending) => {
+    if (!valueA) return -1;
+    if (!valueB) return 1;
+    return -1 * sortAlphaNum(valueA, valueB);
+  },
+};

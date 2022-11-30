@@ -7,6 +7,7 @@ const PricingGrid = ({
   columnHeaders = [],
   columnHeaderOrders = [],
   hiddenHeaders = [],
+  comparators = {},
   sortable = true,
   filter = true,
   editable = true,
@@ -38,8 +39,9 @@ const PricingGrid = ({
       [...new Set([...columnHeaderOrders, ...columnHeaders])].map((key) => ({
         field: key,
         hide: hiddenHeaders.indexOf(key) >= 0,
+        comparator: comparators[key],
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators]
   );
 
   const defaultColDef = useMemo(
@@ -69,6 +71,7 @@ PricingGrid.propTypes = {
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
   columnHeaderOrders: PropTypes.arrayOf(PropTypes.string),
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
+  comparators: PropTypes.objectOf(PropTypes.func),
 };
 
 export default PricingGrid;
