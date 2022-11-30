@@ -99,31 +99,31 @@ const EXEC_FUNCS = {
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getValidatedEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.b671d045-3e99-49a9-9440-bfee9875b09f',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getUnseenEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.91f49877-ef9f-4f59-98ef-3bac098af3ab',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getBatchEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getBatchValidatedEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.e6cd7afb-1811-4ec9-aa85-ba17fe6057d5',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getBatchUnseenEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.22de3032-2bcc-410a-8c93-0a7c22fe40f3',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   getAlternateSalesForEbay: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
-    version: '2.5.0',
+    version: '3.0.0',
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
@@ -447,8 +447,8 @@ export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null
       ebayID: ebayID,
     },
   };
-  const functionRID = EXEC_FUNCS.getAlternateEbayLinks.functionRID;
-  const version = EXEC_FUNCS.getAlternateEbayLinks.version;
+  const functionRID = EXEC_FUNCS.getAlternateSalesForEbay.functionRID;
+  const version = EXEC_FUNCS.getAlternateSalesForEbay.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
