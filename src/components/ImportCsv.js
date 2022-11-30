@@ -1,11 +1,12 @@
 import React from 'react';
+import { useState, useEffect } from 'react';
 import Papa from 'papaparse';
 import { useDropzone } from 'react-dropzone';
 import Card from 'react-bootstrap/Card';
 
 import columnValidation from '../utils/columnValidation';
 
-function Accept({ onDrop }) {
+function Accept({ onDrop, getReadyForNewFile = false }) {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone({
     accept: {
       'text/csv': [],
@@ -21,13 +22,13 @@ function Accept({ onDrop }) {
   const filePath = acceptedFiles.map((f) => f.path).join(', ');
 
   return (
-    <Card className="my-4 text-center">
+    <Card className="mt-4 text-center">
       <Card.Body>
         <div {...getRootProps({ className: 'dropzone' })}>
           <input {...getInputProps()} />
-          {acceptedFiles.length > 0 ? (
+          {acceptedFiles.length > 0 && !getReadyForNewFile ? (
             <>
-              <Card.Title>Files imported:</Card.Title>
+              <Card.Title>Importing file:</Card.Title>
               <Card.Subtitle className="mb-2 text-muted">{filePath}</Card.Subtitle>
             </>
           ) : (
@@ -43,7 +44,7 @@ function Accept({ onDrop }) {
   );
 }
 
-export default function ImportCsv({ setData, setColumnValidationStatus }) {
+export default function ImportCsv({ setData, setColumnValidationStatus, setLastFilePath, getReadyForNewFile = false }) {
   const handleFileChange = (file) => {
     Papa.parse(file, {
       complete: function (results) {
@@ -51,6 +52,7 @@ export default function ImportCsv({ setData, setColumnValidationStatus }) {
         if (columnsValidated.status) {
           setData(results.data.filter((row) => row.filter((d) => !!d).length > 0));
           setColumnValidationStatus(columnsValidated);
+          setLastFilePath(file.name);
         } else {
           setData('');
           setColumnValidationStatus(columnsValidated);
@@ -61,7 +63,7 @@ export default function ImportCsv({ setData, setColumnValidationStatus }) {
 
   return (
     <div>
-      <Accept onDrop={handleFileChange} />
+      <Accept onDrop={handleFileChange} getReadyForNewFile={getReadyForNewFile} />
     </div>
   );
 }

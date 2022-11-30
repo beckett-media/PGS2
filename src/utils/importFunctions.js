@@ -203,7 +203,8 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
     }
     await Promise.allSettled(newSetPromises);
     position += REQ_BATCH_SIZE;
-    if (stateCallback !== null) stateCallback((position * 1.0) / originalOrderSize);
+    if (stateCallback !== null)
+      stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
   }
 
   position = 0;
@@ -221,7 +222,8 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
       }
       await Promise.allSettled(oldSetPromises);
       position += REQ_BATCH_SIZE;
-      if (stateCallback !== null) stateCallback((position * 1.0) / originalOrderSize);
+      if (stateCallback !== null)
+        stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
     }
   }
 }
