@@ -45,7 +45,8 @@ const PricingGrid = ({
     }
 
     setRowData(results);
-  }, [data, columnHeaders, columnsToFilterBy]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, columnHeaders]);
 
   const columnDefs = useMemo(
     () =>
