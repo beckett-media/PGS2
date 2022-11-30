@@ -1,6 +1,6 @@
 import { importItems, importThreeItems } from '../services/API';
 
-const REQ_BATCH_SIZE = 60;
+const REQ_BATCH_SIZE = 45;
 const REQ_SIZE = 3;
 
 const categoryToID = {
@@ -188,8 +188,12 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
   let oldSetPromises = [];
   let modifiedParams = {};
   let paramList = [];
+  let endPosition = 0;
+  let loadbar = 0;
   while (position < newSetParams.length) {
-    batch = newSetParams.slice(position, position + REQ_BATCH_SIZE);
+    newSetPromises = [];
+    endPosition = Math.min(position + REQ_BATCH_SIZE, newSetParams.length);
+    batch = newSetParams.slice(position, endPosition);
     for (var i = 0; i < batch.length; i += REQ_SIZE) {
       paramList = batch.slice(i, i + REQ_SIZE);
       if (paramList.length < REQ_SIZE) {
@@ -201,21 +205,27 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
         newSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
     }
-
+    loadbar = ((endPosition - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize;
+    if (stateCallback !== null) {
+      stateCallback(Math.max(loadbar, 0));
+    }
     const results = await Promise.allSettled(newSetPromises);
     if (results.some((r) => r.status === 'rejected')) {
-      console.error('promiseDeliverer failed (newSetParams)', { results });
-      throw new Error('Apply failed');
+      console.error(`promiseDeliverer failed ${results}`);
+      throw new Error('Import failed');
     }
-
+    loadbar = (endPosition * 1.0) / originalOrderSize;
+    if (stateCallback !== null) {
+      stateCallback(Math.max(loadbar, 0));
+    }
     position += REQ_BATCH_SIZE;
-    if (stateCallback !== null)
-      stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
   }
 
   position = 0;
   while (position < oldSetParams.length) {
-    batch = oldSetParams.slice(position, position + REQ_BATCH_SIZE);
+    oldSetPromises = [];
+    endPosition = Math.min(position + REQ_BATCH_SIZE, oldSetParams.length);
+    batch = oldSetParams.slice(position, endPosition);
     for (i = 0; i < batch.length; i += REQ_SIZE) {
       paramList = batch.slice(i, i + REQ_SIZE);
       if (paramList.length < REQ_SIZE) {
@@ -226,17 +236,21 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
         modifiedParams = modifyParams(paramList);
         oldSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
-
-      const results = await Promise.allSettled(oldSetPromises);
-      if (results.some((r) => r.status === 'rejected')) {
-        console.error('promiseDeliverer failed (oldSetParams)', { results });
-        throw new Error('Apply failed');
-      }
-
-      position += REQ_BATCH_SIZE;
-      if (stateCallback !== null)
-        stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
     }
+    loadbar = ((endPosition + newSetParams.length - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize;
+    if (stateCallback !== null) {
+      stateCallback(Math.max(loadbar, 0));
+    }
+    const results = await Promise.allSettled(oldSetPromises);
+    if (results.some((r) => r.status === 'rejected')) {
+      console.error(`promiseDeliverer failed ${results}`);
+      throw new Error('Import failed');
+    }
+    loadbar = ((endPosition + newSetParams.length) * 1.0) / originalOrderSize;
+    if (stateCallback !== null) {
+      stateCallback(Math.max(loadbar, 0));
+    }
+    position += REQ_BATCH_SIZE;
   }
 }
 
