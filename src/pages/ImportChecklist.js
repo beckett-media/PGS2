@@ -95,7 +95,7 @@ export default function ImportChecklist() {
         ) : null}
       </Row>
 
-      {columnValidationStatus?.status ? (
+      {!successMessage && columnValidationStatus?.status ? (
         <Row className="w-75 mx-auto px-3 mb-3">
           {!loading ? (
             <Col className="mx-0 px-0">
@@ -122,9 +122,11 @@ export default function ImportChecklist() {
         </Row>
       ) : null}
 
-      <Row className={styles.checklistTableContainer + 'd-flex flex-grow-1 m-0 p-0'}>
-        <ImportTable data={data} columnValidationStatus={columnValidationStatus} />
-      </Row>
+      {!successMessage ? (
+        <Row className={styles.checklistTableContainer + 'd-flex flex-grow-1 m-0 p-0'}>
+          <ImportTable data={data} columnValidationStatus={columnValidationStatus} />
+        </Row>
+      ) : null}
     </Col>
   );
 }

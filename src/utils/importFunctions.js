@@ -201,7 +201,13 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
         newSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
     }
-    await Promise.allSettled(newSetPromises);
+
+    const results = await Promise.allSettled(newSetPromises);
+    if (results.some((r) => r.status === 'rejected')) {
+      console.error('promiseDeliverer failed (newSetParams)', { results });
+      throw new Error('Apply failed');
+    }
+
     position += REQ_BATCH_SIZE;
     if (stateCallback !== null)
       stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
@@ -220,7 +226,13 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
         modifiedParams = modifyParams(paramList);
         oldSetPromises.push(importThreeItems(oauthToken, modifiedParams));
       }
-      await Promise.allSettled(oldSetPromises);
+
+      const results = await Promise.allSettled(oldSetPromises);
+      if (results.some((r) => r.status === 'rejected')) {
+        console.error('promiseDeliverer failed (oldSetParams)', { results });
+        throw new Error('Apply failed');
+      }
+
       position += REQ_BATCH_SIZE;
       if (stateCallback !== null)
         stateCallback(Math.max(((position - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize, 0));
@@ -254,5 +266,5 @@ export async function importDriver(oauthToken, data, stateCallback = null) {
       oldSetParams.push(rowParams);
     }
   }
-  await promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback);
+  return promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback);
 }
