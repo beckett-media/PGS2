@@ -99,9 +99,10 @@ const Pricing = () => {
           if (res.length === 5000) {
             API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
               setTableData((currentData) => [...currentData, ...res]);
-              console.log('hello');
               setPendingIntersection(false);
             });
+          } else {
+            setPendingIntersection(false);
           }
         })
         .catch((error) => {
