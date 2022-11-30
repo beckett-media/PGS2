@@ -95,7 +95,7 @@ const MarketTracking = () => {
               setIntersectionTerms(args);
             }}
             queryActive={queryActive}
-            handleToggleQuery={handleToggleQuery}
+            handleQuerySubmit={handleToggleQuery}
           ></IntersectionSearch>
         ) : (
           <Card className="w-25 mt-5 p-5 mx-auto my-auto">

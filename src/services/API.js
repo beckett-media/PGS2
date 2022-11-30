@@ -87,7 +87,7 @@ const EXEC_FUNCS = {
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
-    version: '4.7.0',
+    version: '4.7.9',
   },
   getStaticGroups: {
     functionRID: 'ri.function-registry.main.function.0a0cd42c-39b8-4568-859b-6f793fbe72d0',
@@ -121,7 +121,7 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.22de3032-2bcc-410a-8c93-0a7c22fe40f3',
     version: '3.0.0',
   },
-  getAlternateSalesForEbay: {
+  getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
     version: '3.0.0',
   },
@@ -481,11 +481,9 @@ export async function intersectionSearchDriver(oauthToken, data) {
   for (let key in queryList) {
     params[queryList[key]] = [];
   }
-  let base = '';
-  let termType = '';
   for (let i = 0; i < data.length; i++) {
-    base = data[i].inclusive ? 'inclusive' : 'exclusive';
-    termType = data[i].termType.replace(/\s+/g, '');
+    let base = data[i].inclusive ? 'inclusive' : 'exclusive';
+    let termType = data[i].termType.replace(/\s+/g, '');
     params[queryList[base + termType]].push(data[i].term);
   }
   return this.intersectionSearch(oauthToken, params);

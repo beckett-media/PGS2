@@ -32,9 +32,10 @@ export default function SetInfo({ inputValues, handleInputChange }) {
                   aria-describedby="set-name"
                   name="setName"
                   value={inputValues.setName}
-                  onChange={(e) => {
-                    handleInputChange('setName', e.target.value);
-                  }}
+                  readOnly
+                  // onChange={(e) => {
+                  //   handleInputChange('setName', e.target.value);
+                  // }}
                 />
               </InputGroup>
             </Col>
@@ -56,13 +57,13 @@ export default function SetInfo({ inputValues, handleInputChange }) {
             <Col>
               <Button variant="outline-secondary align-self-end">Add New Attribute Data +</Button>
             </Col>
-            <Col>
+            {/* <Col>
               <Row className="justify-content-end px-0 mx-0">
                 <Button className="h-75" variant="outline-secondary" onClick={() => setHideSetInfo(true)} size="sm">
                   Hide Set Info
                 </Button>
               </Row>
-            </Col>
+            </Col> */}
           </Row>
           <Row>
             <Col>
