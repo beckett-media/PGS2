@@ -8,8 +8,6 @@ import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 import ProgressBar from 'react-bootstrap/ProgressBar';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -21,19 +19,26 @@ export default function ImportChecklist() {
   const [successMessage, setSuccessMessage] = useState();
   const [errorMessage, setErrorMessge] = useState();
   const [progress, setProgress] = useState(0.0);
+  const [resetDropzone, setResetDropzone] = useState();
 
   function submitChecklist() {
     setLoading(true);
     initMessage();
-    setShowAlert(false);
     importDriver(authToken, data, setProgress)
       .then(() => {
         setSuccessMessage('Items Successfully Uploaded!');
+
+        if (resetDropzone) {
+          resetDropzone();
+        }
       })
       .catch((e) => {
         setErrorMessge('Items Not Uploaded Successfully');
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        setShowAlert(false);
+      });
   }
 
   const shouldShowMessage = !!successMessage || !!errorMessage;
@@ -59,7 +64,11 @@ export default function ImportChecklist() {
   return (
     <div className="w-75 mx-auto">
       <div>
-        <ImportCsv setData={setData} setColumnValidationStatus={setColumnValidationStatus} />
+        <ImportCsv
+          setData={setData}
+          setColumnValidationStatus={setColumnValidationStatus}
+          registerReset={setResetDropzone}
+        />
       </div>
       {!columnValidationStatus || !showAlert ? null : columnValidationStatus.status ? (
         <Alert variant="success" onClose={() => setShowAlert(false)} dismissible>
@@ -79,28 +88,22 @@ export default function ImportChecklist() {
       ) : null}
 
       {columnValidationStatus?.status ? (
-        <Row className="w-full mx-0 px-0">
-          <Col md={1} className="mx-0 px-0">
-            <Button
-              variant="primary"
-              onClick={submitChecklist}
-              className={styles.checklistSubmitBtn}
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                  <span className="visually-hidden">Loading...</span>
-                </>
-              ) : (
-                'Submit'
-              )}
-            </Button>
-          </Col>
-          <Col md={11} className="mx-0 px-0">
+        <div className="flex w-full mb-4">
+          <Button variant="primary" onClick={submitChecklist} className={styles.checklistSubmitBtn} disabled={loading}>
+            {loading ? (
+              <>
+                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                <span className="visually-hidden">Loading...</span>
+              </>
+            ) : (
+              'Submit'
+            )}
+          </Button>
+
+          <div className={styles.checklistProgressContainer}>
             <ProgressBar now={progress * 100} className="" />
-          </Col>
-        </Row>
+          </div>
+        </div>
       ) : null}
 
       <div className={styles.checklistTableContainer}>
