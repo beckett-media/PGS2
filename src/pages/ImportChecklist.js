@@ -73,7 +73,6 @@ export default function ImportChecklist() {
           setData={setData}
           setColumnValidationStatus={setColumnValidationStatus}
           setLastFilePath={setLastFilePath}
-          getReadyForNewFile={!loading}
           registerReset={setResetDropzone}
         />
       </Row>

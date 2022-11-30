@@ -5,13 +5,7 @@ import Card from 'react-bootstrap/Card';
 
 import columnValidation from '../utils/columnValidation';
 
-export default function ImportCsv({
-  setData,
-  setColumnValidationStatus,
-  registerReset,
-  getReadyForNewFile = false,
-  setLastFilePath,
-}) {
+export default function ImportCsv({ setData, setColumnValidationStatus, registerReset, setLastFilePath }) {
   const handleFileChange = (file) => {
     Papa.parse(file, {
       complete: function (results) {
@@ -58,9 +52,9 @@ export default function ImportCsv({
         <Card.Body>
           <div {...getRootProps({ className: 'dropzone' })}>
             <input {...getInputProps()} />
-            {acceptedFiles.length > 0 && !getReadyForNewFile ? (
+            {acceptedFiles.length > 0 ? (
               <>
-                <Card.Title>Importing file:</Card.Title>
+                <Card.Title>Imported file:</Card.Title>
                 <Card.Subtitle className="mb-2 text-muted">{filePath}</Card.Subtitle>
               </>
             ) : (
