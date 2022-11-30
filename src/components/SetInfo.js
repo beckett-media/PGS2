@@ -7,7 +7,7 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 
-export default function SetInfo({ inputValues, handleInputChange }) {
+const SetInfo = ({ inputValues, handleInputChange }) => {
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
@@ -259,4 +259,6 @@ export default function SetInfo({ inputValues, handleInputChange }) {
       )}
     </>
   );
-}
+};
+
+export default SetInfo;
