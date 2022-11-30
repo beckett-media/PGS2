@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
+import Loading from './Loading';
 
 const PricingGrid = ({
   data = [],
@@ -10,6 +11,7 @@ const PricingGrid = ({
   filter = true,
   editable = true,
   resizable = true,
+  loading = false,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
@@ -50,6 +52,9 @@ const PricingGrid = ({
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={onCellValueChanged}
+        noRowsOverlayComponent={loading ? Loading : null}
+        key={loading}
+        // loadingOverlayComponent={Loading}
       ></AgGridReact>
     </div>
   );

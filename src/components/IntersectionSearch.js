@@ -17,13 +17,15 @@ const initialInputValues = {
 };
 
 export default function IntersectionSearch({
-  setSearch,
-  setSetSearch,
+  searchType,
+  setSearchType,
   intersectionTerms,
   setIntersectionTerms,
   queryActive,
   setQueryActive,
-  handleToggleQuery,
+  handleQuerySubmit,
+  pendingIntersection = false,
+  width = 'small',
 }) {
   const [inputValues, setInputValues] = useState(initialInputValues);
   const [error, setError] = useState(false);
@@ -47,7 +49,7 @@ export default function IntersectionSearch({
       setNextId(nextId + 1);
       setInputValues({
         ...inputValues,
-        termType: initialInputValues['termType'],
+        // termType: initialInputValues['termType'],
         term: initialInputValues['term'],
       });
     }
@@ -57,8 +59,7 @@ export default function IntersectionSearch({
     if (intersectionTerms.length === 0) {
       setError(true);
     } else {
-      console.log(intersectionTerms);
-      handleToggleQuery(e);
+      handleQuerySubmit(e);
     }
   }
   async function handleDeleteTerm(theId) {
@@ -72,15 +73,15 @@ export default function IntersectionSearch({
     );
   }
   return (
-    <Row className={'m-0' + (!queryActive ? ' mx-auto mt-5 w-75' : ' w-100')}>
+    <Row className={'m-0' + (!queryActive ? ' mx-auto mt-0' + (width === 'full' ? ' w-100' : ' w-75') : ' w-100')}>
       <Card>
         <Card.Body>
           <Row className="justify-content-between m-0">
-            {setSetSearch !== undefined ? (
+            {setSearchType !== undefined ? (
               <Col md={2} className="p-0">
                 <SetIntersectionDropdown
-                  setSearch={setSearch}
-                  setSetSearch={setSetSearch}
+                  searchType={searchType}
+                  setSearchType={setSearchType}
                   setQueryActive={setQueryActive}
                 ></SetIntersectionDropdown>
               </Col>
@@ -92,7 +93,7 @@ export default function IntersectionSearch({
             <Col md={2}>
               <Row className="justify-content-end">
                 {queryActive ? (
-                  <Button variant="outline-dark" type="submit" onClick={handleToggleQuery}>
+                  <Button variant="outline-dark" type="submit" onClick={handleQuerySubmit}>
                     Edit Query
                   </Button>
                 ) : null}
@@ -209,7 +210,12 @@ export default function IntersectionSearch({
                     </div>
                   </div>
                   <div className="mt-3 d-flex" style={{ flexDirection: 'column' }}>
-                    <Button variant="success" type="submit" onClick={handleValidateAndSubmitQuery}>
+                    <Button
+                      variant="success"
+                      type="submit"
+                      onClick={handleValidateAndSubmitQuery}
+                      disabled={pendingIntersection}
+                    >
                       Search for Intersection
                     </Button>
                   </div>

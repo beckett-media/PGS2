@@ -15,7 +15,15 @@ const initialInputValues = {
   setYear: '',
   setCategory: { name: 'Category', id: 0 },
 };
-export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, queryActive, setQueryActive }) {
+export default function SetSearch({
+  searchType,
+  setSearchType,
+  setSetResultsData,
+  queryActive,
+  setQueryActive,
+  setHideSetResults,
+  setPendingSetSearch,
+}) {
   const oauthtoken = useContext(TokenContext);
 
   const [inputValues, setInputValues] = useState(initialInputValues);
@@ -42,8 +50,6 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
     [364956, 'Wrestling'],
   ].sort((a, b) => (a[1] > b[1] ? 1 : b[1] > a[1] ? -1 : 0));
 
-  console.log(setQueryActive);
-
   const handleInputChange = (name, value) => {
     setInputValues({
       ...inputValues,
@@ -56,13 +62,18 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
   async function handleSubmit(e) {
     e.preventDefault();
     setQueryActive(true);
-    let searchResults = await API.getSets(
-      oauthtoken,
-      inputValues.setName,
-      inputValues.setYear,
-      inputValues.setCategory.id
-    );
-    setSetResultsData(searchResults);
+    setHideSetResults(false);
+    setPendingSetSearch(true);
+    API.getSets(oauthtoken, inputValues.setName, inputValues.setYear, inputValues.setCategory.id)
+      .then((searchResults) => {
+        setSetResultsData(searchResults);
+        setPendingSetSearch(false);
+      })
+      .catch((error) => {
+        console.error('ERROR:', error);
+        alert('Call Failed! ' + error);
+        setPendingSetSearch(false);
+      });
   }
 
   return (
@@ -75,8 +86,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
                 <Col className="mb-3 d-flex justify-content-between">
                   <Row md={1}>
                     <SetIntersectionDropdown
-                      setSearch={setSearch}
-                      setSetSearch={setSetSearch}
+                      searchType={searchType}
+                      setSearchType={setSearchType}
                       setQueryActive={setQueryActive}
                     ></SetIntersectionDropdown>
                   </Row>
@@ -159,8 +170,8 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
               <Card.Body className="row d-flex justify-content-between" style={{ flexDirection: 'row' }}>
                 <Col className="px-0">
                   <SetIntersectionDropdown
-                    setSearch={setSearch}
-                    setSetSearch={setSetSearch}
+                    searchType={searchType}
+                    setSearchType={setSearchType}
                     setQueryActive={setQueryActive}
                   ></SetIntersectionDropdown>
                 </Col>

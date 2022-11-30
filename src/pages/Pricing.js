@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Container, Collapse, Fade } from 'react-bootstrap';
+import { useState } from 'react';
+import { Button, ButtonGroup, Collapse, Fade } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
 import PricingGrid from '../components/PricingGrid';
@@ -7,19 +7,19 @@ import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import { Form, Dropdown, Button, InputGroup } from 'react-bootstrap';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 
-const initialInputValues = {
+const initCardsetInputValues = {
+  setName: '',
+  setId: '',
   setMagDesc: '',
   setBookDesc: '',
   setWebDesc: '',
   setDefaultDesc: '',
   setGradedCardDesc: '',
   setFlags: '',
-  setTypes: '',
   setManuf: '',
   setBrand: '',
   setMCBlurb: '',
@@ -32,19 +32,20 @@ const initialInputValues = {
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
 
-  // SetInfo values
-  const [inputValues, setInputValues] = useState(initialInputValues);
-  // Tables states
-  // TODO: Retrieve card data in as a result of queries
-  const [tableData, setTableData] = useState([]);
-  const [tableDataRecieved, setTableDataRecieved] = useState(false);
-  const [tableChanges, setTableChanges] = useState({});
   // Set vs Intersection search
-  const [setSearch, setSetSearch] = useState(true);
+  const [searchType, setSearchType] = useState('set');
 
-  // Set Results Table
+  // SetInfo values
+  const [cardsetInputValues, setCardsetInputValues] = useState(initCardsetInputValues);
+  // Determines whether to display table or set info for set
+  const [setContentView, setSetContentView] = useState('set-info');
+  // Boolean for whether there is a selected set
+  const [setSelected, setSetSelected] = useState(false);
+
+  // Set Results Table data
   const [setResultsData, setSetResultsData] = useState([]);
-  // Query Terms Variable
+
+  // Intersection Query Terms
   const [intersectionTerms, setIntersectionTerms] = useState([]);
 
   // True/False Query Active (ie set name, year, category OR intersection terms locked in)
@@ -53,10 +54,23 @@ const Pricing = () => {
   // whether to minimize Set Results list
   const [hideSetResults, setHideSetResults] = useState(false);
 
+  // is there an intersection API call in progress
+  const [pendingIntersection, setPendingIntersection] = useState(false);
+  // is there a set search API call in progress
+  const [pendingSetSearch, setPendingSetSearch] = useState(false);
+  // is there a set retrieval API call in progress
+  const [pendingSetRetrieval, setPendingSetRetrieval] = useState(false);
+
+  // Tables states
+  // TODO: Retrieve card data in as a result of queries
+  const [tableData, setTableData] = useState([]);
+  const [tableDataRecieved, setTableDataRecieved] = useState(false);
+  const [tableChanges, setTableChanges] = useState({});
+
   // Change Handlers
-  const handleInputChange = (name, value) => {
-    setInputValues({
-      ...inputValues,
+  const handleCardsetInputChange = (name, value) => {
+    setCardsetInputValues({
+      ...cardsetInputValues,
       [name]: value,
     });
   };
@@ -73,15 +87,33 @@ const Pricing = () => {
     console.log(data, 'data');
     // delete tempObj;
   };
-  async function handleToggleIntersectionQuery(e) {
+  const handleChangeSearchType = (value) => {
+    setTableData([]);
+    setSetSelected(false);
+    setCardsetInputValues(initCardsetInputValues);
+    setSearchType(value);
+    setQueryActive(false);
+  };
+
+  // Submit handlers
+  async function handleIntersectQuerySubmit(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      API.intersectionSearchDriver(oauthToken, intersectionTerms).then((res) => {
-        setTableData(res);
-      });
+      setTableData([]);
+      setPendingIntersection(true);
+      API.intersectionSearchDriver(oauthToken, intersectionTerms)
+        .then((res) => {
+          setTableData(res);
+          setPendingIntersection(false);
+        })
+        .catch((error) => {
+          console.error('ERROR:', error);
+          alert('Call Failed! ' + error);
+          setPendingIntersection(false);
+        });
     } else {
-      setTableData('');
+      // setTableData('');
     }
     setQueryActive(!queryActive);
   }
@@ -90,137 +122,145 @@ const Pricing = () => {
     alert('Save now');
   }
 
+  let pricingGrid = (
+    <PricingGrid
+      data={tableData}
+      columnHeaders={[
+        'attributes',
+        'baseItemId',
+        'bookDescription',
+        'cardNum',
+        'cardSize',
+        'cardSort',
+        'character',
+        'currentHighPrice',
+        'currentLowPrice',
+        'defaultDescription',
+        'eBayCardDescription',
+        'factor',
+        'flags',
+        'genre',
+        'gradedCardDescription',
+        'itemId',
+        'magDescription',
+        'percentage',
+        'playerName',
+        'prop',
+        'publishedHighPrice',
+        'publishedLowPrice',
+        'runPrint',
+        'serial',
+        'setId',
+        'setYear',
+        'sports',
+        'teamName',
+        'webDescription',
+        'weight',
+      ]}
+      loading={pendingIntersection}
+    />
+  );
+
+  let queryInterface = null;
+  let queryContent = null;
+  if (searchType === 'set') {
+    queryInterface = (
+      <SetSearch
+        searchType={searchType}
+        setSearchType={handleChangeSearchType}
+        setSetResultsData={setSetResultsData}
+        queryActive={queryActive}
+        setQueryActive={setQueryActive}
+        setHideSetResults={setHideSetResults}
+        setPendingSetSearch={setPendingSetSearch}
+      ></SetSearch>
+    );
+    queryContent = queryActive ? (
+      // <Row className="m-0 p-0 mb-3 h-100">
+      <Row className="m-0 p-0 d-flex flex-grow-1">
+        <Col md={hideSetResults ? 1 : 3}>
+          <SetResults
+            setSetSelected={setSetSelected}
+            setPendingSetRetrieval={setPendingSetRetrieval}
+            pendingSetSearch={pendingSetSearch}
+            pendingSetRetrieval={pendingSetRetrieval}
+            setTableDataRecieved={setTableDataRecieved}
+            setInputValues={setCardsetInputValues}
+            data={setResultsData}
+            setTableData={setTableData}
+            hideSetResults={hideSetResults}
+            setHideSetResults={setHideSetResults}
+            className={!tableDataRecieved ? 'w-50' : ''}
+          ></SetResults>
+        </Col>
+        {setSelected === true ? (
+          <Col md={hideSetResults ? 11 : 9}>
+            <Row>
+              <Col>
+                <ButtonGroup aria-label="Basic example">
+                  <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
+                    Set Info
+                  </Button>
+                  <Button variant="secondary" onClick={() => setSetContentView('pricing-grid')}>
+                    Pricing Grid
+                  </Button>
+                </ButtonGroup>
+              </Col>
+              <Col>
+                <h4>{cardsetInputValues.setName}</h4>
+              </Col>
+            </Row>
+            <Collapse in={queryActive}>
+              <Fade in={queryActive}>
+                {
+                  {
+                    'set-info': (
+                      <SetInfo inputValues={cardsetInputValues} handleInputChange={handleCardsetInputChange}></SetInfo>
+                    ),
+                    'pricing-grid': pricingGrid,
+                  }[setContentView]
+                }
+              </Fade>
+            </Collapse>
+          </Col>
+        ) : null}
+      </Row>
+    ) : null;
+  } else if (searchType === 'intersection') {
+    queryInterface = (
+      <IntersectionSearch
+        searchType={searchType}
+        setSearchType={handleChangeSearchType}
+        intersectionTerms={intersectionTerms}
+        setIntersectionTerms={setIntersectionTerms}
+        queryActive={queryActive}
+        setQueryActive={setQueryActive}
+        handleQuerySubmit={handleIntersectQuerySubmit}
+        pendingIntersection={pendingIntersection}
+        width="full"
+      ></IntersectionSearch>
+    );
+    queryContent = (
+      // <Fade /*in={tableDataRecieved && queryActive}*/>
+      <Row className="m-0 p-0 d-flex flex-grow-1">{pricingGrid}</Row>
+      // </Fade>
+    );
+  } else {
+    alert('Invalid searchType');
+    console.error('Invalid searchType');
+  }
+
   return (
     <>
-      {setSearch ? (
-        <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-          <Row className="m-0 p-0">
-            <SetSearch
-              setSearch={setSearch}
-              setSetSearch={setSetSearch}
-              setSetResultsData={setSetResultsData}
-              queryActive={queryActive}
-              setQueryActive={setQueryActive}
-            ></SetSearch>
-          </Row>
-          {queryActive ? (
-            <Row className="m-0 p-0 mb-3">
-              <Col md={hideSetResults ? 1 : 3}>
-                <SetResults
-                  setTableDataRecieved={setTableDataRecieved}
-                  setInputValues={setInputValues}
-                  data={setResultsData}
-                  setTableData={setTableData}
-                  hideSetResults={hideSetResults}
-                  setHideSetResults={setHideSetResults}
-                  className={!tableDataRecieved ? 'w-50' : ''}
-                ></SetResults>
-              </Col>
-              <Col md={hideSetResults ? 11 : 9}>
-                <Collapse in={queryActive}>
-                  <Fade in={queryActive}>
-                    <SetInfo inputValues={inputValues} handleInputChange={handleInputChange}></SetInfo>
-                  </Fade>
-                </Collapse>
-              </Col>
-            </Row>
-          ) : null}
-          <Fade in={tableDataRecieved && queryActive}>
+      <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
+        <Row className="m-0 p-0">{queryInterface}</Row>
+        {queryContent}
+        {/* <Fade in={tableDataRecieved && queryActive}>
             <Row className="m-0 p-0 d-flex flex-grow-1">
-              <PricingGrid
-                data={tableData}
-                columnHeaders={[
-                  'attributes',
-                  'baseItemId',
-                  'bookDescription',
-                  'cardNum',
-                  'cardSize',
-                  'cardSort',
-                  'character',
-                  'currentHighPrice',
-                  'currentLowPrice',
-                  'defaultDescription',
-                  'eBayCardDescription',
-                  'factor',
-                  'flags',
-                  'genre',
-                  'gradedCardDescription',
-                  'itemId',
-                  'magDescription',
-                  'percentage',
-                  'playerName',
-                  'prop',
-                  'publishedHighPrice',
-                  'publishedLowPrice',
-                  'runPrint',
-                  'serial',
-                  'setId',
-                  'setYear',
-                  'sports',
-                  'teamName',
-                  'webDescription',
-                  'weight',
-                ]}
-              />
+              {pricingGrid}
             </Row>
-          </Fade>
-        </Col>
-      ) : (
-        <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-          <Row className="m-0 p-0">
-            <IntersectionSearch
-              setSearch={setSearch}
-              setSetSearch={setSetSearch}
-              intersectionTerms={intersectionTerms}
-              setIntersectionTerms={setIntersectionTerms}
-              queryActive={queryActive}
-              setQueryActive={setQueryActive}
-              handleToggleQuery={handleToggleIntersectionQuery}
-            ></IntersectionSearch>
-          </Row>
-          {queryActive ? (
-            <Fade in={queryActive}>
-              <Row className="m-0 p-0 d-flex flex-grow-1">
-                <PricingGrid
-                  data={tableData}
-                  columnHeaders={[
-                    'attributes',
-                    'baseItemId',
-                    'bookDescription',
-                    'cardNum',
-                    'cardSize',
-                    'cardSort',
-                    'character',
-                    'currentHighPrice',
-                    'currentLowPrice',
-                    'defaultDescription',
-                    'eBayCardDescription',
-                    'factor',
-                    'flags',
-                    'genre',
-                    'gradedCardDescription',
-                    'itemId',
-                    'magDescription',
-                    'percentage',
-                    'playerName',
-                    'prop',
-                    'publishedHighPrice',
-                    'publishedLowPrice',
-                    'runPrint',
-                    'serial',
-                    'setId',
-                    'setYear',
-                    'sports',
-                    'teamName',
-                    'webDescription',
-                    'weight',
-                  ]}
-                />
-              </Row>
-            </Fade>
-          ) : null}
-        </Col>
-      )}
+          </Fade> */}
+      </Col>
     </>
   );
 };
