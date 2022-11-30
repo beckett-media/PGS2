@@ -8,7 +8,6 @@ import SetResults from '../components/SetResults';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import { Form, Dropdown, Button, InputGroup } from 'react-bootstrap';
-import Card from 'react-bootstrap/Card';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';

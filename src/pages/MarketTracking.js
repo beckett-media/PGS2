@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Nav from 'react-bootstrap/Nav';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import { Button } from 'react-bootstrap';
+import { Button, Spinner } from 'react-bootstrap';
+import Card from 'react-bootstrap/Card';
 import { Bar } from 'react-chartjs-2';
 import { Scatter } from 'react-chartjs-2';
 import {
@@ -35,6 +36,7 @@ const MarketTracking = () => {
 
   // True/False Query Active
   const [queryActive, setQueryActive] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
 
@@ -90,9 +92,11 @@ const MarketTracking = () => {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
+      setLoading(true);
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
       API.getBatchEbayLinksForItems(oauthToken, itemIDList).then((res) => {
         setData(res);
+        setLoading(false);
       });
     } else {
     }
@@ -100,21 +104,44 @@ const MarketTracking = () => {
   }
 
   return (
-    <>
-      <Row className="Pricing">
-        <IntersectionSearch
-          intersectionTerms={intersectionTerms}
-          setIntersectionTerms={(args) => {
-            setIntersectionTerms(args);
-          }}
-          queryActive={queryActive}
-          handleToggleQuery={handleToggleQuery}
-        ></IntersectionSearch>
+    <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
+      <Row className="m-0 p-0">
+        {!loading ? (
+          <IntersectionSearch
+            intersectionTerms={intersectionTerms}
+            setIntersectionTerms={(args) => {
+              setIntersectionTerms(args);
+            }}
+            queryActive={queryActive}
+            handleToggleQuery={handleToggleQuery}
+          ></IntersectionSearch>
+        ) : (
+          <Card className="w-25 mt-5 p-5 mx-auto my-auto">
+            <Row>
+              <Col md={3}>
+                <Spinner />
+              </Col>
+              <Col md={9}>Running Intersection Query</Col>
+            </Row>
+            <Row className="mt-5">
+              <Button
+                variant="outline-secondary"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLoading(false);
+                  setQueryActive(false);
+                }}
+              >
+                Cancel
+              </Button>
+            </Row>
+          </Card>
+        )}
       </Row>
-      <Row className="mx-4 mt-3 flex-grow-1">
-        {queryActive ? (
+      <Row className="mx-0 mt-3 flex-grow-1">
+        {queryActive && !loading ? (
           <>
-            <Col sm={3} className="h-100 px-0">
+            <Col sm={2} className="h-100 px-3">
               <Nav
                 variant="pills"
                 bg="dark"
@@ -133,7 +160,7 @@ const MarketTracking = () => {
                 </Nav.Item>
               </Nav>
             </Col>
-            <Col sm={9} className="pl-5 pr-0">
+            <Col sm={10} className="pl-5 pr-0">
               {tab === 'market' ? (
                 <>
                   <Row md={6} className="h-50">
@@ -160,7 +187,7 @@ const MarketTracking = () => {
           </>
         ) : null}
       </Row>
-    </>
+    </Col>
   );
 };
 
