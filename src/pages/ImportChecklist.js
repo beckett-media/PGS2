@@ -1,6 +1,8 @@
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import Button from 'react-bootstrap/Button';
 import Spinner from 'react-bootstrap/Spinner';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
 import Alert from 'react-bootstrap/Alert';
 import ImportCsv from '../components/ImportCsv';
 import ImportTable from '../components/ImportTable';
@@ -8,8 +10,6 @@ import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 import ProgressBar from 'react-bootstrap/ProgressBar';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -21,15 +21,19 @@ export default function ImportChecklist() {
   const [successMessage, setSuccessMessage] = useState();
   const [errorMessage, setErrorMessage] = useState();
   const [progress, setProgress] = useState(0.0);
+  const [resetDropzone, setResetDropzone] = useState();
   const [lastFilePath, setLastFilePath] = useState('');
 
   function submitChecklist() {
     setLoading(true);
     initMessage();
-    setShowAlert(false);
     importDriver(authToken, data, setProgress)
       .then(() => {
         setSuccessMessage('Items Successfully Uploaded: '.concat(lastFilePath));
+
+        if (resetDropzone) {
+          resetDropzone();
+        }
       })
       .catch((e) => {
         setErrorMessage('Items Not Uploaded Successfully');
@@ -37,6 +41,7 @@ export default function ImportChecklist() {
       })
       .finally(() => {
         setLoading(false);
+        setShowAlert(false);
         setProgress(0.0);
       });
   }
@@ -68,7 +73,7 @@ export default function ImportChecklist() {
           setData={setData}
           setColumnValidationStatus={setColumnValidationStatus}
           setLastFilePath={setLastFilePath}
-          getReadyForNewFile={!loading}
+          registerReset={setResetDropzone}
         />
       </Row>
       <Row className="w-75 mx-auto px-3 mt-4">

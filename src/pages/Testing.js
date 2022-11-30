@@ -27,7 +27,7 @@ const Testing = () => {
       <div className="mt-4" style={{ height: 500 }}>
         <h1>Table demo</h1>
 
-        <PricingGrid data={rowData} columnHeaders={['make', 'model', 'price']} />
+        <PricingGrid data={rowData} columnHeaders={['make', 'model', 'price']} hidenHeaders={['make']} />
       </div>
     </div>
   );
