@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 const PricingGrid = ({
   data = [],
   columnHeaders = [],
+  columnHeaderOrders = [],
   hiddenHeaders = [],
   sortable = true,
   filter = true,
@@ -33,8 +34,12 @@ const PricingGrid = ({
   }, [data, columnHeaders]);
 
   const columnDefs = useMemo(
-    () => columnHeaders.map((key) => ({ field: key, hide: hiddenHeaders.indexOf(key) >= 0 })),
-    [columnHeaders, hiddenHeaders]
+    () =>
+      [...new Set([...columnHeaderOrders, ...columnHeaders])].map((key) => ({
+        field: key,
+        hide: hiddenHeaders.indexOf(key) >= 0,
+      })),
+    [columnHeaderOrders, columnHeaders, hiddenHeaders]
   );
 
   const defaultColDef = useMemo(
@@ -62,6 +67,7 @@ PricingGrid.propTypes = {
   editable: PropTypes.bool,
   resizable: PropTypes.bool,
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
+  columnHeaderOrders: PropTypes.arrayOf(PropTypes.string),
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
 };
 

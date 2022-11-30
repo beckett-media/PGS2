@@ -42,8 +42,6 @@ export default function SetSearch({ setSearch, setSetSearch, setSetResultsData, 
     [364956, 'Wrestling'],
   ].sort((a, b) => (a[1] > b[1] ? 1 : b[1] > a[1] ? -1 : 0));
 
-  console.log(setQueryActive);
-
   const handleInputChange = (name, value) => {
     setInputValues({
       ...inputValues,
