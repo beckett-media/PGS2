@@ -93,11 +93,18 @@ const MarketTracking = () => {
     if (!intersectionTerms.length) return;
     if (!queryActive) {
       setLoading(true);
+      const BATCH_SIZE = 50;
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
-      API.getBatchEbayLinksForItems(oauthToken, itemIDList).then((res) => {
-        setData(res);
+      API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)).then((data) => {
+        setData(data);
         setLoading(false);
       });
+      for (let i = BATCH_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
+        const batch = itemIDList.slice(i, i + BATCH_SIZE);
+        API.getBatchEbayLinksForItems(oauthToken, batch).then((data) => {
+          setData((oldData) => [...oldData, ...data]);
+        });
+      }
     } else {
     }
     setQueryActive(!queryActive);
