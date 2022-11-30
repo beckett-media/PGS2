@@ -105,8 +105,8 @@ export default function IntersectionSearch({
               <Row className="mt-3">
                 <div>
                   {intersectionTerms
-                    ? intersectionTerms.map((term) => (
-                        <Badge className="m-1" text="dark" bg="light" key={term['id']}>
+                    ? intersectionTerms.map((term, index) => (
+                        <Badge className="m-1" text="dark" bg="light" key={'intersect-term-' + index}>
                           {term.inclusive ? 'Inc: ' : 'Exc: '}
                           {term['termType'] + ': ' + term['term']}
                         </Badge>
@@ -192,7 +192,7 @@ export default function IntersectionSearch({
                     <h5>Query Terms</h5>
                     <div>
                       {intersectionTerms
-                        ? intersectionTerms.map((term) => (
+                        ? intersectionTerms.map((term, index) => (
                             <Badge
                               onClick={(e) => {
                                 e.preventDefault();
@@ -200,7 +200,7 @@ export default function IntersectionSearch({
                               }}
                               className="m-1"
                               bg={term['inclusive'] ? 'success' : 'danger'}
-                              key={term['term']}
+                              key={'intersect-term-' + index}
                             >
                               {term.inclusive ? 'Inc: ' : 'Exc: '}
                               {term['termType'] + ': ' + term['term']}

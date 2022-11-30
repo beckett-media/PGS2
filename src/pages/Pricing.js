@@ -11,32 +11,13 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import {
-  initialInputValues,
+  initSetInputValues,
   columnHeaderOrders,
   columnHeaders,
   hiddenHeaders,
   comparators,
   columnsToFilterBy,
 } from './Pricing.data';
-
-const initCardsetInputValues = {
-  setName: '',
-  setId: '',
-  setMagDesc: '',
-  setBookDesc: '',
-  setWebDesc: '',
-  setDefaultDesc: '',
-  setGradedCardDesc: '',
-  setFlags: '',
-  setManuf: '',
-  setBrand: '',
-  setMCBlurb: '',
-  setReleaseDate: '',
-  setBlurb: '',
-  setType: '',
-  setName: '',
-};
-
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -45,7 +26,7 @@ const Pricing = () => {
   const [searchType, setSearchType] = useState('set');
 
   // SetInfo values
-  const [cardsetInputValues, setCardsetInputValues] = useState(initCardsetInputValues);
+  const [cardsetInputValues, setCardsetInputValues] = useState(initSetInputValues);
   // Determines whether to display table or set info for set
   const [setContentView, setSetContentView] = useState('set-info');
   // Boolean for whether there is a selected set
@@ -99,7 +80,7 @@ const Pricing = () => {
   const handleChangeSearchType = (value) => {
     setTableData([]);
     setSetSelected(false);
-    setCardsetInputValues(initCardsetInputValues);
+    setCardsetInputValues(initSetInputValues);
     setSearchType(value);
     setQueryActive(false);
   };
@@ -243,7 +224,6 @@ const Pricing = () => {
             </Row>
           </Fade> */}
       </Col>
-
     </>
   );
 };

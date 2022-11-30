@@ -1,6 +1,6 @@
 import { sortAlphaNum } from '../utils/sort';
 
-export const initialInputValues = {
+export const initSetInputValues = {
   setMagDesc: '',
   setBookDesc: '',
   setWebDesc: '',
