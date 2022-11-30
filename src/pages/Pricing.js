@@ -11,23 +11,14 @@ import { Form, Dropdown, Button, InputGroup } from 'react-bootstrap';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
-
-const initialInputValues = {
-  setMagDesc: '',
-  setBookDesc: '',
-  setWebDesc: '',
-  setDefaultDesc: '',
-  setGradedCardDesc: '',
-  setFlags: '',
-  setTypes: '',
-  setManuf: '',
-  setBrand: '',
-  setMCBlurb: '',
-  setReleaseDate: '',
-  setBlurb: '',
-  setType: '',
-  setName: '',
-};
+import {
+  initialInputValues,
+  columnHeaderOrders,
+  columnHeaders,
+  hiddenHeaders,
+  comparators,
+  columnsToFilterBy,
+} from './Pricing.data';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -129,38 +120,11 @@ const Pricing = () => {
             <Row className="m-0 p-0 d-flex flex-grow-1">
               <PricingGrid
                 data={tableData}
-                columnHeaders={[
-                  'attributes',
-                  'baseItemId',
-                  'bookDescription',
-                  'cardNum',
-                  'cardSize',
-                  'cardSort',
-                  'character',
-                  'currentHighPrice',
-                  'currentLowPrice',
-                  'defaultDescription',
-                  'eBayCardDescription',
-                  'factor',
-                  'flags',
-                  'genre',
-                  'gradedCardDescription',
-                  'itemId',
-                  'magDescription',
-                  'percentage',
-                  'playerName',
-                  'prop',
-                  'publishedHighPrice',
-                  'publishedLowPrice',
-                  'runPrint',
-                  'serial',
-                  'setId',
-                  'setYear',
-                  'sports',
-                  'teamName',
-                  'webDescription',
-                  'weight',
-                ]}
+                comparators={comparators}
+                columnHeaders={columnHeaders}
+                columnHeaderOrders={columnHeaderOrders}
+                hiddenHeaders={hiddenHeaders}
+                columnsToFilterBy={columnsToFilterBy}
               />
             </Row>
           </Fade>
@@ -183,38 +147,11 @@ const Pricing = () => {
               <Row className="m-0 p-0 d-flex flex-grow-1">
                 <PricingGrid
                   data={tableData}
-                  columnHeaders={[
-                    'attributes',
-                    'baseItemId',
-                    'bookDescription',
-                    'cardNum',
-                    'cardSize',
-                    'cardSort',
-                    'character',
-                    'currentHighPrice',
-                    'currentLowPrice',
-                    'defaultDescription',
-                    'eBayCardDescription',
-                    'factor',
-                    'flags',
-                    'genre',
-                    'gradedCardDescription',
-                    'itemId',
-                    'magDescription',
-                    'percentage',
-                    'playerName',
-                    'prop',
-                    'publishedHighPrice',
-                    'publishedLowPrice',
-                    'runPrint',
-                    'serial',
-                    'setId',
-                    'setYear',
-                    'sports',
-                    'teamName',
-                    'webDescription',
-                    'weight',
-                  ]}
+                  comparators={comparators}
+                  columnHeaders={columnHeaders}
+                  columnHeaderOrders={columnHeaderOrders}
+                  hiddenHeaders={hiddenHeaders}
+                  columnsToFilterBy={columnsToFilterBy}
                 />
               </Row>
             </Fade>
