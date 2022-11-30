@@ -8,15 +8,8 @@ import AccordionHeader from 'react-bootstrap/esm/AccordionHeader';
 import AccordionBody from 'react-bootstrap/esm/AccordionBody';
 import ListGroup from 'react-bootstrap/ListGroup';
 import ListGroupItem from 'react-bootstrap/esm/ListGroupItem';
-import searchDemo from '../demo_pics/set_search_demo.png';
-import intersectionDemo from '../demo_pics/intersection_search_demo.png';
-import importDemo from '../demo_pics/import_demo.png';
-import parserDemo from '../demo_pics/parser_demo.png';
-import parserEditDemo from '../demo_pics/parser_edit_demo.png';
-import marketReportSearch from '../demo_pics/market_report_search.png';
-import marketReportGraph from '../demo_pics/market_report_graph.png';
-import marketReportSetlist from '../demo_pics/market_report_setlist.png';
-import marketReportPrint from '../demo_pics/market_report_print.png';
+import Image from 'react-bootstrap/Image';
+import styles from './PGSHome.scss';
 
 const Layout = () => {
   return (
@@ -30,16 +23,16 @@ const Layout = () => {
               <AccordionHeader>Import a Set</AccordionHeader>
               <AccordionBody>
                 <ListGroup as="ul">
-                  <ListGroupItem as="li" className="p-4">
+                  <ListGroupItem as="li" className="instructions-padding">
                     <Col>
                       <p>1. To import a checklist, drag and drop OR click to select file for import upload.</p>
                       <p>
                         <i>(Please note only *.csv files will be accepted.)</i>
                       </p>
-                      <img src={importDemo} alt="pgs-import-demo" style={{ width: 400 }} />
+                      <Image src="/images/import_demo.png" rounded fluid />
                     </Col>
                   </ListGroupItem>
-                  <ListGroupItem as="li" className="p-4">
+                  <ListGroupItem as="li" className="instructions-padding">
                     <Col>
                       <p>2. Upon upload, you will receive one of two messages:</p>
                       <ListGroup as="ul">
@@ -55,7 +48,7 @@ const Layout = () => {
                       </ListGroup>
                     </Col>
                   </ListGroupItem>
-                  <ListGroupItem as="li" className="p-4">
+                  <ListGroupItem as="li" className="instructions-padding">
                     <Col>
                       <p>
                         3. If the CSV is validated successfully, you will be able to import the file into the database.
@@ -76,52 +69,48 @@ const Layout = () => {
                 <p>
                   If you wish to complete a <strong>Set Search:</strong>
                 </p>
-                <ListGroup as="ol" numbered>
-                  <ListGroupItem as="li">
-                    Select "Set Search" from the dropdown menu in the top left-hand corner.
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>1. Select "Set Search" from the dropdown menu in the top left-hand corner.</p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    Enter the Set Name and Set Year keywords into the text input boxes.
-                    <br />
-                    <br />
-                    Additionally, select a category from the dropdown menu or use the filter option to search for a
-                    category.
-                    <br />
-                    <img src={searchDemo} alt="pgs-search-demo" style={{ width: 200 }} />
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>2. Enter the Set Name and Set Year keywords into the text input boxes.</p>
+                    <p>
+                      Additionally, select a category from the dropdown menu or use the filter option to search for a
+                      category.
+                    </p>
+                    <Image src="/images/set_search_demo.png" rounded fluid />
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    You will be presented with a list of results based on your search parameters.
-                    <br />
-                    <br />
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>3. You will be presented with a list of results based on your search parameters.</p>
                     Select a result to populate the page with information about the set and a table of cards within the
                     set.
                   </ListGroupItem>
                 </ListGroup>
-                <br />
-                <p>
+                <p className="instructions-margins">
                   If you wish to complete an <strong>Intersection Search:</strong>
                 </p>
-                <ListGroup as="ol" numbered>
+                <ListGroup as="ul">
                   <ListGroupItem as="li">
-                    Select the desired attribute category from the query dropdown menu.
+                    <p>1. Select the desired attribute category from the query dropdown menu.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li">
-                    Type the search term you wish to associate with the attribute into the search bar above the dropdown
-                    menu.
-                    <img src={intersectionDemo} alt="pgs-intersection-demo" style={{ width: 400 }} />
+                    <p>
+                      2. Type the search term you wish to associate with the attribute into the search bar above the
+                      dropdown menu.
+                    </p>
+                    <Image src="/images/intersection_search_demo.png" rounded fluid />
                   </ListGroupItem>
                   <ListGroupItem as="li">
-                    Use the toggle button to include or exclude the query parameter from your intersection search. Click
-                    "Add to Query" to add to the query.
-                    <br />
-                    <br />
-                    To remove a query, simply click the query box to delete it from your search.
+                    <p>
+                      3. Use the toggle button to include or exclude the query parameter from your intersection search.
+                      Click "Add to Query" to add to the query.
+                    </p>
+                    <p>To remove a query, simply click the query box to delete it from your search.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li">
-                    Click "Search for Intersection" to submit your query parameters.
-                    <br />
-                    <br />
-                    The results of your intersection search will appear below.
+                    <p>4. Click "Search for Intersection" to submit your query parameters.</p>
+                    <p>The results of your intersection search will appear below.</p>
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>
@@ -133,28 +122,31 @@ const Layout = () => {
             <AccordionItem eventKey="3">
               <AccordionHeader>Validate Marketplace Data</AccordionHeader>
               <AccordionBody>
-                <ListGroup as="ol" numbered>
-                  <ListGroupItem as="li">
-                    To use the eBay Parser Validation Feature, first choose the sport/non-sport category from the
-                    dropdown menu.
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      1. To use the eBay Parser Validation Feature, first choose the sport/non-sport category from the
+                      dropdown menu.
+                    </p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    To the right of the dropdown menu, enter your desired start and end date ranges to filter results.
-                    <br />
-                    <img src={parserDemo} alt="pgs-parser-demo" style={{ width: 400 }} />
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      2. To the right of the dropdown menu, enter your desired start and end date ranges to filter
+                      results.
+                    </p>
+                    <Image src="/images/parser_demo.png" rounded fluid />
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    A list of matches will display below and you will have the option to <strong>Approve</strong>,{' '}
-                    <strong>Reject</strong>, or <strong>Edit</strong> cards.
-                    <br />
-                    <br />
-                    Click Approve or Reject to approve or reject a match.
-                    <br />
-                    <br />
-                    To edit, click on the Edit button. In the following popup, select a new match and click the "Save
-                    Changes" button to save your changes.
-                    <br />
-                    <img src={parserEditDemo} alt="pgs-parser-demo" style={{ width: 400 }} />
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      3. A list of matches will display below and you will have the option to <strong>Approve</strong>,{' '}
+                      <strong>Reject</strong>, or <strong>Edit</strong> cards.
+                    </p>
+                    <p>Click Approve or Reject to approve or reject a match.</p>
+                    <p>
+                      To edit, click on the Edit button. In the following popup, select a new match and click the "Save
+                      Changes" button to save your changes.
+                    </p>
+                    <Image src="/images/parser_edit_demo.png" rounded fluid />
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>
@@ -162,44 +154,45 @@ const Layout = () => {
             <AccordionItem eventKey="4">
               <AccordionHeader>Generate Market Reports</AccordionHeader>
               <AccordionBody>
-                <ListGroup as="ol" numbered>
-                  <ListGroupItem as="li">
-                    Select the desired attribute category from the query dropdown menu.
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>1. Select the desired attribute category from the query dropdown menu.</p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    Type the search term you wish to associate with the attribute into the search bar above the dropdown
-                    menu.
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      2. Type the search term you wish to associate with the attribute into the search bar above the
+                      dropdown menu.
+                    </p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    Use the toggle button to include or exclude the query parameter from your market report. Click "Add
-                    to Query" to add to the query.
-                    <img src={marketReportSearch} alt="pgs-market-search-demo" style={{ width: 400 }} />
-                    <br />
-                    <br />
-                    To remove a query, simply click the query box to delete it from your report query.
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      3. Use the toggle button to include or exclude the query parameter from your market report. Click
+                      "Add to Query" to add to the query.
+                    </p>
+                    <Image src="/images/market_report_search.png" rounded fluid />
+                    <p>To remove a query, simply click the query box to delete it from your report query.</p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    Click "Search for Intersection" to submit your market report query parameters.
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>4. Click "Search for Intersection" to submit your market report query parameters.</p>
                   </ListGroupItem>
-                  <ListGroupItem as="li">
-                    You will be redirected to a new page which generates your report.
-                    <br />
-                    <br />
-                    The column on the left-hand side displays three market report options:{' '}
-                    <strong>Market Statistics</strong>, <strong>Detailed Set List</strong> and <strong>Print</strong>.
-                    <br />
-                    <br />
-                    <strong>Market Statistics</strong> produces detailed graphs based on your query.
-                    <img src={marketReportGraph} alt="pgs-market-graph-demo" style={{ width: 400 }} />
-                    <br />
-                    <br />
-                    <strong>Detailed Set List</strong> provides a thorough report of sets based on your query.
-                    <br />
-                    <img src={marketReportSetlist} alt="pgs-market-setlist-demo" style={{ width: 400 }} />
-                    <br />
-                    <br />
-                    <strong>Print</strong> allows you to print your market report.
-                    <img src={marketReportPrint} alt="pgs-market-print-demo" style={{ width: 400 }} />
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>5. You will be redirected to a new page which generates your report.</p>
+                    <p>
+                      The column on the left-hand side displays three market report options:{' '}
+                      <strong>Market Statistics</strong>, <strong>Detailed Set List</strong> and <strong>Print</strong>.
+                    </p>
+                    <p>
+                      <strong>Market Statistics</strong> produces detailed graphs based on your query.
+                    </p>
+                    <Image src="/images/market_report_graph.png" rounded fluid />
+                    <p>
+                      <strong>Detailed Set List</strong> provides a thorough report of sets based on your query.
+                    </p>
+                    <Image src="/images/market_report_setlist.png" rounded fluid />
+                    <p>
+                      <strong>Print</strong> allows you to print your market report.
+                    </p>
+                    <Image src="/images/market_report_print.png" rounded fluid />
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>
