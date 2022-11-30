@@ -90,20 +90,31 @@ const Pricing = () => {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      API.intersectionSearchDriver(oauthToken, 0, intersectionTerms).then((res) => {
-        setTableData(res);
-        let previousLegacyId = +res[res.length - 1][16];
-        if (res.length === 5000) {
-          API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
-            setTableData((currentData) => [...currentData, ...res]);
-          });
-        }
-      });
+      setTableData([]);
+      setPendingIntersection(true);
+      API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)
+        .then((res) => {
+          setTableData(res);
+          let previousLegacyId = +res[res.length - 1][16];
+          if (res.length === 5000) {
+            API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
+              setTableData((currentData) => [...currentData, ...res]);
+              console.log('hello');
+              setPendingIntersection(false);
+            });
+          }
+        })
+        .catch((error) => {
+          console.error('ERROR:', error);
+          alert('Call Failed! ' + error);
+          setPendingIntersection(false);
+        });
     } else {
       // setTableData('');
     }
     setQueryActive(!queryActive);
   }
+
   async function handleSave(e) {
     e.preventDefault();
     alert('Save now');

@@ -102,8 +102,8 @@ export default function IntersectionSearch({
           </Row>
           <Collapse in={queryActive}>
             <Fade in={queryActive}>
-              <Row className="mt-3">
-                <div>
+              <Row className="mt-3 d-flex">
+                <Col>
                   {intersectionTerms
                     ? intersectionTerms.map((term, index) => (
                         <Badge className="m-1" text="dark" bg="light" key={'intersect-term-' + index}>
@@ -112,7 +112,16 @@ export default function IntersectionSearch({
                         </Badge>
                       ))
                     : null}
-                </div>
+                </Col>
+                <Col className="align-self-center justify-content-center">
+                  {pendingIntersection ? (
+                    <h4>
+                      <Badge className="m-1" text="danger" bg="light">
+                        Intersection search in progress
+                      </Badge>
+                    </h4>
+                  ) : null}
+                </Col>
               </Row>
             </Fade>
           </Collapse>
