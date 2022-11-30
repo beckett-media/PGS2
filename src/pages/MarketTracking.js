@@ -1,13 +1,8 @@
-import { useEffect, useState } from 'react';
-import Tab from 'react-bootstrap/Tab';
+import { useState } from 'react';
 import Nav from 'react-bootstrap/Nav';
-import Tabs from 'react-bootstrap/Tabs';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import Fade from 'react-bootstrap/Fade';
-import Collapse from 'react-bootstrap/Collapse';
-import { Form, Dropdown, Button, InputGroup } from 'react-bootstrap';
-import ListGroup from 'react-bootstrap/ListGroup';
+import { Button } from 'react-bootstrap';
 import { Bar } from 'react-chartjs-2';
 import { Scatter } from 'react-chartjs-2';
 import {
@@ -33,6 +28,7 @@ const MarketTracking = () => {
   const oauthToken = useContext(TokenContext);
 
   const [tab, setTab] = useState('market');
+  const [data, setData] = useState();
 
   // Query Terms Variable
   const [intersectionTerms, setIntersectionTerms] = useState([]);
@@ -94,8 +90,9 @@ const MarketTracking = () => {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      API.intersectionSearchDriver(oauthToken, intersectionTerms).then((res) => {
-        alert('Report Data Ready');
+      const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
+      API.getBatchEbayLinksForItems(oauthToken, itemIDList).then((res) => {
+        setData(res);
       });
     } else {
     }
@@ -157,7 +154,7 @@ const MarketTracking = () => {
                   </Row>
                 </>
               ) : null}
-              {tab === 'detail' ? <MarketDataReport /> : null}
+              {tab === 'detail' ? <MarketDataReport data={data}></MarketDataReport> : null}
               {tab === 'print' ? <Button>Print Data</Button> : null}
             </Col>
           </>
