@@ -113,11 +113,13 @@ export default function IntersectionSearch({
                       ))
                     : null}
                 </Col>
-                <Col>
+                <Col className="align-self-center justify-content-center">
                   {pendingIntersection ? (
-                    <Badge className="m-1" text="danger" bg="light">
-                      Intersection search in progress
-                    </Badge>
+                    <h4>
+                      <Badge className="m-1" text="danger" bg="light">
+                        Intersection search in progress
+                      </Badge>
+                    </h4>
                   ) : null}
                 </Col>
               </Row>
