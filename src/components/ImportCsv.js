@@ -54,7 +54,7 @@ export default function ImportCsv({ setData, setColumnValidationStatus, register
             <input {...getInputProps()} />
             {acceptedFiles.length > 0 ? (
               <>
-                <Card.Title>Imported file:</Card.Title>
+                <Card.Title>Importing file:</Card.Title>
                 <Card.Subtitle className="mb-2 text-muted">{filePath}</Card.Subtitle>
               </>
             ) : (
