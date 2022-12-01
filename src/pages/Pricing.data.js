@@ -34,6 +34,7 @@ export const columnHeaders = [
   'genre',
   'gradedCardDescription',
   'itemId',
+  'legacyItemId',
   'magDescription',
   'percentage',
   'playerName',
@@ -79,7 +80,7 @@ export const columnHeaderOrders = [
   'cardSort',
 ];
 
-export const hiddenHeaders = ['baseItemId', 'itemId', 'setId'];
+export const hiddenHeaders = ['baseItemId', 'itemId', 'setId', 'legacyItemId'];
 
 export const comparators = {
   cardNum: (valueA, valueB, nodeA, nodeB, isDescending) => {

@@ -92,10 +92,18 @@ const Pricing = () => {
     if (!queryActive) {
       setTableData([]);
       setPendingIntersection(true);
-      API.intersectionSearchDriver(oauthToken, intersectionTerms)
+      API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)
         .then((res) => {
           setTableData(res);
-          setPendingIntersection(false);
+          let previousLegacyId = +res[res.length - 1][16];
+          if (res.length === 5000) {
+            API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
+              setTableData((currentData) => [...currentData, ...res]);
+              setPendingIntersection(false);
+            });
+          } else {
+            setPendingIntersection(false);
+          }
         })
         .catch((error) => {
           console.error('ERROR:', error);
@@ -107,6 +115,7 @@ const Pricing = () => {
     }
     setQueryActive(!queryActive);
   }
+
   async function handleSave(e) {
     e.preventDefault();
     alert('Save now');

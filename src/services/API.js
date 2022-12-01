@@ -127,7 +127,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.7.4',
+    version: '4.7.9',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
@@ -455,7 +455,23 @@ export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null
 };
 
 // intersections
-export async function intersectionSearchDriver(oauthToken, data) {
+export async function intersectionPagination(oathToken, previousLegacyId, data) {
+  let combinedSearch = [];
+  let results = await intersectionSearchDriver(oathToken, previousLegacyId, data);
+  previousLegacyId = +results[results.length - 1][16];
+  combinedSearch.push(results);
+  while (results.length) {
+    console.log('starting');
+    results = await intersectionSearchDriver(oathToken, previousLegacyId, data);
+    combinedSearch.push(results);
+    if (results.length) {
+      previousLegacyId = +results[results.length - 1][16];
+    }
+  }
+  console.log('finished');
+  return combinedSearch.flat();
+}
+export async function intersectionSearchDriver(oauthToken, previousLegacyId, data) {
   // TODO: make global constant and use in intersection query interface files as well
   let queryList = {
     inclusivePlayerName: 'inclusivePlayerNames',
@@ -477,7 +493,9 @@ export async function intersectionSearchDriver(oauthToken, data) {
     inclusiveManufacturer: 'inclusiveManus',
     exclusiveManufacturer: 'exclusiveManus',
   };
-  const params = {};
+  const params = {
+    previousLegacyId,
+  };
   for (let key in queryList) {
     params[queryList[key]] = [];
   }
@@ -486,7 +504,7 @@ export async function intersectionSearchDriver(oauthToken, data) {
     let termType = data[i].termType.replace(/\s+/g, '');
     params[queryList[base + termType]].push(data[i].term);
   }
-  return this.intersectionSearch(oauthToken, params);
+  return intersectionSearch(oauthToken, params);
 }
 
 export const intersectionSearch = async (oauthToken, paramsObj, pageToken = null) => {

@@ -38,40 +38,13 @@ const MarketTracking = () => {
   const [queryActive, setQueryActive] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
-
-  const barOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-      title: {
-        display: true,
-        text: 'Chart.js Bar Chart',
-      },
-    },
-  };
-
-  const barData = {
-    labels,
-    datasets: [
-      {
-        label: 'Price Distribution',
-        data: labels.map(() => Math.random() * 10),
-        backgroundColor: 'rgba(255, 99, 132, 0.5)',
-      },
-    ],
-  };
-
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
       setLoading(true);
       const BATCH_SIZE = 50;
-      const itemIDList = (await API.intersectionSearchDriver(oauthToken, intersectionTerms)).map((card) => card[1]);
+      const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
       setMarketData(await API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)));
       setLoading(false);
       for (let i = BATCH_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
