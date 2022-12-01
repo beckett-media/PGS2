@@ -9,9 +9,9 @@ const PGSMenu = ({ logout }) => {
 
   return (
     <>
-      <Navbar collapseOnSelect expand="lg" bg="light" variant="light" className="px-3">
+      <Navbar collapseOnSelect expand="lg" bg="dark" variant="dark" className="px-3">
         <Navbar.Brand key="home" as={Link} to="/">
-          PGS
+          <img src="/images/beckett-pgs2-logo-white.png" width="40" height="40" alt="PGS" />
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">

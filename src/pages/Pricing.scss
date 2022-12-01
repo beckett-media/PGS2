@@ -1,0 +1,19 @@
+.tabs[type='radio'] {
+  display: none;
+}
+
+.ts {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  .ts-1 {
+    font-size: 1.5rem;
+  }
+
+  .ts-2 {
+    font-size: 2rem;
+  }
+}
+
+.hideBadge {
+  cursor: pointer;
+}

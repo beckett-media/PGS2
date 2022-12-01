@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Button, Collapse, Fade, Card, ListGroup, Form, Row, Col } from 'react-bootstrap';
+import { Button, ListGroup } from 'react-bootstrap';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
+import { IoIosArrowForward } from 'react-icons/io';
 import Loading from './Loading';
 
 export default function SetResults({
@@ -10,30 +11,16 @@ export default function SetResults({
   setTableData,
   setInputValues,
   setTableDataRecieved,
-  hideSetResults,
-  setHideSetResults,
-  setSetSelected,
   pendingSetSearch,
   setPendingSetRetrieval,
   pendingSetRetrieval,
+  inputValues,
 }) {
   const oauthtoken = useContext(TokenContext);
 
-  const [checked, setChecked] = useState('');
+  const [setSelected, setSetSelected] = useState();
 
-  // Change Handlers
-  const handleRadioChange = (e, id) => {
-    setChecked(id);
-  };
-  const handleClick = (e) => {
-    setChecked(e.target.id);
-  };
-  const toggleHideSetResults = (e) => {
-    setHideSetResults(!hideSetResults);
-  };
-  async function handleSearch(e) {
-    e.preventDefault();
-    let setId = checked;
+  async function searchSet(setId) {
     setPendingSetRetrieval(true);
     let items = null;
     await API.getItemsFromSetSearch(oauthtoken, setId)
@@ -57,15 +44,14 @@ export default function SetResults({
       });
     if (items != null && setInfo != null) {
       setTableData(items.executionResult.success.returnValue);
-      setSetSelected(true);
       setInputValues(setInfo);
       setTableDataRecieved(true);
-      setHideSetResults(true);
     }
     setPendingSetRetrieval(false);
   }
 
   return (
+<<<<<<< HEAD
     <Col className="m-3 h-100">
       {!hideSetResults ? (
         <Form onSubmit={handleSearch}>
@@ -106,8 +92,43 @@ export default function SetResults({
       ) : (
         <Button className="h-75" variant="outline-secondary" onClick={toggleHideSetResults} size="sm">
           Switch Set
+=======
+    <>
+      <div className="bg-light rounded border">
+        <ListGroup style={{ overflowY: 'scroll', maxHeight: '60vh' }}>
+          {data.map((item) => {
+            return (
+              <a
+                href="#"
+                id={item[2]}
+                onClick={() => setSetSelected(item[2])}
+                key={item[2]}
+                className={
+                  'list-group-item list-group-item-action' +
+                  (item[2] === inputValues.setId
+                    ? ' bg-info text-white'
+                    : item[2] === setSelected
+                    ? ' bg-secondary text-white'
+                    : 'bg-light')
+                }
+              >
+                {`${item[0]}, ${item[1]}`}
+              </a>
+            );
+          })}
+        </ListGroup>
+
+        <Button variant="info" className="text-white w-100" onClick={() => searchSet(setSelected)}>
+          {pendingSetRetrieval ? (
+            <Loading />
+          ) : (
+            <>
+              Select <IoIosArrowForward />
+            </>
+          )}
+>>>>>>> 4992a76 (feat: stash conflict)
         </Button>
-      )}
-    </Col>
+      </div>
+    </>
   );
 }

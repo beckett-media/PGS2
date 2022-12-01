@@ -252,7 +252,7 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 <Row className="mx-0 px-0 pb-3 h-100 w-100 align-items-end">
                   <Col className="align-items-end">
                     <Row>
-                      <Button variant="outline-primary align-self-end" type="submit" disabled={submitting}>
+                      <Button variant="outline-info align-self-end" type="submit" disabled={submitting}>
                         Submit Set Information Edits
                       </Button>
                     </Row>

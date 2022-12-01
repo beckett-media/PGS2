@@ -98,7 +98,7 @@ const PricingGrid = ({
   );
 
   return (
-    <div className="ag-theme-alpine w-100 h-100">
+    <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
       <AgGridReact
         ref={gridRef}
         rowData={rowData}
