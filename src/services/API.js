@@ -121,6 +121,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.22de3032-2bcc-410a-8c93-0a7c22fe40f3',
     version: '3.0.0',
   },
+  getBatchMergedEbayLinksForItems: {
+    functionRID: 'ri.function-registry.main.function.bdfff102-15da-4430-817b-2d5c5461b549',
+    version: '3.2.0',
+  },
   getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
     version: '3.0.0',
@@ -437,6 +441,57 @@ export const getBatchUnseenEbayLinksForItems = async (
     return data['executionResult']['success']['returnValue'];
   });
 };
+/**
+ * Returns merged ebay links for a batch of items.
+ * If grade is given, it will only return links with that grade.
+ * If startDate is given, it will only return links with a date after that date.
+ * If endDate is given, it will only return links with a date before that date.
+ * If loPrice is given, it will only return links with a price higher than that price.
+ * If hiPrice is given, it will only return links with a price lower than that price.
+ * @param { string[] } itemIDs
+ * @param { string } grade
+ * @param { string } startDate
+ * @param { string } endDate
+ * @param { number } loPrice
+ * @param { number } hiPrice
+ */
+export const getBatchMergedEbayLinksForItems = async (
+  oauthToken,
+  itemIDs,
+  grade = null,
+  startDate = null,
+  endDate = null,
+  loPrice = null,
+  hiPrice = null,
+  pageToken = null
+) => {
+  const params = {
+    parameters: {
+      itemIDList: itemIDs,
+    },
+  };
+  if (grade) {
+    params.parameters.grade = grade;
+  }
+  if (startDate) {
+    params.parameters.startDate = startDate;
+  }
+  if (endDate) {
+    params.parameters.endDate = endDate;
+  }
+  if (loPrice) {
+    params.parameters.loPrice = loPrice;
+  }
+  if (hiPrice) {
+    params.parameters.hiPrice = hiPrice;
+  }
+  const functionRID = EXEC_FUNCS.getBatchMergedEbayLinksForItems.functionRID;
+  const version = EXEC_FUNCS.getBatchMergedEbayLinksForItems.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
 /**
  * Returns alternate ebay links given an ebay link.
  * @param { string } ebayID

@@ -18,4 +18,7 @@ export const EBAY_COL = {
   hiPrice: '16',
   defaultDescription: '17',
   salePrice: '18',
+  bidCount: '19',
+  shipPrice: '20',
+  cardNumber: '21',
 };

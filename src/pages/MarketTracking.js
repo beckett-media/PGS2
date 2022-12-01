@@ -38,19 +38,25 @@ const MarketTracking = () => {
   const [queryActive, setQueryActive] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const PACKET_SIZE = 10;
+  const BATCH_SIZE = PACKET_SIZE * 10;
+
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
+      let promises = [];
       setLoading(true);
-      const BATCH_SIZE = 50;
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
-      setMarketData(await API.getBatchEbayLinksForItems(oauthToken, itemIDList.slice(0, BATCH_SIZE)));
+      setMarketData(await API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(0, PACKET_SIZE)));
       setLoading(false);
-      for (let i = BATCH_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
-        const batch = itemIDList.slice(i, i + BATCH_SIZE);
-        API.getBatchEbayLinksForItems(oauthToken, batch).then((data) => {
-          setMarketData((oldData) => [...oldData, ...data]);
+      for (let i = PACKET_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
+        promises = [];
+        for (let j = i; j < i + BATCH_SIZE; j += PACKET_SIZE) {
+          promises.push(API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(j, j + PACKET_SIZE)));
+        }
+        Promise.all(promises).then((results) => {
+          setMarketData((prev) => [...prev, ...results.flat()]);
         });
       }
     } else {
