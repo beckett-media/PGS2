@@ -12,6 +12,7 @@ import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import {
   initSetInputValues,
+  altColumnHeaderOrders,
   columnHeaderOrders,
   columnHeaders,
   hiddenHeaders,
@@ -74,8 +75,6 @@ const Pricing = () => {
     });
     setTableChanges(tempObj);
     setTableData(data);
-    console.log(data, 'data');
-    // delete tempObj;
   };
   const handleChangeSearchType = (value) => {
     setTableData([]);
@@ -126,7 +125,7 @@ const Pricing = () => {
       data={tableData}
       comparators={comparators}
       columnHeaders={columnHeaders}
-      columnHeaderOrders={columnHeaderOrders}
+      columnHeaderOrders={setSelected ? columnHeaderOrders : altColumnHeaderOrders}
       hiddenHeaders={hiddenHeaders}
       columnsToFilterBy={columnsToFilterBy}
       loading={pendingIntersection}

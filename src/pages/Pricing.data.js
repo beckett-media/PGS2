@@ -80,6 +80,36 @@ export const columnHeaderOrders = [
   'cardSort',
 ];
 
+export const altColumnHeaderOrders = [
+  'setName',
+  'cardNum',
+  'defaultDescription',
+  'magDescription',
+  'bookDescription',
+  'eBayCardDescription',
+  'webDescription',
+  'gradedCardDescription',
+  'playerName',
+  'teamName',
+  'attributes',
+  'type',
+  'sports',
+  'genre',
+  'character',
+  'flags',
+  'runPrint',
+  'serial',
+  'currentLowPrice',
+  'currentHighPrice',
+  'publishedLowPrice',
+  'publishedHighPrice',
+  'percentage',
+  'factor',
+  'weight',
+  'cardSize',
+  'cardSort',
+];
+
 export const hiddenHeaders = ['baseItemId', 'itemId', 'setId', 'legacyItemId'];
 
 export const comparators = {
