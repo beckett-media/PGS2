@@ -17,9 +17,9 @@ export default function ImportChecklist() {
   const [data, setData] = useState();
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
+  const [showMessage, setShowMessage] = useState(); // 'success' , 'danger', undefined
   const [columnValidationStatus, setColumnValidationStatus] = useState(false);
-  const [successMessage, setSuccessMessage] = useState();
-  const [errorMessage, setErrorMessage] = useState();
+  const [message, setMessage] = useState();
   const [progress, setProgress] = useState(0.0);
   const [resetDropzone, setResetDropzone] = useState();
   const [lastFilePath, setLastFilePath] = useState('');
@@ -29,14 +29,16 @@ export default function ImportChecklist() {
     initMessage();
     importDriver(authToken, data, setProgress)
       .then(() => {
-        setSuccessMessage('Items Successfully Uploaded: '.concat(lastFilePath));
+        setMessage('Items Successfully Uploaded: '.concat(lastFilePath));
+        setShowMessage('success');
 
         if (resetDropzone) {
           resetDropzone();
         }
       })
       .catch((e) => {
-        setErrorMessage('Items Not Uploaded Successfully');
+        setMessage('Items Not Uploaded Successfully');
+        setShowMessage('danger');
         setProgress(0.0);
       })
       .finally(() => {
@@ -46,25 +48,18 @@ export default function ImportChecklist() {
       });
   }
 
-  const shouldShowMessage = !!successMessage || !!errorMessage;
-
-  const hideMessage = () => {
-    if (successMessage) {
-      setSuccessMessage();
-    } else if (errorMessage) {
-      setErrorMessage();
-    }
-  };
-
   const initMessage = useCallback(() => {
-    setSuccessMessage();
-    setErrorMessage();
+    setMessage();
+    setShowMessage(false);
   }, []);
 
   useEffect(() => {
     setShowAlert(true);
     initMessage();
   }, [columnValidationStatus, initMessage]);
+
+  const shouldShowMessage = showMessage === 'success' || showMessage === 'danger';
+  const shouldShowTable = showMessage === 'danger' || (!showMessage && !message);
 
   return (
     <Col className="d-flex w-100" style={{ flexDirection: 'column' }}>
@@ -89,13 +84,13 @@ export default function ImportChecklist() {
         )}
 
         {shouldShowMessage ? (
-          <Alert variant={successMessage ? 'success' : 'danger'} onClose={hideMessage} dismissible>
-            {successMessage || errorMessage}
+          <Alert variant={showMessage} onClose={() => setShowMessage()} dismissible>
+            {message}
           </Alert>
         ) : null}
       </Row>
 
-      {!successMessage && columnValidationStatus?.status ? (
+      {shouldShowTable && columnValidationStatus?.status ? (
         <Row className="w-75 mx-auto px-3 mb-3">
           {!loading ? (
             <Col className="mx-0 px-0">
@@ -122,7 +117,7 @@ export default function ImportChecklist() {
         </Row>
       ) : null}
 
-      {!successMessage ? (
+      {shouldShowTable ? (
         <Row className={styles.checklistTableContainer + 'd-flex flex-grow-1 m-0 p-0'}>
           <ImportTable data={data} columnValidationStatus={columnValidationStatus} />
         </Row>
