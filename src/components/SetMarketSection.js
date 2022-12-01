@@ -9,17 +9,28 @@ const formatter = new Intl.NumberFormat('en-US', {
   currency: 'USD',
 });
 
+function timeConverter(UNIX_timestamp) {
+  var a = new Date(UNIX_timestamp * 1);
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var year = a.getFullYear();
+  var month = months[a.getMonth()];
+  var date = a.getDate();
+  var time = `${month} ${date}, ${year}`;
+  return time;
+}
+
 export default function SetMarketSection({ setData }) {
   setData = setData.sort((a, b) => {
-    if (parseFloat(a[EBAY_COL['salePrice']]) > parseFloat(b[EBAY_COL['salePrice']])) {
-      return -1;
-    } else return 1;
+    let bidA = a[EBAY_COL['bidCount']] ? a[EBAY_COL['bidCount']] : 0;
+    let bidB = b[EBAY_COL['bidCount']] ? b[EBAY_COL['bidCount']] : 0;
+    return bidB - bidA;
   });
   const hiPrice = setData[0][EBAY_COL['hiPrice']];
   const loPrice = setData[0][EBAY_COL['loPrice']];
   const setName = setData[0][EBAY_COL['setName']];
   const setYear = setData[0][EBAY_COL['setYear']];
   const itemName = setData[0][EBAY_COL['defaultDescription']];
+  const cardNum = setData[0][EBAY_COL['cardNumber']];
   const totalPrice = setData.reduce((acc, curr) => {
     return acc + parseFloat(curr[EBAY_COL['salePrice']]);
   }, 0);
@@ -35,7 +46,9 @@ export default function SetMarketSection({ setData }) {
           </h5>
         </Col>
         <Col>
-          <b>{itemName}</b>
+          <b>
+            #{cardNum} {itemName}
+          </b>
         </Col>
         <Col>Hi: {formatter.format(hiPrice)}</Col>
         <Col>Lo: {formatter.format(loPrice)}</Col>
@@ -46,19 +59,23 @@ export default function SetMarketSection({ setData }) {
           <Table striped bordered hover>
             <thead>
               <tr>
+                <th>Sale Source</th>
                 <th>Price</th>
+                <th>Shipped Price</th>
                 <th>Percentile</th>
-                <th>Sale Info</th>
+                <th>Bid Count</th>
                 <th>Date</th>
               </tr>
             </thead>
             <tbody>
               {setData.map((sale) => (
                 <tr key={sale[EBAY_COL['ebayID']]}>
+                  <td> eBay </td>
                   <td>{formatter.format(sale[EBAY_COL['salePrice']])}</td>
+                  <td>{formatter.format(sale[EBAY_COL['shipPrice']])}</td>
                   <td>{((parseFloat(sale[EBAY_COL['salePrice']]) / parseFloat(hiPrice)) * 100).toFixed(2) + '%'}</td>
-                  <td>{sale[EBAY_COL['auctionTitle']]}</td>
-                  <td>{sale[EBAY_COL['dateSold']]}</td>
+                  <td>{sale[EBAY_COL['bidCount']]}</td>
+                  <td>{timeConverter(sale[EBAY_COL['dateSold']])}</td>
                 </tr>
               ))}
             </tbody>
