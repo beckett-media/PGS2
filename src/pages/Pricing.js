@@ -59,11 +59,40 @@ const Pricing = () => {
   const [tableChanges, setTableChanges] = useState({});
 
   // Change Handlers
-  const handleCardsetInputChange = (name, value) => {
-    setCardsetInputValues({
-      ...cardsetInputValues,
-      [name]: value,
-    });
+  const handleCardsetInputChange = (name, value, add = true) => {
+    if (name === 'setFlags') {
+      if (add === true) {
+        setCardsetInputValues((currentValues) => {
+          let alreadyContainsValue = currentValues[name].split('; ').includes(value);
+          return {
+            ...currentValues,
+            [name]: `${currentValues[name]}${currentValues[name].length && !alreadyContainsValue ? '; ' : ''}${
+              alreadyContainsValue ? '' : value
+            }`,
+          };
+        });
+      } else {
+        setCardsetInputValues((currentValues) => {
+          return {
+            ...currentValues,
+            [name]: `${removeItemFromStaticGroup(currentValues[name], value)}`,
+          };
+        });
+      }
+    } else {
+      setCardsetInputValues({
+        ...cardsetInputValues,
+        [name]: value,
+      });
+    }
+  };
+  const removeItemFromStaticGroup = (staticGroupString, valueToRemove) => {
+    const toArray = staticGroupString.split('; ');
+    const index = toArray.indexOf(valueToRemove);
+    if (index > -1) {
+      toArray.splice(index, 1);
+    }
+    return toArray.join('; ');
   };
   const handleTableChange = (data, changes) => {
     let tempObj = JSON.parse(JSON.stringify(tableChanges));

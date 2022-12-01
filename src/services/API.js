@@ -60,6 +60,7 @@ const ONTOLOGY_ENDPOINTS = {
   handlePPMPricingChangePricesRaw: '/actions/new-action-c3831497-d5c9-5942-4c56-952c71847176/apply',
   handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
   updateEbaySale: '/actions/update-sale-ebay/apply',
+  editSetInfo: '/actions/edit-set-info/apply',
 };
 
 // foundry executor function api constants
@@ -713,7 +714,25 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   }
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
-
+export const editSetInfo = async (oauthToken, inputValues) => {
+  const params = {
+    parameters: {
+      currSetID: inputValues.setId,
+      magDesc: inputValues.setMagDesc,
+      bookDesc: inputValues.setBookDesc,
+      webDesc: inputValues.setWebDesc,
+      defaultDesc: inputValues.setDefaultDesc,
+      gradedCardDesc: inputValues.setGradedCardDesc,
+      flags: inputValues.setFlags,
+      setType: inputValues.setType,
+      setBlurb: inputValues.setBlurb,
+      setBrand: inputValues.setBrand,
+      setManuf: inputValues.setManuf,
+      setReleaseDate: inputValues.setReleaseDate,
+    },
+  };
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));
+};
 export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
   const params = {
     parameters: {
