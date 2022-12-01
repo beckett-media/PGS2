@@ -38,33 +38,6 @@ const MarketTracking = () => {
   const [queryActive, setQueryActive] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
-
-  const barOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-      title: {
-        display: true,
-        text: 'Chart.js Bar Chart',
-      },
-    },
-  };
-
-  const barData = {
-    labels,
-    datasets: [
-      {
-        label: 'Price Distribution',
-        data: labels.map(() => Math.random() * 10),
-        backgroundColor: 'rgba(255, 99, 132, 0.5)',
-      },
-    ],
-  };
-
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
