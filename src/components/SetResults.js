@@ -47,6 +47,8 @@ export default function SetResults({
     let setInfo = null;
     await API.getSetInfo(oauthtoken, setId)
       .then((value) => {
+        let date = new Date(value.setReleaseDate);
+        value['setReleaseDate'] = Date.parse(date);
         setInfo = value;
       })
       .catch((error) => {
