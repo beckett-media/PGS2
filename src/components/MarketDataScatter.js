@@ -46,7 +46,7 @@ const scatterData = {
 
 function ConvertMarketData(data) {
   const convertedData = data
-    .filter((row) => row[EBAY_COL['grade']] != '')
+    .filter((row) => row[EBAY_COL['grade']] !== '' && row[EBAY_COL['grade']] <= 10.0)
     .map((row) => ({
       x: parseFloat(row[EBAY_COL['grade']]),
       y: parseFloat(row[EBAY_COL['salePrice']]),

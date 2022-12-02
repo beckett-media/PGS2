@@ -1,26 +1,37 @@
+import React, { useRef } from 'react';
 import ListGroup from 'react-bootstrap/ListGroup';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Table from 'react-bootstrap/Table';
 import { EBAY_COL } from '../utils/constants';
+import useVisible from '../utils/useVisible';
+import SetMarketRow from './SetMarketRow';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
 });
 
-function timeConverter(UNIX_timestamp) {
-  var a = new Date(UNIX_timestamp * 1);
-  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var year = a.getFullYear();
-  var month = months[a.getMonth()];
-  var date = a.getDate();
-  var time = `${month} ${date}, ${year}`;
-  return time;
-}
+const removeNaNsAndFormat = (number) => {
+  if (Number.isNaN(number)) {
+    return '-';
+  } else {
+    return formatter.format(number);
+  }
+};
 
-export default function SetMarketSection({ setData }) {
-  setData = setData.sort((a, b) => {
+const removeNaNs = (number) => {
+  if (Number.isNaN(number)) {
+    return '-';
+  } else {
+    return number;
+  }
+};
+
+export default function SetMarketSection({ setData, resultsCap = 100 }) {
+  const ref = useRef();
+  const isVisible = useVisible(ref);
+  setData = Array.from(new Set(setData)).sort((a, b) => {
     let bidA = a[EBAY_COL['bidCount']] ? a[EBAY_COL['bidCount']] : 0;
     let bidB = b[EBAY_COL['bidCount']] ? b[EBAY_COL['bidCount']] : 0;
     return bidB - bidA;
@@ -36,7 +47,7 @@ export default function SetMarketSection({ setData }) {
   }, 0);
   const avgPrice = totalPrice / setData.length;
   return (
-    <ListGroup.Item>
+    <ListGroup.Item ref={ref}>
       <Row className="mt-3 mb-1">
         <Col>
           <h5>
@@ -50,9 +61,9 @@ export default function SetMarketSection({ setData }) {
             #{cardNum} {itemName}
           </b>
         </Col>
-        <Col>Hi: {formatter.format(hiPrice)}</Col>
-        <Col>Lo: {formatter.format(loPrice)}</Col>
-        <Col>Avg. Price: {formatter.format(avgPrice)}</Col>
+        <Col>Hi: {removeNaNsAndFormat(hiPrice)}</Col>
+        <Col>Lo: {removeNaNsAndFormat(loPrice)}</Col>
+        <Col>Avg. Price: {removeNaNsAndFormat(avgPrice)}</Col>
       </Row>
       <Row className="p-2">
         <Col md={9}>
@@ -69,14 +80,7 @@ export default function SetMarketSection({ setData }) {
             </thead>
             <tbody>
               {setData.map((sale) => (
-                <tr key={sale[EBAY_COL['ebayID']]}>
-                  <td> eBay </td>
-                  <td>{formatter.format(sale[EBAY_COL['salePrice']])}</td>
-                  <td>{formatter.format(sale[EBAY_COL['shipPrice']])}</td>
-                  <td>{((parseFloat(sale[EBAY_COL['salePrice']]) / parseFloat(hiPrice)) * 100).toFixed(2) + '%'}</td>
-                  <td>{sale[EBAY_COL['bidCount']]}</td>
-                  <td>{timeConverter(sale[EBAY_COL['dateSold']])}</td>
-                </tr>
+                <SetMarketRow key={sale[EBAY_COL['itemID']]} rowData={sale} />
               ))}
             </tbody>
           </Table>
@@ -93,9 +97,13 @@ export default function SetMarketSection({ setData }) {
                 <td>
                   {setData
                     .filter((sale) => sale[EBAY_COL['grade']] !== '')
+                    .sort((a, b) => {
+                      return b[EBAY_COL['grade']] - a[EBAY_COL['grade']];
+                    })
+                    .slice(0, resultsCap)
                     .map((sale) => (
                       <div>
-                        <b>{sale[EBAY_COL['grade']]}</b> - {formatter.format(sale[EBAY_COL['salePrice']])}
+                        <b>{sale[EBAY_COL['grade']]}</b> - {removeNaNsAndFormat(sale[EBAY_COL['salePrice']])}
                       </div>
                     ))}
                 </td>

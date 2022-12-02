@@ -100,38 +100,40 @@ export default function IntersectionSearch({
               </Row>
             </Col>
           </Row>
-          <Collapse in={queryActive}>
-            <Fade in={queryActive}>
-              <Row className="mt-3 d-flex">
-                <Col>
-                  {intersectionTerms
-                    ? intersectionTerms.map((term, index) => (
-                        <Badge className="m-1" text="dark" bg="light" key={'intersect-term-' + index}>
-                          {term.inclusive ? 'Inc: ' : 'Exc: '}
-                          {term['termType'] + ': ' + term['term']}
+          {queryActive ? (
+            <Collapse in={queryActive}>
+              <Fade in={queryActive}>
+                <Row className="mt-3 d-flex">
+                  <Col>
+                    {intersectionTerms
+                      ? intersectionTerms.map((term, index) => (
+                          <Badge className="m-1" text="dark" bg="light" key={'intersect-term-' + index}>
+                            {term.inclusive ? 'Inc: ' : 'Exc: '}
+                            {term['termType'] + ': ' + term['term']}
+                          </Badge>
+                        ))
+                      : null}
+                  </Col>
+                  <Col className="align-self-center justify-content-center">
+                    {pendingIntersection ? (
+                      <h4>
+                        <Badge className="m-1" text="danger" bg="light">
+                          Intersection search in progress
                         </Badge>
-                      ))
-                    : null}
-                </Col>
-                <Col className="align-self-center justify-content-center">
-                  {pendingIntersection ? (
-                    <h4>
-                      <Badge className="m-1" text="danger" bg="light">
-                        Intersection search in progress
-                      </Badge>
-                    </h4>
-                  ) : null}
-                </Col>
-              </Row>
-            </Fade>
-          </Collapse>
+                      </h4>
+                    ) : null}
+                  </Col>
+                </Row>
+              </Fade>
+            </Collapse>
+          ) : null}
           <Collapse in={!queryActive}>
             <Fade in={!queryActive}>
-              <div className="mt-5">
+              <div className="">
                 <Collapse in={error}>
                   <Fade in={error}>
                     <Row className="">
-                      <div className="text-wrap w-100 mb-4">
+                      <div className="text-wrap w-100 mt-4">
                         Please select a query type, enter a phrase and choose whether to include or exclude the term
                         from the query.
                       </div>
@@ -142,7 +144,7 @@ export default function IntersectionSearch({
                   <Form onSubmit={handleSubmit}>
                     <InputGroup>
                       <Col>
-                        <Row className="mx-0">
+                        <Row className="mx-0 mt-4">
                           <Form.Control
                             type="text"
                             placeholder="Enter Term"
@@ -156,7 +158,7 @@ export default function IntersectionSearch({
                           />
                         </Row>
                         <Row className="d-flex mt-3" style={{ flexDirection: 'row' }}>
-                          <Col className="mx-0 pr-0" md={2}>
+                          <Col className="mx-0 pr-0">
                             <Dropdown className="d-inline w-100">
                               <Dropdown.Toggle id="dropdown-term-type" className="w-100">
                                 {inputValues['termType']}
@@ -173,7 +175,7 @@ export default function IntersectionSearch({
                               </Dropdown.Menu>
                             </Dropdown>
                           </Col>
-                          <Col className="mx-0 px-0" md={8}>
+                          <Col className="mx-0 px-0">
                             <InputGroup.Text>
                               <Form.Switch
                                 id="inclusive-switch"
@@ -186,7 +188,7 @@ export default function IntersectionSearch({
                               />
                             </InputGroup.Text>
                           </Col>
-                          <Col md={2}>
+                          <Col>
                             <Button variant="primary" type="submit" className="h-100 w-100">
                               Add to Query
                             </Button>

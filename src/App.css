@@ -55,3 +55,10 @@
 .w-80 {
   width: 80vw!;
 }
+
+.fit-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: fit-content;
+}

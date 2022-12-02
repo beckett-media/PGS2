@@ -56,6 +56,7 @@ const ONTOLOGY_ENDPOINTS = {
   handlePPMPricingChangePricesRaw: '/actions/new-action-c3831497-d5c9-5942-4c56-952c71847176/apply',
   handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
   updateEbaySale: '/actions/update-sale-ebay/apply',
+  editSetInfo: '/actions/edit-set-info/apply',
 };
 
 // foundry executor function api constants
@@ -83,7 +84,7 @@ const EXEC_FUNCS = {
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
-    version: '4.7.9',
+    version: '4.9.5',
   },
   getStaticGroups: {
     functionRID: 'ri.function-registry.main.function.0a0cd42c-39b8-4568-859b-6f793fbe72d0',
@@ -91,7 +92,7 @@ const EXEC_FUNCS = {
   },
   getSets: {
     functionRID: 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534',
-    version: '4.3.6',
+    version: '4.9.6',
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
@@ -104,6 +105,10 @@ const EXEC_FUNCS = {
   getUnseenEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.91f49877-ef9f-4f59-98ef-3bac098af3ab',
     version: '3.0.0',
+  },
+  getMergedEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.104ef7f3-d2fa-48e8-b20b-5a71c7cfec1c',
+    version: '3.3.6',
   },
   getBatchEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
@@ -119,7 +124,7 @@ const EXEC_FUNCS = {
   },
   getBatchMergedEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.bdfff102-15da-4430-817b-2d5c5461b549',
-    version: '3.2.0',
+    version: '3.3.6',
   },
   getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
@@ -378,6 +383,59 @@ export const getUnseenEbayLinksForItem = async (
   });
 };
 /**
+ * Returns all merged ebay links for a given item.
+ * Requires a number of ebay links already requested.
+ * If grade is given, it will only return links with grades. Otherwise it will return links with no grade.
+ * If startDate is given, it will only return links with a date after that date.
+ * If endDate is given, it will only return links with a date before that date.
+ * If loPrice is given, it will only return links with a price higher than that price.
+ * If hiPrice is given, it will only return links with a price lower than that price.
+ * @param { string } itemID
+ * @param { int } numDone
+ * @param { boolean } grade
+ * @param { string } startDate
+ * @param { string } endDate
+ * @param { int } loPrice
+ * @param { int } hiPrice
+ */
+export const getMergedEbayLinksForItem = async (
+  oauthToken,
+  itemID,
+  numDone,
+  grade = false,
+  startDate = null,
+  endDate = null,
+  loPrice = null,
+  hiPrice = null
+) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+      numDone: numDone,
+    },
+  };
+  if (grade) {
+    params.parameters['grade'] = grade;
+  }
+  if (startDate) {
+    params.parameters['startDate'] = startDate;
+  }
+  if (endDate) {
+    params.parameters['endDate'] = endDate;
+  }
+  if (loPrice) {
+    params.parameters['loPrice'] = loPrice;
+  }
+  if (hiPrice) {
+    params.parameters['hiPrice'] = hiPrice;
+  }
+  const functionRID = EXEC_FUNCS.getMergedEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getMergedEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
  * Returns all ebay links for a batch of items.
  * @param { string[] } itemIDs
  */
@@ -540,14 +598,12 @@ export async function intersectionPagination(oathToken, previousLegacyId, data) 
   previousLegacyId = +results[results.length - 1][16];
   combinedSearch.push(results);
   while (results.length) {
-    console.log('starting');
     results = await intersectionSearchDriver(oathToken, previousLegacyId, data);
     combinedSearch.push(results);
     if (results.length) {
       previousLegacyId = +results[results.length - 1][16];
     }
   }
-  console.log('finished');
   return combinedSearch.flat();
 }
 export async function intersectionSearchDriver(oauthToken, previousLegacyId, data) {
@@ -737,7 +793,26 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   }
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
-
+export const editSetInfo = async (oauthToken, inputValues) => {
+  let date = new Date(inputValues.setReleaseDate).toISOString();
+  const params = {
+    parameters: {
+      currSetID: inputValues.setId,
+      magDesc: inputValues.setMagDesc,
+      bookDesc: inputValues.setBookDesc,
+      webDesc: inputValues.setWebDesc,
+      defaultDesc: inputValues.setDefaultDesc,
+      gradedCardDesc: inputValues.setGradedCardDesc,
+      flags: inputValues.setFlags,
+      setType: inputValues.setType,
+      setBlurb: inputValues.setBlurb,
+      setBrand: inputValues.setBrand,
+      setManuf: inputValues.setManuf,
+      setReleaseDate: date,
+    },
+  };
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));
+};
 export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
   const params = {
     parameters: {
