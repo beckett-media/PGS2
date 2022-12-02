@@ -22,6 +22,7 @@ import MarketDataBar from '../components/MarketDataBar';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
+import { EBAY_COL } from '../utils/constants';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -40,23 +41,54 @@ const MarketTracking = () => {
 
   const PACKET_SIZE = 10;
   const BATCH_SIZE = PACKET_SIZE * 10;
+  const MAX_SERVER_SIZE = 9000;
 
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
     if (!queryActive) {
       let promises = [];
+      let redoItems = [];
+      let itemIDMap = {};
       setLoading(true);
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
-      setMarketData(await API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(0, PACKET_SIZE)));
-      setLoading(false);
+      await API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(0, PACKET_SIZE)).then((data) => {
+        setMarketData(data);
+        setLoading(false);
+        itemIDMap = data
+          .map((item) => item[EBAY_COL['itemID']])
+          .reduce((acc, e) => acc.set(e, (acc.get(e) || 0) + 1), new Map());
+        Array.from(itemIDMap.entries()).forEach(([itemID, count]) => {
+          if (count > MAX_SERVER_SIZE / PACKET_SIZE) {
+            redoItems.push([itemID, count]);
+          }
+        });
+      });
       for (let i = PACKET_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
         promises = [];
         for (let j = i; j < i + BATCH_SIZE; j += PACKET_SIZE) {
           promises.push(API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(j, j + PACKET_SIZE)));
         }
+        // eslint-disable-next-line no-loop-func
         Promise.all(promises).then((results) => {
           setMarketData((prev) => [...prev, ...results.flat()]);
+          results.forEach((data) => {
+            itemIDMap = data
+              .map((item) => item[EBAY_COL['itemID']])
+              .reduce((acc, e) => acc.set(e, (acc.get(e) || 0) + 1), new Map());
+            Array.from(itemIDMap.entries()).forEach(([itemID, count]) => {
+              if (count > MAX_SERVER_SIZE / PACKET_SIZE) {
+                redoItems.push([itemID, count]);
+              }
+            });
+          });
+        });
+      }
+      if (redoItems.length) {
+        redoItems.forEach(([itemID, count]) => {
+          API.getMergedEbayLinksForItem(oauthToken, itemID, count).then((data) => {
+            setMarketData((prev) => [...prev, ...data]);
+          });
         });
       }
     } else {
