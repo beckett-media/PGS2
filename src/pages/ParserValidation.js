@@ -51,7 +51,6 @@ const ParserValidation = ({}) => {
   // update pending submissions state
   const updatePendingSubmissions = (ebayId, submissionType, value) => {
     let tempObj = JSON.parse(JSON.stringify(pendingSubmissions));
-    console.log(tempObj);
     tempObj[ebayId][submissionType] = value;
     setPendingSubmissions(tempObj);
   };
@@ -61,10 +60,8 @@ const ParserValidation = ({}) => {
     setPendingRetrieval(true);
     let startDate = startDateInput ? dateToUnix(startDateInput) : null;
     let endDate = endDateInput ? dateToUnix(endDateInput) + 86399 : null;
-    console.log('query:', categoryInput, startDate, endDate);
     API.getUnseenEbayLinksQuery(oauthToken, categoryInput.id.toString(), startDate, endDate)
       .then((results) => {
-        console.log('Return Value:', results);
         let cleanData = [];
         let pendingStatuses = {};
         results.forEach((result) => {
@@ -111,7 +108,6 @@ const ParserValidation = ({}) => {
     handleShow();
     API.getAlternateEbayLinks(oauthToken, suggestedLink.ebayId)
       .then((results) => {
-        console.log(results);
         let cleanData = [];
         results.forEach((result) => {
           cleanData.push({
@@ -123,7 +119,6 @@ const ParserValidation = ({}) => {
         setPendingAlternates(false);
       })
       .catch((error) => {
-        console.log('ERRROR', error);
         alert('Call Failed! ' + error);
         setPendingAlternates(false);
       });
@@ -132,12 +127,9 @@ const ParserValidation = ({}) => {
   // handle submissions
   const handleStatusChange = (ebayId, status, submissionType, linkStateObj = null) => {
     updatePendingSubmissions(ebayId, submissionType, true);
-    console.log('Approval submission:', ebayId);
     API.changeEbayLinkValidationStatus(oauthToken, ebayId, status)
       .then((returnVal) => {
-        console.log(returnVal);
         let tempList = [...suggestedLinks];
-        console.log('tempList', tempList);
         const index = tempList.indexOf(linkStateObj);
         if (index > -1) {
           tempList.splice(index, 1);
@@ -257,7 +249,7 @@ const ParserValidation = ({}) => {
                         <td>{link.beckettDescriptionClean}</td>
                         <td>{link.dateSold}</td>
                         <td>
-                          <a href={link.ebayUrl} target="_blank">
+                          <a href={link.ebayUrl} target="_blank" rel="noreferrer">
                             {link.ebayUrl}
                           </a>
                         </td>
