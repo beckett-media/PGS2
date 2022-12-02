@@ -1,3 +1,5 @@
+import { VALIDATION_STATUSES } from '../utils/constants';
+
 const BEARER_TOKEN = process.env.REACT_APP_PGS_BEARER_TOKEN;
 const CORS_PROXY = process.env.REACT_APP_CORS_PROXY
   ? process.env.REACT_APP_CORS_PROXY
@@ -27,12 +29,6 @@ export const PERMISSIONS = [
 
 const ONTOLOGY_RID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const ONTOLOGY_API_URL = `${CORS_PROXY}${FOUNDRY_DOMAIN}/api/v1/ontologies/${ONTOLOGY_RID}`;
-const VALIDATION_STATUSES = {
-  validated: '1',
-  devalidated: '2',
-  unseen: '3',
-  autovalidated: '4',
-};
 const ONTOLOGY_ENDPOINTS = {
   getItemsBase: '/objects/RegularItemsBase',
   getViewMainTable: '/objects/RegularViewMainTable',
@@ -149,6 +145,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
     version: '4.6.2',
   },
+  getUnseenEbayLinksQuery: {
+    functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
+    version: '3.3.9',
+  },
 };
 
 // Foundry API call
@@ -178,7 +178,11 @@ const foundryApiCall = async (oauthToken, url, method, pageToken, body, tried = 
         if (response.status === 401) {
           // try refresh
           if (tried === false) {
-            return await foundryApiCall(oauthToken, url, method, pageToken, body, true);
+            // refresh token
+            return await oauthToken.fetchToken(oauthToken.getAuthTokens().refresh_token, true).then(async (newAuth) => {
+              // retry with fresh token
+              return await foundryApiCall(oauthToken, url, method, pageToken, body, true);
+            });
           } else {
             // if refresh fails, reauthorize
             oauthToken.authorize();
@@ -502,8 +506,28 @@ export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null
       ebayID: ebayID,
     },
   };
-  const functionRID = EXEC_FUNCS.getAlternateSalesForEbay.functionRID;
-  const version = EXEC_FUNCS.getAlternateSalesForEbay.version;
+  const functionRID = EXEC_FUNCS.getAlternateEbayLinks.functionRID;
+  const version = EXEC_FUNCS.getAlternateEbayLinks.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns alternate ebay links given an ebay link.
+ * @param { string } ebayID
+ * @param { int } startDate
+ * @param { int } endDate
+ */
+export const getUnseenEbayLinksQuery = async (oauthToken, sportID, startDate, endDate, pageToken = null) => {
+  let paramsObj = {
+    sportID: sportID,
+  };
+  if (startDate) paramsObj.startDate = startDate;
+  if (endDate) paramsObj.endDate = endDate;
+  const params = { parameters: paramsObj };
+  const functionRID = EXEC_FUNCS.getUnseenEbayLinksQuery.functionRID;
+  const version = EXEC_FUNCS.getUnseenEbayLinksQuery.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
@@ -678,7 +702,7 @@ export const changeEbayLinkValidationStatus = async (oauthToken, ebayLinkID, val
   const params = {
     parameters: {
       ebay_object: ebayLinkID,
-      validation_status: validationStatus,
+      validation: validationStatus,
     },
   };
   return await ontologyCall(
