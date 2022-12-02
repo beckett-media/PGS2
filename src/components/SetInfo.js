@@ -12,7 +12,7 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   const [show, setShow] = useState(false);
-
+  const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
     const getStaticSetInfo = async () => {
       const staticSetInfoPromise = await API.getStaticGroups(oauthToken);
@@ -22,8 +22,9 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
   }, []);
   const handleSubmit = (e) => {
     e.preventDefault();
+    setSubmitting(true);
     API.editSetInfo(oauthToken, inputValues).then((res) => {
-      console.log(res);
+      setSubmitting(false);
     });
   };
   return (
@@ -167,7 +168,6 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 </InputGroup>
               </Col>
               <Col>
-                {/* // TODO: Design Flag selection component */}
                 <InputGroup className="mb-3" onClick={(e) => setShow(true)}>
                   <InputGroup.Text id="set-flags">Flags</InputGroup.Text>
                   <Form.Control
@@ -176,12 +176,6 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                     aria-describedby="set-flags"
                     value={inputValues.setFlags}
                     readOnly
-                    // onChange={(e) => {
-                    //     handleInputChange('setFlags', e.target.value);
-                    // }}
-                    // name=''
-                    // value={inputValues.}
-                    // onChange={e => { handleInputChange(e) }}
                   />
                 </InputGroup>
               </Col>
@@ -254,7 +248,7 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 <Row className="mx-0 px-0 pb-3 h-100 w-100 align-items-end">
                   <Col className="align-items-end">
                     <Row>
-                      <Button variant="outline-primary align-self-end" type="submit">
+                      <Button variant="outline-primary align-self-end" type="submit" disabled={submitting}>
                         Submit Set Information Edits
                       </Button>
                     </Row>

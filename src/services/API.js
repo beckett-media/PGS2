@@ -88,7 +88,7 @@ const EXEC_FUNCS = {
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
-    version: '4.7.9',
+    version: '4.9.5',
   },
   getStaticGroups: {
     functionRID: 'ri.function-registry.main.function.0a0cd42c-39b8-4568-859b-6f793fbe72d0',
@@ -517,14 +517,12 @@ export async function intersectionPagination(oathToken, previousLegacyId, data) 
   previousLegacyId = +results[results.length - 1][16];
   combinedSearch.push(results);
   while (results.length) {
-    console.log('starting');
     results = await intersectionSearchDriver(oathToken, previousLegacyId, data);
     combinedSearch.push(results);
     if (results.length) {
       previousLegacyId = +results[results.length - 1][16];
     }
   }
-  console.log('finished');
   return combinedSearch.flat();
 }
 export async function intersectionSearchDriver(oauthToken, previousLegacyId, data) {
@@ -715,6 +713,7 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
 export const editSetInfo = async (oauthToken, inputValues) => {
+  let date = new Date(inputValues.setReleaseDate).toISOString();
   const params = {
     parameters: {
       currSetID: inputValues.setId,
@@ -728,7 +727,7 @@ export const editSetInfo = async (oauthToken, inputValues) => {
       setBlurb: inputValues.setBlurb,
       setBrand: inputValues.setBrand,
       setManuf: inputValues.setManuf,
-      setReleaseDate: inputValues.setReleaseDate,
+      setReleaseDate: date,
     },
   };
   return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));

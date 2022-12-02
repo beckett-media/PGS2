@@ -11,7 +11,7 @@ export default function StaticGroupsModal({ handleInputChange, show, setShow, se
         <Modal.Header closeButton>
           {value.split('; ').length
             ? value.split('; ').map((term, index) => (
-                <h3>
+                <h3 key={'static-' + index}>
                   <Badge
                     onClick={(e) => {
                       e.preventDefault();
