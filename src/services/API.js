@@ -110,6 +110,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.91f49877-ef9f-4f59-98ef-3bac098af3ab',
     version: '3.0.0',
   },
+  getMergedEbayLinksForItem: {
+    functionRID: 'ri.function-registry.main.function.104ef7f3-d2fa-48e8-b20b-5a71c7cfec1c',
+    version: '3.3.6',
+  },
   getBatchEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
     version: '3.0.0',
@@ -124,7 +128,7 @@ const EXEC_FUNCS = {
   },
   getBatchMergedEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.bdfff102-15da-4430-817b-2d5c5461b549',
-    version: '3.2.0',
+    version: '3.3.6',
   },
   getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
@@ -371,6 +375,59 @@ export const getUnseenEbayLinksForItem = async (
   const functionRID = EXEC_FUNCS.getUnseenEbayLinksForItem.functionRID;
   const version = EXEC_FUNCS.getUnseenEbayLinksForItem.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+/**
+ * Returns all merged ebay links for a given item.
+ * Requires a number of ebay links already requested.
+ * If grade is given, it will only return links with grades. Otherwise it will return links with no grade.
+ * If startDate is given, it will only return links with a date after that date.
+ * If endDate is given, it will only return links with a date before that date.
+ * If loPrice is given, it will only return links with a price higher than that price.
+ * If hiPrice is given, it will only return links with a price lower than that price.
+ * @param { string } itemID
+ * @param { int } numDone
+ * @param { boolean } grade
+ * @param { string } startDate
+ * @param { string } endDate
+ * @param { int } loPrice
+ * @param { int } hiPrice
+ */
+export const getMergedEbayLinksForItem = async (
+  oauthToken,
+  itemID,
+  numDone,
+  grade = false,
+  startDate = null,
+  endDate = null,
+  loPrice = null,
+  hiPrice = null
+) => {
+  const params = {
+    parameters: {
+      itemID: itemID,
+      numDone: numDone,
+    },
+  };
+  if (grade) {
+    params.parameters['grade'] = grade;
+  }
+  if (startDate) {
+    params.parameters['startDate'] = startDate;
+  }
+  if (endDate) {
+    params.parameters['endDate'] = endDate;
+  }
+  if (loPrice) {
+    params.parameters['loPrice'] = loPrice;
+  }
+  if (hiPrice) {
+    params.parameters['hiPrice'] = hiPrice;
+  }
+  const functionRID = EXEC_FUNCS.getMergedEbayLinksForItem.functionRID;
+  const version = EXEC_FUNCS.getMergedEbayLinksForItem.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
 };

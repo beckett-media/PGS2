@@ -51,7 +51,7 @@ const ParserValidation = ({ login }) => {
         </Modal.Header>
         <Modal.Body>
           <p>Listing Text: Big Topps 81 Card #34 Derek J.</p>
-          <Form.Label>Select match:</Form.Label>
+          <Form.Label>Select Match:</Form.Label>
           <Form.Control />
           <Form.Text></Form.Text>
         </Modal.Body>
