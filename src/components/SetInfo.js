@@ -7,11 +7,13 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import StaticGroupsModal from './StaticGroupsModal';
+import CreateAttributesModal from '../components/CreateAttributesModal';
 const SetInfo = ({ inputValues, handleInputChange }) => {
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   const [show, setShow] = useState(false);
+  const [showAttributesModal, setShowAttributesModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
     const getStaticSetInfo = async () => {
@@ -62,7 +64,9 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 </InputGroup>
               </Col>
               <Col>
-                <Button variant="outline-secondary align-self-end">Add New Attribute Data +</Button>
+                <Button variant="outline-secondary align-self-end" onClick={(e) => setShowAttributesModal(true)}>
+                  Add New Attribute Data +
+                </Button>
               </Col>
               {/* <Col>
                 <Row className="justify-content-end px-0 mx-0">
@@ -273,6 +277,12 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
         inputName={'setFlags'}
         setShow={setShow}
       ></StaticGroupsModal>
+      <CreateAttributesModal
+        show={showAttributesModal}
+        setShow={setShowAttributesModal}
+        autoSelectedValue={false}
+        setStaticSetInfo={setStaticSetInfo}
+      ></CreateAttributesModal>
     </>
   );
 };
