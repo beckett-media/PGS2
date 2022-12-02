@@ -1,3 +1,10 @@
+export const VALIDATION_STATUSES = {
+  validated: '1',
+  devalidated: '2',
+  unseen: '3',
+  autovalidated: '4',
+};
+
 export const EBAY_COL = {
   ebayID: '0',
   auctionTitle: '1',
@@ -22,3 +29,86 @@ export const EBAY_COL = {
   shipPrice: '20',
   cardNumber: '21',
 };
+
+export const CATEGORIES = [
+  {
+    name: 'Australian Rules FB',
+    id: 687027,
+  },
+  {
+    name: 'Baseball',
+    id: 185223,
+  },
+  {
+    name: 'Basketball',
+    id: 185226,
+  },
+  {
+    name: 'Boxing',
+    id: 367265,
+  },
+  {
+    name: 'Cricket',
+    id: 681113,
+  },
+  {
+    name: 'Figurines',
+    id: 366837,
+  },
+  {
+    name: 'Football',
+    id: 185224,
+  },
+  {
+    name: 'Funko',
+    id: 687030,
+  },
+  {
+    name: 'Golf',
+    id: 186451,
+  },
+  {
+    name: 'Hockey',
+    id: 185225,
+  },
+  {
+    name: 'MiscSports',
+    id: 485146,
+  },
+  {
+    name: 'MMA',
+    id: 475770,
+  },
+  {
+    name: 'Multisport',
+    id: 367307,
+  },
+  {
+    name: 'Non-Sports',
+    id: 468286,
+  },
+  {
+    name: 'Pokemon',
+    id: 477173,
+  },
+  {
+    name: 'Racing',
+    id: 186450,
+  },
+  {
+    name: 'Rugby',
+    id: 681114,
+  },
+  {
+    name: 'Soccer',
+    id: 364957,
+  },
+  {
+    name: 'Tennis',
+    id: 364955,
+  },
+  {
+    name: 'Wrestling',
+    id: 364956,
+  },
+];

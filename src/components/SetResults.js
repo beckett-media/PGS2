@@ -96,7 +96,7 @@ export default function SetResults({
               </ListGroup>
             )}
           </Card>
-          <Button className="m-1" variant="success" type="submit" disabled={!checked}>
+          <Button className="m-1" variant="success" type="submit" disabled={!checked || pendingSetRetrieval}>
             {pendingSetRetrieval ? <Loading size="sm" /> : 'Select'}
           </Button>
           <Button variant="outline-secondary" onClick={toggleHideSetResults}>
