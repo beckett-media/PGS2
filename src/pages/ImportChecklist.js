@@ -11,6 +11,7 @@ import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 import ProgressBar from 'react-bootstrap/ProgressBar';
 import { AiOutlineFileAdd } from 'react-icons/ai';
+import { ImportError } from '../utils/error';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -38,9 +39,15 @@ export default function ImportChecklist() {
         }
       })
       .catch((e) => {
-        setMessage('Items Not Uploaded Successfully');
-        setShowMessage('danger');
-        setProgress(0.0);
+        if (e instanceof ImportError) {
+          setMessage(e.message);
+          setShowMessage('danger');
+          setProgress(0.0);
+        } else {
+          setMessage(e.message);
+          setShowMessage('danger');
+          setProgress(0.0);
+        }
       })
       .finally(() => {
         setLoading(false);
@@ -75,11 +82,11 @@ export default function ImportChecklist() {
       <Row className="w-75 mx-auto px-3 mt-4">
         {!columnValidationStatus || !showAlert ? null : columnValidationStatus.status ? (
           <Alert variant="success" className="mt-0 mb-4" onClose={() => setShowAlert(false)} dismissible>
-            CSV is validated successfully
+            CSV Successfully Validated!
           </Alert>
         ) : (
           <Alert variant="danger" className="mt-0 mb-4" onClose={() => setShowAlert(false)} dismissible>
-            <Alert.Heading>CSV is in wrong format!</Alert.Heading>
+            <Alert.Heading>CSV is in Wrong Format!</Alert.Heading>
             <p>{columnValidationStatus.reason}</p>
           </Alert>
         )}
