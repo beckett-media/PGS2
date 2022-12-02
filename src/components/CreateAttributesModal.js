@@ -22,7 +22,6 @@ function CreateAttributesModal({ show, setShow, autoSelectedValue, setStaticSetI
     setSubmitting(true);
     API.addStaticGroups(oauthToken, selectedValue.name, newValue)
       .then((res) => {
-        console.log(res);
         setSubmitting(false);
         handleClose();
         API.getStaticGroups(oauthToken)
