@@ -10,13 +10,17 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import ListGroupItem from 'react-bootstrap/esm/ListGroupItem';
 import Image from 'react-bootstrap/Image';
 import styles from './PGSHome.scss';
+import { AiOutlineInfoCircle } from 'react-icons/ai';
 
 const Layout = () => {
   return (
     <div className="w-100 mx-auto mt-5">
       <h3 className="text-center">Welcome to Price Guide Software 2.0.</h3>
       <Card className="w-50 mx-auto mt-5">
-        <Card.Header>Getting Started & Instructions</Card.Header>
+        <Card.Header>
+          Getting Started & Instructions
+          <AiOutlineInfoCircle size={20} className="info-icon" />
+        </Card.Header>
         <Card.Body>
           <Accordion>
             <AccordionItem eventKey="0">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Nav, Navbar, Container, NavDropdown, Modal, Button } from 'react-bootstrap';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import styles from './PGSMenu.module.scss';
 
 const PGSMenu = ({ logout }) => {
   const currentEndpoint = useLocation().pathname;
@@ -58,7 +59,7 @@ const PGSMenu = ({ logout }) => {
           <Button variant="secondary" onClick={() => setLogoutModal(false)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={logout}>
+          <Button variant="primary" onClick={logout} className={styles.logOutBtn}>
             Log Out
           </Button>
         </Modal.Footer>

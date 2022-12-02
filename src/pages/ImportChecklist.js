@@ -10,6 +10,7 @@ import { TokenContext } from '../AppRouter';
 import { importDriver } from '../utils/importFunctions';
 import styles from './ImportChecklist.module.scss';
 import ProgressBar from 'react-bootstrap/ProgressBar';
+import { AiOutlineFileAdd } from 'react-icons/ai';
 
 export default function ImportChecklist() {
   const authToken = useContext(TokenContext);
@@ -94,13 +95,9 @@ export default function ImportChecklist() {
         <Row className="w-75 mx-auto px-3 mb-3">
           {!loading ? (
             <Col className="mx-0 px-0">
-              <Button
-                variant="primary"
-                onClick={submitChecklist}
-                className={styles.checklistSubmitBtn}
-                disabled={loading}
-              >
+              <Button onClick={submitChecklist} className={styles.checklistSubmitBtn} disabled={loading}>
                 Submit
+                <AiOutlineFileAdd size={20} className={styles.addIcon} />
               </Button>
             </Col>
           ) : (

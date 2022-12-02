@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import Papa from 'papaparse';
 import { useDropzone } from 'react-dropzone';
 import Card from 'react-bootstrap/Card';
+import { AiOutlineUpload } from 'react-icons/ai';
+import styles from '../pages/ImportChecklist.module.scss';
 
 import columnValidation from '../utils/columnValidation';
 
@@ -47,7 +49,8 @@ export default function ImportCsv({ setData, setColumnValidationStatus, register
   }, [acceptedFiles]);
 
   return (
-    <div>
+    <div className={styles.importBody}>
+      <h4>Import Checklist</h4>
       <Card className="my-4 text-center">
         <Card.Body>
           <div {...getRootProps({ className: 'dropzone' })}>
@@ -62,6 +65,8 @@ export default function ImportCsv({ setData, setColumnValidationStatus, register
                 Drag 'n' drop some files here, or click to select files
                 <br />
                 <em>(Only *.csv files will be accepted)</em>
+                <p></p>
+                <AiOutlineUpload size={40} className="upload-icon" />
               </Card.Text>
             )}
           </div>
