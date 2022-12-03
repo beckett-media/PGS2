@@ -7,6 +7,7 @@ import IntersectionSearch from '../components/IntersectionSearch';
 import PricingGrid from '../components/PricingGrid';
 import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
+import Select from 'react-select';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
@@ -77,8 +78,9 @@ const Pricing = () => {
           let alreadyContainsValue = currentValues[name].split('; ').includes(value);
           return {
             ...currentValues,
-            [name]: `${currentValues[name]}${currentValues[name].length && !alreadyContainsValue ? '; ' : ''}${alreadyContainsValue ? '' : value
-              }`,
+            [name]: `${currentValues[name]}${currentValues[name].length && !alreadyContainsValue ? '; ' : ''}${
+              alreadyContainsValue ? '' : value
+            }`,
           };
         });
       } else {
@@ -330,7 +332,11 @@ const Pricing = () => {
                   Intersection
                 </label>
               </div>
-              {queryActive && <small className="text-muted">{setResultsData.length} Result(s)</small>}
+              {queryActive && (
+                <small className="text-muted">
+                  {searchType == 'set' ? setResultsData.length : tableData.length} Result(s)
+                </small>
+              )}
             </div>
           </Row>
 
