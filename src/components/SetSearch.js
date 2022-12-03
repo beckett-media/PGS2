@@ -15,8 +15,6 @@ const initialInputValues = {
   setCategory: { name: 'Category', id: 0 },
 };
 export default function SetSearch({
-  searchType,
-  setSearchType,
   setSetResultsData,
   queryActive,
   setQueryActive,

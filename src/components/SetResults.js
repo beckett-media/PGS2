@@ -120,7 +120,7 @@ export default function SetResults({
 
         <Button variant="info" className="text-white w-100" onClick={() => searchSet(setSelected)}>
           {pendingSetRetrieval ? (
-            <Loading />
+            <Loading size="sm" />
           ) : (
             <>
               Select <IoIosArrowForward />

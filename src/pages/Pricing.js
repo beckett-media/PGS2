@@ -311,7 +311,7 @@ const Pricing = () => {
   }
 
   const handleSearchTypeChange = (event) => {
-    setSearchType(event.target.value);
+    handleChangeSearchType(event.target.value);
   };
 
   return (
@@ -337,8 +337,6 @@ const Pricing = () => {
           <Row className={(searchType == 'set' ? '' : 'd-none') + ' mt-3'}>
             <Col>
               <SetSearch
-                searchType={searchType}
-                setSearchType={handleChangeSearchType}
                 setSetResultsData={setSetResultsData}
                 queryActive={queryActive}
                 setQueryActive={setQueryActive}
@@ -349,12 +347,9 @@ const Pricing = () => {
           </Row>
           <Row className={searchType == 'intersection' ? '' : 'd-none'}>
             <IntersectionSearch
-              searchType={searchType}
-              setSearchType={handleChangeSearchType}
               intersectionTerms={intersectionTerms}
               setIntersectionTerms={setIntersectionTerms}
               queryActive={queryActive}
-              setQueryActive={setQueryActive}
               handleQuerySubmit={handleIntersectQuerySubmit}
               pendingIntersection={pendingIntersection}
               width="full"

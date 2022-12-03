@@ -17,12 +17,9 @@ const initialInputValues = {
 };
 
 export default function IntersectionSearch({
-  searchType,
-  setSearchType,
   intersectionTerms,
   setIntersectionTerms,
   queryActive,
-  setQueryActive,
   handleQuerySubmit,
   pendingIntersection = false,
   width = 'small',
@@ -77,19 +74,9 @@ export default function IntersectionSearch({
       <Card>
         <Card.Body>
           <Row className="justify-content-between m-0">
-            {setSearchType !== undefined ? (
-              <Col md={2} className="p-0">
-                <SetIntersectionDropdown
-                  searchType={searchType}
-                  setSearchType={setSearchType}
-                  setQueryActive={setQueryActive}
-                ></SetIntersectionDropdown>
-              </Col>
-            ) : (
-              <Col className="px-0">
-                <h3>Intersection Search</h3>
-              </Col>
-            )}
+            <Col className="px-0">
+              <h3>Intersection Search</h3>
+            </Col>
             <Col md={2}>
               <Row className="justify-content-end">
                 {queryActive ? (
