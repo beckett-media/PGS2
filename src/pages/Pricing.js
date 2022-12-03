@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Button, ButtonGroup, Collapse, Fade } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -7,6 +7,7 @@ import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
+import Select from 'react-select';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
@@ -15,9 +16,12 @@ import {
   altColumnHeaderOrders,
   columnHeaderOrders,
   columnHeaders,
-  hiddenHeaders,
   comparators,
   columnsToFilterBy,
+  hideSelectOptions,
+  getSavedHideOptions,
+  defaultHeadersToHide,
+  saveHideOptions,
 } from './Pricing.data';
 
 const Pricing = () => {
@@ -57,6 +61,10 @@ const Pricing = () => {
   const [tableData, setTableData] = useState([]);
   const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
+  const [hideOptions, setHideOptions] = useState(getSavedHideOptions);
+
+  // Table changes (structure: { [field]: { [rowIndex]: "changedValue" }})
+  const [unSavedChanges, setUnsavedChanges] = useState({});
 
   // Change Handlers
   const handleCardsetInputChange = (name, value, add = true) => {
@@ -105,10 +113,18 @@ const Pricing = () => {
     setTableChanges(tempObj);
     setTableData(data);
   };
+
+  const handleSaveChangesClick = () => {
+    console.log('table changes', unSavedChanges);
+    alert('Check console log for unsaved changes. TBD: API call');
+    // TODO: API call, when success do (setUnsavedChanges({}))
+  };
+
   const handleChangeSearchType = (value) => {
     setTableData([]);
     setSetSelected(false);
     setCardsetInputValues(initSetInputValues);
+    setUnsavedChanges({});
     setSearchType(value);
     setQueryActive(false);
   };
@@ -149,6 +165,11 @@ const Pricing = () => {
     alert('Save now');
   }
 
+  const hiddenHeaders = React.useMemo(
+    () => [...defaultHeadersToHide, ...hideOptions.map((opt) => opt.value)],
+    [hideOptions]
+  );
+
   let pricingGrid = (
     <PricingGrid
       data={tableData}
@@ -158,6 +179,8 @@ const Pricing = () => {
       hiddenHeaders={hiddenHeaders}
       columnsToFilterBy={columnsToFilterBy}
       loading={pendingIntersection}
+      unSavedChanges={unSavedChanges}
+      setUnsavedChanges={setUnsavedChanges}
     />
   );
 
@@ -195,7 +218,7 @@ const Pricing = () => {
         </Col>
         {setSelected === true ? (
           <Col md={hideSetResults ? 11 : 9}>
-            <Row>
+            <Row className="mt-2">
               <Col>
                 <ButtonGroup aria-label="Basic example">
                   <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
@@ -207,8 +230,28 @@ const Pricing = () => {
                 </ButtonGroup>
               </Col>
               <Col>
-                <h4>{cardsetInputValues.setName}</h4>
+                <h4 className="text-center">{cardsetInputValues.setName}</h4>
               </Col>
+              <Col>
+                {setContentView === 'pricing-grid' ? (
+                  <Button variant="primary" onClick={handleSaveChangesClick} className="float-right">
+                    Save changes
+                  </Button>
+                ) : null}
+              </Col>
+            </Row>
+            <Row>
+              {setContentView === 'pricing-grid' ? (
+                <Select
+                  isMulti
+                  value={hideOptions}
+                  onChange={setHideOptions}
+                  name="hiddenHeaders"
+                  options={hideSelectOptions}
+                  className="basic-multi-select my-2"
+                  classNamePrefix="select"
+                />
+              ) : null}
             </Row>
             <Collapse in={queryActive}>
               <Fade in={queryActive}>
@@ -249,6 +292,12 @@ const Pricing = () => {
     alert('Invalid searchType');
     console.error('Invalid searchType');
   }
+
+  React.useEffect(() => {
+    return () => {
+      saveHideOptions(hideOptions);
+    };
+  }, [hideOptions]);
 
   return (
     <>
