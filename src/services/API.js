@@ -80,7 +80,7 @@ const EXEC_FUNCS = {
   },
   getItemsFromSetSearch: {
     functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
-    version: '4.6.2',
+    version: '4.9.7',
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',

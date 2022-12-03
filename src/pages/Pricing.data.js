@@ -121,3 +121,46 @@ export const comparators = {
 };
 
 export const columnsToFilterBy = ['cardNum'];
+
+export const staticGroups = [
+  {
+    name: 'attributes',
+    groupTypeId: 17,
+  },
+  {
+    name: 'brands',
+    groupTypeId: 32,
+  },
+  {
+    name: 'cardSize',
+    groupTypeId: 45,
+  },
+  {
+    name: 'character',
+    groupTypeId: 49,
+  },
+  {
+    name: 'flags',
+    groupTypeId: 35,
+  },
+  {
+    name: 'genre',
+    groupTypeId: 47,
+  },
+  {
+    name: 'manufacturer',
+    groupTypeId: 31,
+  },
+  {
+    name: 'prop',
+    groupTypeId: 48,
+  },
+  {
+    name: 'sports',
+    groupTypeId: 29,
+  },
+  {
+    name: 'type',
+    groupTypeId: 50,
+  },
+];
