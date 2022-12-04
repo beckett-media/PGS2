@@ -73,7 +73,10 @@ const PricingGrid = ({
     }
 
     setRowData(results);
-    setUnsavedChanges({});
+
+    if (setUnsavedChanges) {
+      setUnsavedChanges({});
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders]);
 
