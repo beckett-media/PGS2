@@ -189,6 +189,7 @@ export default function IntersectionSearch({
                     key={'intersect-term-' + index}
                     bg={term.inclusive ? 'success' : 'danger'}
                   >
+                    {term.inclusive ? 'Inc: ' : 'Exc: '}
                     {term['termType'] + ': ' + term['term']}
                   </Badge>
                 ))}
