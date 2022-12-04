@@ -11,7 +11,6 @@ import Select from 'react-select';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
-import Loading from '../components/Loading';
 import {
   initSetInputValues,
   altColumnHeaderOrders,
@@ -303,9 +302,9 @@ const Pricing = () => {
     ) : null;
   } else if (searchType === 'intersection') {
     queryContent = (
-      // <Fade /*in={tableDataRecieved && queryActive}*/>
-      <Row className="m-0 p-0 d-flex flex-grow-1">{pricingGrid}</Row>
-      // </Fade>
+      <div className="bg-light border rounded p-3 mt-3">
+        <Row className="m-0 p-0 d-flex flex-grow-1">{pricingGrid}</Row>
+      </div>
     );
   } else {
     alert('Invalid searchType');
@@ -351,15 +350,17 @@ const Pricing = () => {
               ></SetSearch>
             </Col>
           </Row>
-          <Row className={searchType == 'intersection' ? '' : 'd-none'}>
-            <IntersectionSearch
-              intersectionTerms={intersectionTerms}
-              setIntersectionTerms={setIntersectionTerms}
-              queryActive={queryActive}
-              handleQuerySubmit={handleIntersectQuerySubmit}
-              pendingIntersection={pendingIntersection}
-              width="full"
-            ></IntersectionSearch>
+          <Row className={(searchType == 'intersection' ? '' : 'd-none') + ' mt-3'}>
+            <Col>
+              <IntersectionSearch
+                intersectionTerms={intersectionTerms}
+                setIntersectionTerms={setIntersectionTerms}
+                queryActive={queryActive}
+                handleQuerySubmit={handleIntersectQuerySubmit}
+                pendingIntersection={pendingIntersection}
+                width="full"
+              ></IntersectionSearch>
+            </Col>
           </Row>
           {queryContent}
         </Col>
