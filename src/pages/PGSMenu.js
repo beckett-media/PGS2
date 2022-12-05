@@ -28,17 +28,6 @@ const PGSMenu = ({ logout }) => {
             <Nav.Link key="parser-validation" eventKey="/parser-validation" as={Link} to="/parser-validation">
               eBay Parser Validation
             </Nav.Link>
-            <Nav.Link
-              key="players-teams-testing"
-              eventKey="/players-teams-testing"
-              as={Link}
-              to="/players-teams-testing"
-            >
-              Players and Teams Testing
-            </Nav.Link>
-            <Nav.Link key="testing" eventKey="/testing" as={Link} to="/testing">
-              Testing
-            </Nav.Link>
           </Nav>
           <Nav>
             <NavDropdown title="Options" id="basic-nav-dropdown">
