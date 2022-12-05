@@ -118,7 +118,7 @@ const MarketTracking = () => {
             </Row>
             <Row className="mt-5">
               <Button
-                variant="outline-secondary"
+                variant="danger"
                 onClick={(e) => {
                   e.preventDefault();
                   setLoading(false);
