@@ -29,9 +29,9 @@ const PricingGrid = ({
       const rowIndex = event.rowIndex;
       const changedValue = event.value;
       const isOriginalValue = changedValue === rowData[rowIndex][colField];
-
-      console.log('change', { event, colField, rowIndex, changedValue, isOriginalValue });
-
+      const itemId = event.data.itemId;
+      const player = unSavedChanges['playerName']?.[itemId]?.[changedValue] || event.data.playerName;
+      let setYear = unSavedChanges['setYear']?.[itemId]?.[changedValue] || event.data.setYear;
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
         produce((draft) => {
@@ -39,9 +39,19 @@ const PricingGrid = ({
             draft[colField] = {};
           }
 
-          // if (isOriginalValue) {
-          //   delete [colField][rowIndex];
-          // } else {
+          if (colField === 'percentage') {
+            draft[colField][itemId] = {
+              changedValue,
+              player,
+              setYear,
+              row: rowIndex,
+            };
+          } else {
+            draft[colField][itemId] = {
+              changedValue,
+              row: rowIndex,
+            };
+          }
           draft[colField][rowIndex] = changedValue;
           // }
         })

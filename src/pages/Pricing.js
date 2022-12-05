@@ -118,9 +118,15 @@ const Pricing = () => {
   };
 
   const handleSaveChangesClick = () => {
-    console.log('table changes', unSavedChanges);
-    alert('Check console log for unsaved changes. TBD: API call');
-    // TODO: API call, when success do (setUnsavedChanges({}))
+    API.editAllItemInfo(oauthToken, unSavedChanges, tableData).then((res) => {
+      console.log(res);
+      if (res.length) {
+        alert(
+          `Falures: ${res.map((re) => ` Row: ${re.changeRow} Column: ${re.changeColumn} Change: ${re.changeString}`)}`
+        );
+      }
+      setUnsavedChanges({});
+    });
   };
 
   const handleChangeSearchType = (value) => {
