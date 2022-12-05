@@ -50,6 +50,7 @@ export const columnHeaders = [
   'teamName',
   'webDescription',
   'weight',
+  'setName',
 ];
 
 export const columnHeaderOrders = [

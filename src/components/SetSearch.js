@@ -86,7 +86,7 @@ export default function SetSearch({
               <InputGroup.Text>Name</InputGroup.Text>
               <Form.Control
                 type="text"
-                placeholder="Set name"
+                placeholder="Set Name"
                 aria-label="Set Name"
                 aria-describedby="set-name"
                 name="setName"
@@ -102,8 +102,8 @@ export default function SetSearch({
               <InputGroup.Text>Year</InputGroup.Text>
               <Form.Control
                 type="text"
-                placeholder="Set year"
-                aria-label="Set year"
+                placeholder="Set Year"
+                aria-label="Set Year"
                 aria-describedby="set-year"
                 name="setYear"
                 value={inputValues.setYear}

@@ -80,7 +80,7 @@ const EXEC_FUNCS = {
   },
   getItemsFromSetSearch: {
     functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
-    version: '4.9.7',
+    version: '4.10.3',
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
@@ -132,7 +132,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.8.2',
+    version: '4.10.3',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
