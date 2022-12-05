@@ -18,8 +18,8 @@ const Layout = () => {
       <h3 className="text-center">Welcome to Price Guide Software 2.0.</h3>
       <Card className="w-50 mx-auto mt-5">
         <Card.Header>
-          Getting Started & Instructions
           <AiOutlineInfoCircle size={20} className="info-icon" />
+          Getting Started & Instructions
         </Card.Header>
         <Card.Body>
           <Accordion>
