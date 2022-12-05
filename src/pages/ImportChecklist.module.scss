@@ -13,6 +13,11 @@
   margin-top: 20px;
 }
 
+#dropzone:hover {
+  background-color: rgb(13, 202, 240, 0.3);
+  background-clip: padding-box;
+}
+
 .checklistProgressContainer {
   flex: 1 1 0%;
 }
@@ -23,6 +28,6 @@
 
 .checklistSubmitBtn:hover {
   background-color: white;
-  color: grey;
-  border-color: grey;
+  color: black;
+  border-color: black;
 }
