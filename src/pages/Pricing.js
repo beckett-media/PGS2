@@ -131,9 +131,15 @@ const Pricing = () => {
   };
 
   const handleSaveChangesClick = () => {
-    console.log('table changes', unSavedChanges);
-    alert('Currently, changes are not actually pushed to the database.');
-    // TODO: API call, when success do (setUnsavedChanges({}))
+    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
+      console.log(res, 'res');
+      if (res.length) {
+        alert(
+          `Falures: ${res.map((re) => ` Row: ${re.changeRow} Column: ${re.changeColumn} Change: ${re.changeString}`)}`
+        );
+      }
+      setUnsavedChanges({});
+    });
   };
 
   const handleChangeSearchType = (value) => {
