@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { Button, ButtonGroup, Collapse, Fade } from 'react-bootstrap';
+import styles from './Pricing.scss';
+
+import React, { useState } from 'react';
+import { Container, Row, Col, Button, ButtonGroup, Collapse, Fade, Badge } from 'react-bootstrap';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
 import PricingGrid from '../components/PricingGrid';
 import SetInfo from '../components/SetInfo';
 import SetResults from '../components/SetResults';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
+import Select from 'react-select';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
@@ -15,16 +16,22 @@ import {
   altColumnHeaderOrders,
   columnHeaderOrders,
   columnHeaders,
-  hiddenHeaders,
   comparators,
   columnsToFilterBy,
+  hideSelectOptions,
+  getSavedHideOptions,
+  defaultHeadersToHide,
+  saveHideOptions,
 } from './Pricing.data';
+import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
 
   // Set vs Intersection search
   const [searchType, setSearchType] = useState('set');
+
+  const [hideToggleHover, sethideToggleHover] = useState(false);
 
   // SetInfo values
   const [cardsetInputValues, setCardsetInputValues] = useState(initSetInputValues);
@@ -57,6 +64,10 @@ const Pricing = () => {
   const [tableData, setTableData] = useState([]);
   const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
+  const [hideOptions, setHideOptions] = useState(getSavedHideOptions);
+
+  // Table changes (structure: { [field]: { [rowIndex]: "changedValue" }})
+  const [unSavedChanges, setUnsavedChanges] = useState({});
 
   // Change Handlers
   const handleCardsetInputChange = (name, value, add = true) => {
@@ -105,10 +116,18 @@ const Pricing = () => {
     setTableChanges(tempObj);
     setTableData(data);
   };
+
+  const handleSaveChangesClick = () => {
+    console.log('table changes', unSavedChanges);
+    alert('Check console log for unsaved changes. TBD: API call');
+    // TODO: API call, when success do (setUnsavedChanges({}))
+  };
+
   const handleChangeSearchType = (value) => {
     setTableData([]);
     setSetSelected(false);
     setCardsetInputValues(initSetInputValues);
+    setUnsavedChanges({});
     setSearchType(value);
     setQueryActive(false);
   };
@@ -149,6 +168,11 @@ const Pricing = () => {
     alert('Save now');
   }
 
+  const hiddenHeaders = React.useMemo(
+    () => [...defaultHeadersToHide, ...hideOptions.map((opt) => opt.value)],
+    [hideOptions]
+  );
+
   let pricingGrid = (
     <PricingGrid
       data={tableData}
@@ -158,109 +182,190 @@ const Pricing = () => {
       hiddenHeaders={hiddenHeaders}
       columnsToFilterBy={columnsToFilterBy}
       loading={pendingIntersection}
+      unSavedChanges={unSavedChanges}
+      setUnsavedChanges={setUnsavedChanges}
     />
   );
 
-  let queryInterface = null;
   let queryContent = null;
   if (searchType === 'set') {
-    queryInterface = (
-      <SetSearch
-        searchType={searchType}
-        setSearchType={handleChangeSearchType}
-        setSetResultsData={setSetResultsData}
-        queryActive={queryActive}
-        setQueryActive={setQueryActive}
-        setHideSetResults={setHideSetResults}
-        setPendingSetSearch={setPendingSetSearch}
-      ></SetSearch>
-    );
     queryContent = queryActive ? (
-      // <Row className="m-0 p-0 mb-3 h-100">
-      <Row className="m-0 p-0 d-flex flex-grow-1">
-        <Col md={hideSetResults ? 1 : 3}>
-          <SetResults
-            setSetSelected={setSetSelected}
-            setPendingSetRetrieval={setPendingSetRetrieval}
-            pendingSetSearch={pendingSetSearch}
-            pendingSetRetrieval={pendingSetRetrieval}
-            setTableDataRecieved={setTableDataRecieved}
-            setInputValues={setCardsetInputValues}
-            data={setResultsData}
-            setTableData={setTableData}
-            hideSetResults={hideSetResults}
-            setHideSetResults={setHideSetResults}
-            className={!tableDataRecieved ? 'w-50' : ''}
-          ></SetResults>
-        </Col>
-        {setSelected === true ? (
-          <Col md={hideSetResults ? 11 : 9}>
-            <Row>
-              <Col>
-                <ButtonGroup aria-label="Basic example">
-                  <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
-                    Set Info
-                  </Button>
-                  <Button variant="secondary" onClick={() => setSetContentView('pricing-grid')}>
-                    Pricing Grid
-                  </Button>
-                </ButtonGroup>
-              </Col>
-              <Col>
-                <h4>{cardsetInputValues.setName}</h4>
-              </Col>
-            </Row>
-            <Collapse in={queryActive}>
-              <Fade in={queryActive}>
-                {
-                  {
-                    'set-info': (
-                      <SetInfo inputValues={cardsetInputValues} handleInputChange={handleCardsetInputChange}></SetInfo>
-                    ),
-                    'pricing-grid': pricingGrid,
-                  }[setContentView]
-                }
-              </Fade>
-            </Collapse>
+      <>
+        <Row className="mt-3">
+          <div className="d-flex flex-row align-items-center mb-2">
+            <h5 className="m-0">Results</h5>
+            <Badge
+              pill
+              bg={hideSetResults ? 'info' : 'secondary'}
+              className="mx-2 ps-3 hideBadge"
+              onClick={() => setHideSetResults(!hideSetResults)}
+            >
+              {hideSetResults ? (
+                <>
+                  Show <IoIosArrowForward className="text-light" size={20} />{' '}
+                </>
+              ) : (
+                <>
+                  Hide <IoIosArrowDown className="text-light" size={20} />
+                </>
+              )}
+            </Badge>
+            <span
+              className="badge badge-pill badge-secondary"
+              onMouseEnter={() => {
+                sethideToggleHover(true);
+              }}
+              onMouseLeave={() => {
+                sethideToggleHover(false);
+              }}
+            ></span>
+            {cardsetInputValues.setName && (
+              <>
+                {' '}
+                / <h5 className="m-0 mx-2">{cardsetInputValues.setName}</h5>
+              </>
+            )}
+          </div>
+        </Row>
+        <Row>
+          <Col md={3} className={hideSetResults ? 'd-none' : ''}>
+            <SetResults
+              toggleSetSelected={setSetSelected}
+              inputValues={cardsetInputValues}
+              setPendingSetRetrieval={setPendingSetRetrieval}
+              pendingSetSearch={pendingSetSearch}
+              pendingSetRetrieval={pendingSetRetrieval}
+              setTableDataRecieved={setTableDataRecieved}
+              setInputValues={setCardsetInputValues}
+              data={setResultsData}
+              setTableData={setTableData}
+              className={!tableDataRecieved ? 'w-50' : ''}
+            ></SetResults>
           </Col>
-        ) : null}
-      </Row>
+          {cardsetInputValues.setName && !pendingSetRetrieval ? (
+            <Col md={hideSetResults ? 12 : 9}>
+              <div className="bg-light border rounded p-3" style={{ minHeight: '60vh' }}>
+                <Row>
+                  <Col>
+                    <ButtonGroup aria-label="Basic example">
+                      <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
+                        Set Info
+                      </Button>
+                      <Button variant="secondary" onClick={() => setSetContentView('pricing-grid')}>
+                        Pricing Grid
+                      </Button>
+                    </ButtonGroup>
+                  </Col>
+                  <Col>
+                    <h4 className="text-center">{cardsetInputValues.setName}</h4>
+                  </Col>
+                  <Col>
+                    {setContentView === 'pricing-grid' ? (
+                      <Button variant="primary" onClick={handleSaveChangesClick} className="float-right">
+                        Save changes
+                      </Button>
+                    ) : null}
+                  </Col>
+                </Row>
+                <Row>
+                  {setContentView === 'pricing-grid' ? (
+                    <Select
+                      isMulti
+                      value={hideOptions}
+                      onChange={setHideOptions}
+                      name="hiddenHeaders"
+                      options={hideSelectOptions}
+                      className="basic-multi-select my-2"
+                      classNamePrefix="select"
+                    />
+                  ) : null}
+                </Row>
+                <Collapse in={queryActive}>
+                  <Fade in={queryActive}>
+                    {
+                      {
+                        'set-info': (
+                          <SetInfo
+                            inputValues={cardsetInputValues}
+                            handleInputChange={handleCardsetInputChange}
+                          ></SetInfo>
+                        ),
+                        'pricing-grid': pricingGrid,
+                      }[setContentView]
+                    }
+                  </Fade>
+                </Collapse>
+              </div>
+            </Col>
+          ) : null}
+        </Row>
+      </>
     ) : null;
   } else if (searchType === 'intersection') {
-    queryInterface = (
-      <IntersectionSearch
-        searchType={searchType}
-        setSearchType={handleChangeSearchType}
-        intersectionTerms={intersectionTerms}
-        setIntersectionTerms={setIntersectionTerms}
-        queryActive={queryActive}
-        setQueryActive={setQueryActive}
-        handleQuerySubmit={handleIntersectQuerySubmit}
-        pendingIntersection={pendingIntersection}
-        width="full"
-      ></IntersectionSearch>
-    );
     queryContent = (
-      // <Fade /*in={tableDataRecieved && queryActive}*/>
-      <Row className="m-0 p-0 d-flex flex-grow-1">{pricingGrid}</Row>
-      // </Fade>
+      <div className="bg-light border rounded p-3 mt-3">
+        <Row className="m-0 p-0 d-flex flex-grow-1">{pricingGrid}</Row>
+      </div>
     );
   } else {
     alert('Invalid searchType');
     console.error('Invalid searchType');
   }
 
+  const handleSearchTypeChange = (event) => {
+    handleChangeSearchType(event.target.value);
+  };
+
   return (
     <>
-      <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
-        <Row className="m-0 p-0">{queryInterface}</Row>
-        {queryContent}
-        {/* <Fade in={tableDataRecieved && queryActive}>
-            <Row className="m-0 p-0 d-flex flex-grow-1">
-              {pricingGrid}
-            </Row>
-          </Fade> */}
-      </Col>
+      <Container className="pt-2" fluid>
+        <Col className="px-4">
+          <Row>
+            <div className="d-flex align-items-center justify-content-start">
+              <h4 className="my-2 ts-1">Search</h4>
+              <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
+                <label className={'btn btn-outline-secondary ' + (searchType == 'set' ? 'active' : '')}>
+                  <input className="tabs" type="radio" name="searchType" value="set" autoComplete="off" /> Set
+                </label>
+                <label className={'btn btn-outline-secondary ' + (searchType == 'intersection' ? 'active' : '')}>
+                  <input className="tabs" type="radio" name="searchType" value="intersection" autoComplete="off" />{' '}
+                  Intersection
+                </label>
+              </div>
+              {queryActive && (
+                <small className="text-muted">
+                  {searchType == 'set' ? setResultsData.length : tableData.length} Result(s)
+                </small>
+              )}
+            </div>
+          </Row>
+
+          <Row className={(searchType == 'set' ? '' : 'd-none') + ' mt-3'}>
+            <Col>
+              <SetSearch
+                setSetResultsData={setSetResultsData}
+                queryActive={queryActive}
+                setQueryActive={setQueryActive}
+                setHideSetResults={setHideSetResults}
+                setPendingSetSearch={setPendingSetSearch}
+              ></SetSearch>
+            </Col>
+          </Row>
+          <Row className={(searchType == 'intersection' ? '' : 'd-none') + ' mt-3'}>
+            <Col>
+              <IntersectionSearch
+                intersectionTerms={intersectionTerms}
+                setIntersectionTerms={setIntersectionTerms}
+                queryActive={queryActive}
+                handleQuerySubmit={handleIntersectQuerySubmit}
+                pendingIntersection={pendingIntersection}
+                width="full"
+              ></IntersectionSearch>
+            </Col>
+          </Row>
+          {queryContent}
+        </Col>
+      </Container>
     </>
   );
 };
