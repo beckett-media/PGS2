@@ -230,6 +230,7 @@ const Pricing = () => {
         <Row>
           <Col md={3} className={hideSetResults ? 'd-none' : ''}>
             <SetResults
+              toggleSetSelected={setSetSelected}
               inputValues={cardsetInputValues}
               setPendingSetRetrieval={setPendingSetRetrieval}
               pendingSetSearch={pendingSetSearch}

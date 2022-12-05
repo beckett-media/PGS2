@@ -9,6 +9,7 @@ import Loading from './Loading';
 export default function SetResults({
   data,
   setTableData,
+  toggleSetSelected,
   setInputValues,
   setTableDataRecieved,
   pendingSetSearch,
@@ -46,6 +47,7 @@ export default function SetResults({
       setTableData(items.executionResult.success.returnValue);
       setInputValues(setInfo);
       setTableDataRecieved(true);
+      toggleSetSelected(true);
     }
     setPendingSetRetrieval(false);
   }
