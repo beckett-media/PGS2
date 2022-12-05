@@ -24,24 +24,19 @@ export default function SetResults({
   async function searchSet(setId) {
     setPendingSetRetrieval(true);
     let items = null;
-    await API.getItemsFromSetSearch(oauthtoken, setId)
-      .then((value) => {
-        items = value;
-      })
-      .catch((error) => {
-        console.error('ERROR', error);
-        alert('Call failed! ' + error);
-      });
     let setInfo = null;
-    await API.getSetInfo(oauthtoken, setId)
-      .then((value) => {
-        let date = new Date(value.setReleaseDate);
-        value['setReleaseDate'] = Date.parse(date);
-        setInfo = value;
+    let date = null;
+    let itemsPromise = API.getItemsFromSetSearch(oauthtoken, setId);
+    let setsPromise = API.getSetInfo(oauthtoken, setId);
+    await Promise.all([itemsPromise, setsPromise])
+      .then((values) => {
+        items = values[0];
+        date = new Date(values[1].setReleaseDate);
+        values[1].setReleaseDate = Date.parse(date);
+        setInfo = values[1];
       })
-      .catch((error) => {
-        console.error('ERROR', error);
-        alert('Call failed! ' + error);
+      .catch((err) => {
+        alert('Call failed! ' + err);
       });
     if (items != null && setInfo != null) {
       setTableData(items.executionResult.success.returnValue);
