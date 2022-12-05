@@ -102,7 +102,14 @@ export default function ImportChecklist() {
         <Row className="w-75 mx-auto px-3 mb-3">
           {!loading ? (
             <Col className="mx-0 px-0">
-              <Button onClick={submitChecklist} className={styles.checklistSubmitBtn} disabled={loading}>
+              <Button
+                onClick={submitChecklist}
+                variant="info"
+                type="submit"
+                className="h-100 w-20 text-white"
+                id={styles.checklistSubmitBtn}
+                disabled={loading}
+              >
                 Submit
                 <AiOutlineFileAdd size={20} className={styles.addIcon} />
               </Button>

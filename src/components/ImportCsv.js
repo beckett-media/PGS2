@@ -50,18 +50,18 @@ export default function ImportCsv({ setData, setColumnValidationStatus, register
 
   return (
     <div className={styles.importBody}>
-      <h4>Import Checklist</h4>
-      <Card className="my-4 text-center">
+      <Card className="my-4 text-center" id={styles.dropzone}>
         <Card.Body>
           <div {...getRootProps({ className: 'dropzone' })}>
             <input {...getInputProps()} />
             {acceptedFiles.length > 0 ? (
               <>
-                <Card.Title>Importing file:</Card.Title>
+                <Card.Title id={styles.importing}>Importing file:</Card.Title>
                 <Card.Subtitle className="mb-2 text-muted">{filePath}</Card.Subtitle>
               </>
             ) : (
               <Card.Text>
+                <h4>Import Checklist</h4>
                 Drag 'n' drop some files here, or click to select files
                 <br />
                 <em>(Only *.csv files will be accepted)</em>
