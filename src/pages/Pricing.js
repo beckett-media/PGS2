@@ -118,8 +118,8 @@ const Pricing = () => {
   };
 
   const handleSaveChangesClick = () => {
-    API.editAllItemInfo(oauthToken, unSavedChanges, tableData).then((res) => {
-      console.log(res);
+    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
+      console.log(res, 'res');
       if (res.length) {
         alert(
           `Falures: ${res.map((re) => ` Row: ${re.changeRow} Column: ${re.changeColumn} Change: ${re.changeString}`)}`

@@ -57,6 +57,7 @@ const ONTOLOGY_ENDPOINTS = {
   handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
   updateEbaySale: '/actions/update-sale-ebay/apply',
   editSetInfo: '/actions/edit-set-info/apply',
+  editItemInfoStrings: '/actions/handle-change-row-strings/apply',
 };
 
 // foundry executor function api constants
@@ -727,7 +728,104 @@ export const editAllItemInfo = async (oauthToken, tableChanges) => {
   }
   return returnValues;
 };
+export const editAllItemInfoStrings = async (oauthToken, tableChanges) => {
+  let newTable = { ...tableChanges };
+  let returnValues = [];
+  let percentages = [];
+  let rows = [];
+  for (const itemId in newTable) {
+    if (newTable[itemId].hasOwnProperty('percentage')) {
+      percentages.push({ percentage: newTable[itemId].percentage, itemId });
+    }
+    rows.push(editItemInfoStrings(oauthToken, newTable[itemId], itemId));
+  }
+  while (rows.length) {
+    const slicedArray = rows.splice(0, 10);
+    try {
+      await Promise.all(slicedArray);
+    } catch (err) {
+      console.log(err);
+    }
+  }
+  let percentagePromise = percentages.map((percentage) => {
+    let changeString = percentage.percentage.changedValue;
+    let itemId = percentage.itemId;
+    let playerName = percentage.percentage['player'];
+    let setYear = percentage.percentage['setYear'];
+    return handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
+  });
+  while (percentagePromise.length) {
+    const slicedArray = percentagePromise.splice(0, 10);
+    try {
+      await Promise.all(slicedArray);
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
+  console.log('finish');
+
+  return returnValues;
+};
+export const editItemInfoStrings = async (oauthToken, row, itemId) => {
+  let {
+    defaultDescription,
+    cardNum,
+    magDescription,
+    bookDescription,
+    webDescription,
+    gradedCardDescription,
+    eBayCardDescription,
+    playerName,
+    teamName,
+    genre,
+    flags,
+    type,
+    cardSize,
+    sports,
+    character,
+    attributes,
+    prop,
+    runPrintg,
+    serial,
+    cardSort,
+    factor,
+    weight,
+    currentLowPrice,
+    currentHighPrice,
+  } = row;
+  const params = {
+    parameters: {
+      viewMainTable: itemId,
+      itemsBase: itemId,
+      defaultDescription,
+      cardNum,
+      magDescription,
+      bookDescription,
+      webDescription,
+      gradedCardDescription,
+      eBayCardDescription,
+      playerName,
+      teamName,
+      genre,
+      flags,
+      type,
+      cardSize,
+      sports,
+      character,
+      attributes,
+      prop,
+      runPrintg,
+      serial,
+      cardSort,
+      factor,
+      weight,
+      currentLowPrice,
+      currentHighPrice,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editItemInfoStrings, 'POST', null, JSON.stringify(params));
+};
 /**
  * The main function to call to edit items in PGS search and view table. This works for all columns
  * excluding players/teams and percentage.
@@ -956,6 +1054,7 @@ export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase,
 };
 
 export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
+  console.log('try');
   try {
     await addItemToPPM(oauthToken, itemId, playerName, percentage);
     let PPM = await getPricePlayerPercentageMatrix(oauthToken, playerName, setYear);

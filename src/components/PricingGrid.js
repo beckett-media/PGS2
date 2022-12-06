@@ -35,25 +35,20 @@ const PricingGrid = ({
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft[colField]) {
-            draft[colField] = {};
+          if (!draft[itemId]) {
+            draft[itemId] = {};
           }
 
           if (colField === 'percentage') {
-            draft[colField][itemId] = {
+            draft[itemId][colField] = {
               changedValue,
               player,
               setYear,
               row: rowIndex,
             };
           } else {
-            draft[colField][itemId] = {
-              changedValue,
-              row: rowIndex,
-            };
+            draft[itemId][colField] = changedValue;
           }
-          draft[colField][rowIndex] = changedValue;
-          // }
         })
       );
     },
