@@ -52,11 +52,19 @@ export default function SetResults({
     setPendingSetRetrieval(false);
   }
 
+  function groupedData() {
+    return Object.values(data).sort((a, b) => {
+      if (a[0] < b[0] || (a[0] === b[0] && a[1] < b[1])) {
+        return -1;
+      } else return 1;
+    });
+  }
+
   return (
     <>
       <div className="bg-light rounded border">
         <ListGroup style={{ overflowY: 'scroll', maxHeight: '60vh' }}>
-          {data.map((item) => {
+          {groupedData().map((item) => {
             return (
               <a
                 href="#"
@@ -72,7 +80,7 @@ export default function SetResults({
                     : 'bg-light')
                 }
               >
-                {`${item[0]}, ${item[1]}`}
+                {`${item[0]} ${item[1]}`}
               </a>
             );
           })}

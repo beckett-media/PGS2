@@ -21,6 +21,7 @@ import {
   hideSelectOptions,
   getSavedHideOptions,
   defaultHeadersToHide,
+  altDefaultHeadersToHide,
   saveHideOptions,
 } from './Pricing.data';
 import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
@@ -168,8 +169,9 @@ const Pricing = () => {
     alert('Save now');
   }
 
+  const currHeadersToHide = setSelected ? defaultHeadersToHide : altDefaultHeadersToHide;
   const hiddenHeaders = React.useMemo(
-    () => [...defaultHeadersToHide, ...hideOptions.map((opt) => opt.value)],
+    () => [...currHeadersToHide, ...hideOptions.map((opt) => opt.value)],
     [hideOptions]
   );
 
@@ -184,6 +186,7 @@ const Pricing = () => {
       loading={pendingIntersection}
       unSavedChanges={unSavedChanges}
       setUnsavedChanges={setUnsavedChanges}
+      setSelected={setSelected}
     />
   );
 
@@ -324,23 +327,23 @@ const Pricing = () => {
             <div className="d-flex align-items-center justify-content-start">
               <h4 className="my-2 ts-1">Search</h4>
               <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
-                <label className={'btn btn-outline-secondary ' + (searchType == 'set' ? 'active' : '')}>
+                <label className={'btn btn-outline-secondary ' + (searchType === 'set' ? 'active' : '')}>
                   <input className="tabs" type="radio" name="searchType" value="set" autoComplete="off" /> Set
                 </label>
-                <label className={'btn btn-outline-secondary ' + (searchType == 'intersection' ? 'active' : '')}>
+                <label className={'btn btn-outline-secondary ' + (searchType === 'intersection' ? 'active' : '')}>
                   <input className="tabs" type="radio" name="searchType" value="intersection" autoComplete="off" />{' '}
                   Intersection
                 </label>
               </div>
               {queryActive && (
                 <small className="text-muted">
-                  {searchType == 'set' ? setResultsData.length : tableData.length} Result(s)
+                  {searchType === 'set' ? setResultsData.length : tableData.length} Result(s)
                 </small>
               )}
             </div>
           </Row>
 
-          <Row className={(searchType == 'set' ? '' : 'd-none') + ' mt-3'}>
+          <Row className={(searchType === 'set' ? '' : 'd-none') + ' mt-3'}>
             <Col>
               <SetSearch
                 setSetResultsData={setSetResultsData}
@@ -351,7 +354,7 @@ const Pricing = () => {
               ></SetSearch>
             </Col>
           </Row>
-          <Row className={(searchType == 'intersection' ? '' : 'd-none') + ' mt-3'}>
+          <Row className={(searchType === 'intersection' ? '' : 'd-none') + ' mt-3'}>
             <Col>
               <IntersectionSearch
                 intersectionTerms={intersectionTerms}

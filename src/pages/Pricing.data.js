@@ -118,6 +118,11 @@ export const comparators = {
     if (!valueB) return 1;
     return -1 * sortAlphaNum(valueA, valueB);
   },
+  setName: (valueA, valueB, nodeA, nodeB, isDescending) => {
+    if (!valueA) return -1;
+    if (!valueB) return 1;
+    return valueA.trim().toLowerCase().localeCompare(valueB.trim().toLowerCase());
+  },
 };
 
 export const columnsToFilterBy = ['cardNum'];
@@ -164,7 +169,8 @@ export const staticGroups = [
     groupTypeId: 50,
   },
 ];
-export const defaultHeadersToHide = ['baseItemId', 'itemId', 'setId', 'legacyItemId'];
+export const defaultHeadersToHide = ['baseItemId', 'itemId', 'setId', 'legacyItemId', 'prop', 'setYear', 'setName'];
+export const altDefaultHeadersToHide = ['baseItemId', 'itemId', 'setId', 'legacyItemId', 'prop'];
 export const hideSelectOptions = columnHeaders
   .filter((h) => defaultHeadersToHide.indexOf(h) === -1)
   .map((h) => ({ value: h, label: toTitleCase(h) }));

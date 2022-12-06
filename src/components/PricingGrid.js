@@ -18,10 +18,23 @@ const PricingGrid = ({
   editable = true,
   resizable = true,
   loading = false,
+  setSelected = null,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
+
+  if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
+    gridRef.current.columnApi.applyColumnState({
+      state: [
+        {
+          colId: setSelected ? 'cardNum' : 'setName',
+          sort: setSelected ? 'desc' : 'asc',
+        },
+      ],
+      defaultState: { sort: null },
+    });
+  }
 
   const onCellValueChanged = useCallback(
     (event) => {
