@@ -1,5 +1,4 @@
 import logo from './logo.svg';
-import './App.css';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -8,7 +7,7 @@ import 'ag-grid-community/dist/styles/ag-theme-alpine.css';
 
 import { AuthProvider, AuthService } from 'react-oauth2-pkce';
 import AppRouter from './AppRouter';
-
+import './App.scss';
 import * as API from './services/API';
 
 const authService = new AuthService({

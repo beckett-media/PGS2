@@ -25,8 +25,10 @@ export const PERMISSIONS = [
   'offline_access',
 ];
 
-// foundry ontology api constants
+// multipass user endpoint
+const USER_ENDPOINT = `${CORS_PROXY}${FOUNDRY_DOMAIN}/multipass/api/me`;
 
+// foundry ontology api constants
 const ONTOLOGY_RID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const ONTOLOGY_API_URL = `${CORS_PROXY}${FOUNDRY_DOMAIN}/api/v1/ontologies/${ONTOLOGY_RID}`;
 const ONTOLOGY_ENDPOINTS = {
@@ -209,6 +211,11 @@ const ontologyCall = (oauthToken, endpoint, method, pageToken, body = null) => {
 const executorCall = (oauthToken, functionRID, version, pageToken, body = null) => {
   let url = `${EXEC_API_URL}/${functionRID}/versions/${version}/executeUntyped`;
   return foundryApiCall(oauthToken, url, 'POST', pageToken, body);
+};
+
+// User info endpoint API call
+export const getUserInfo = async (oauthToken) => {
+  return await foundryApiCall(oauthToken, USER_ENDPOINT, 'GET');
 };
 
 // TODO: there is a lot of repetitive code doing the functions this way, it can be abstracted if we refactor this

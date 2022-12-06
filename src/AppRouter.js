@@ -12,9 +12,10 @@ import Login from './pages/Login';
 import NoPage from './pages/NoPage';
 import Page from './components/Page';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Button } from 'react-bootstrap';
+// import 'bootstrap/dist/css/bootstrap.min.css';
+// import './App.scss';
 
 export const TokenContext = createContext();
 

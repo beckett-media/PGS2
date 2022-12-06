@@ -1,3 +1,7 @@
+@import './scss/theme.scss';
+
+@import '~bootstrap/scss/bootstrap.scss';
+
 .App {
   text-align: center;
 }
@@ -53,7 +57,7 @@
 }
 
 .w-80 {
-  width: 80vw!;
+  width: 80vw;
 }
 
 .fit-content {
@@ -62,3 +66,14 @@
   align-items: center;
   min-width: fit-content;
 }
+
+.avatar {
+  color: #aaaaaa;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background-color: #444444;
+  margin-right: 10px;
+}
+
+@import '~bootstrap/scss/bootstrap';
