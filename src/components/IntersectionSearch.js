@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import { Form, Dropdown, Button, InputGroup, Badge } from 'react-bootstrap';
-import { AiOutlinePlus, AiOutlineCloseCircle, AiOutlineEdit } from 'react-icons/ai';
+import { AiOutlinePlus, AiOutlineCloseCircle, AiOutlineEdit, AiOutlineSearch } from 'react-icons/ai';
 import Loading from './Loading';
 
 const initialInputValues = {
@@ -159,6 +159,7 @@ export default function IntersectionSearch({
                 disabled={pendingIntersection}
               >
                 Search for Intersection
+                <AiOutlineSearch size="20" className="ms-2" />
               </Button>
             </div>
           </Row>
