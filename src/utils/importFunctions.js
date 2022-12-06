@@ -96,11 +96,6 @@ async function paramRunner(oauthToken, params, size, stateCallback = null, newSe
       }
     }
 
-    loadbar = ((endPosition + newSetSize - REQ_BATCH_SIZE / 2.0) * 1.0) / size;
-    if (stateCallback) {
-      stateCallback(Math.max(loadbar, 0));
-    }
-
     await Promise.allSettled(promises).then((results) => {
       let rejectedResults = results
         .map((result, index) => {
@@ -117,7 +112,7 @@ async function paramRunner(oauthToken, params, size, stateCallback = null, newSe
       });
     });
 
-    loadbar = ((endPosition + newSetSize) * 1.0) / size;
+    loadbar = ((endPosition + newSetSize - retries.length) * 1.0) / size;
     if (stateCallback !== null) {
       stateCallback(Math.max(loadbar, 0));
     }
@@ -171,12 +166,12 @@ async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCal
   const newSetSize = newSetParams.length;
   const totalSize = newSetSize + oldSetParams.length;
   let failedParams = [];
-  const newSetRetries = await paramRunner(oauthToken, newSetParams, totalSize, stateCallback);
+  const newSetRetries = await paramRunner(oauthToken, newSetParams, totalSize, stateCallback, 0);
   if (!newSetRetries.isEmpty()) {
     failedParams = await retryRunner(oauthToken, newSetRetries);
   }
   if (!oldSetParams.isEmpty()) {
-    const oldSetRetries = await paramRunner(oauthToken, oldSetParams, totalSize, stateCallback);
+    const oldSetRetries = await paramRunner(oauthToken, oldSetParams, totalSize, stateCallback, newSetSize);
     if (!oldSetRetries.isEmpty()) {
       failedParams = failedParams.concat(await retryRunner(oauthToken, oldSetRetries));
     }
