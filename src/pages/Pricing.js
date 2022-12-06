@@ -23,6 +23,7 @@ import {
   defaultHeadersToHide,
   altDefaultHeadersToHide,
   saveHideOptions,
+  editableFuncs,
 } from './Pricing.data';
 import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 
@@ -178,6 +179,7 @@ const Pricing = () => {
   let pricingGrid = (
     <PricingGrid
       data={tableData}
+      editableFuncs={editableFuncs}
       comparators={comparators}
       columnHeaders={columnHeaders}
       columnHeaderOrders={setSelected ? columnHeaderOrders : altColumnHeaderOrders}

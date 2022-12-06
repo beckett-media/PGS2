@@ -13,6 +13,7 @@ const PricingGrid = ({
   hiddenHeaders = [],
   columnsToFilterBy = [],
   comparators = {},
+  editableFuncs = {},
   sortable = true,
   filter = true,
   editable = true,
@@ -63,6 +64,10 @@ const PricingGrid = ({
     [rowData, setUnsavedChanges]
   );
 
+  const onCellClicked = useCallback((params) => {
+    console.log('cellClicked', params);
+  }, []);
+
   useEffect(() => {
     const results = [];
     for (const row of data) {
@@ -104,14 +109,12 @@ const PricingGrid = ({
             return !!unSavedChanges?.[key]?.[params.rowIndex];
           },
         },
+        editable: editableFuncs[key] || editable,
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editable, editableFuncs]
   );
 
-  const defaultColDef = useMemo(
-    () => ({ sortable, filter, editable, resizable }),
-    [sortable, filter, editable, resizable]
-  );
+  const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
   return (
     <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
@@ -121,6 +124,7 @@ const PricingGrid = ({
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
+        onCellClicked={onCellClicked}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
@@ -140,6 +144,7 @@ PricingGrid.propTypes = {
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
   columnsToFilterBy: PropTypes.arrayOf(PropTypes.string),
   comparators: PropTypes.objectOf(PropTypes.func),
+  editableFuncs: PropTypes.objectOf(PropTypes.func),
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
 };

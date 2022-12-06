@@ -125,6 +125,12 @@ export const comparators = {
   },
 };
 
+export const editableFuncs = {
+  percentage: (params) => {
+    return !params.data.factor ? false : true;
+  },
+};
+
 export const columnsToFilterBy = ['cardNum'];
 
 export const staticGroups = [
