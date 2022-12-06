@@ -727,6 +727,7 @@ export const editAllItemInfo = async (oauthToken, tableChanges) => {
   }
   return returnValues;
 };
+
 /**
  * The main function to call to edit items in PGS search and view table. This works for all columns
  * excluding players/teams and percentage.
