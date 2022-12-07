@@ -1,7 +1,8 @@
 import styles from './Pricing.scss';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { Container, Row, Col, Button, ButtonGroup, Collapse, Fade, Badge } from 'react-bootstrap';
+import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
 import PricingGrid from '../components/PricingGrid';
@@ -23,9 +24,12 @@ import {
   defaultHeadersToHide,
   altDefaultHeadersToHide,
   saveHideOptions,
+  playerNameColumnIndex,
   editableFuncs,
 } from './Pricing.data';
 import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
+import PlayerSearchModal from '../components/PlayerSearchModal';
+import TeamSearchModal from '../components/TeamSearchModal';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -53,6 +57,13 @@ const Pricing = () => {
 
   // whether to minimize Set Results list
   const [hideSetResults, setHideSetResults] = useState(false);
+
+  // Boolean to show/hide player/team modal
+  const [showPlayerModal, setShowPlayerModal] = useState(false);
+  const [showTeamModal, setShowTeamModal] = useState(false);
+  const [playerToEdit, setPlayerToEdit] = useState();
+  const [teamToEdit, setTeamToEdit] = useState();
+  const rowNodeRef = useRef();
 
   // is there an intersection API call in progress
   const [pendingIntersection, setPendingIntersection] = useState(false);
@@ -170,10 +181,85 @@ const Pricing = () => {
     alert('Save now');
   }
 
-  const currHeadersToHide = setSelected ? defaultHeadersToHide : altDefaultHeadersToHide;
   const hiddenHeaders = React.useMemo(
-    () => [...currHeadersToHide, ...hideOptions.map((opt) => opt.value)],
-    [hideOptions]
+    () => [...(setSelected ? defaultHeadersToHide : altDefaultHeadersToHide), ...hideOptions.map((opt) => opt.value)],
+    [setSelected, hideOptions]
+  );
+
+  const onCellDoubleClicked = useCallback((params) => {
+    const field = params.colDef.field;
+    console.log('cellClicked', params);
+    if (field === 'playerName') {
+      rowNodeRef.current = params.node;
+
+      setShowPlayerModal(true);
+      setPlayerToEdit({
+        rowIndex: params.rowIndex,
+        value: params.value,
+        itemId: params.data.itemId,
+      });
+    } else if (field === 'teamName') {
+      rowNodeRef.current = params.node;
+
+      setShowTeamModal(true);
+      setTeamToEdit({
+        rowIndex: params.rowIndex,
+        value: params.value,
+        itemId: params.data.itemId,
+      });
+    }
+  }, []);
+
+  const handleSelectTeam = useCallback(
+    (player) => {
+      if (!teamToEdit || teamToEdit.value === player) return;
+
+      if (rowNodeRef.current) {
+        rowNodeRef.current.setData({
+          ...rowNodeRef.current.data,
+          teamName: player,
+        });
+      }
+
+      setUnsavedChanges(
+        produce((draft) => {
+          if (!draft['teamName']) {
+            draft['teamName'] = {};
+          }
+          draft['teamName'][teamToEdit.itemId] = {
+            changedValue: player,
+            rowIndex: teamToEdit.rowIndex,
+          };
+        })
+      );
+    },
+    [teamToEdit]
+  );
+
+  const handleSelectPlayer = useCallback(
+    (player) => {
+      if (!playerToEdit || playerToEdit.value === player) return;
+
+      if (rowNodeRef.current) {
+        rowNodeRef.current.setData({
+          ...rowNodeRef.current.data,
+          playerName: player,
+        });
+      }
+
+      setUnsavedChanges(
+        produce((draft) => {
+          if (!draft['playerName']) {
+            draft['playerName'] = {};
+          }
+          draft['playerName'][playerToEdit.itemId] = {
+            changedValue: player,
+            rowIndex: playerToEdit.rowIndex,
+          };
+        })
+      );
+    },
+    [playerToEdit]
   );
 
   let pricingGrid = (
@@ -189,6 +275,7 @@ const Pricing = () => {
       unSavedChanges={unSavedChanges}
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
+      onCellDoubleClicked={onCellDoubleClicked}
     />
   );
 
@@ -344,6 +431,20 @@ const Pricing = () => {
               )}
             </div>
           </Row>
+
+          <PlayerSearchModal
+            show={showPlayerModal}
+            onOk={handleSelectPlayer}
+            value={playerToEdit?.value}
+            setShow={setShowPlayerModal}
+          />
+
+          <TeamSearchModal
+            show={showTeamModal}
+            onOk={handleSelectTeam}
+            value={teamToEdit?.value}
+            setShow={setShowTeamModal}
+          />
 
           <Row className={(searchType === 'set' ? '' : 'd-none') + ' mt-3'}>
             <Col>

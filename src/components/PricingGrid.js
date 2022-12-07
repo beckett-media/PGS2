@@ -20,6 +20,7 @@ const PricingGrid = ({
   resizable = true,
   loading = false,
   setSelected = null,
+  onCellDoubleClicked,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
@@ -42,6 +43,7 @@ const PricingGrid = ({
       const colField = event.colDef.field;
       const rowIndex = event.rowIndex;
       const changedValue = event.value;
+      const itemId = event.data.itemId;
       const isOriginalValue = changedValue === rowData[rowIndex][colField];
 
       console.log('change', { event, colField, rowIndex, changedValue, isOriginalValue });
@@ -56,17 +58,16 @@ const PricingGrid = ({
           // if (isOriginalValue) {
           //   delete [colField][rowIndex];
           // } else {
-          draft[colField][rowIndex] = changedValue;
+          draft[colField][itemId] = {
+            changedValue,
+            rowIndex,
+          };
           // }
         })
       );
     },
     [rowData, setUnsavedChanges]
   );
-
-  const onCellClicked = useCallback((params) => {
-    console.log('cellClicked', params);
-  }, []);
 
   useEffect(() => {
     const results = [];
@@ -106,7 +107,7 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            return !!unSavedChanges?.[key]?.[params.rowIndex];
+            return !!unSavedChanges?.[key]?.[params.data.itemId];
           },
         },
         editable: editableFuncs[key] || editable,
@@ -124,7 +125,7 @@ const PricingGrid = ({
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
-        onCellClicked={onCellClicked}
+        onCellDoubleClicked={onCellDoubleClicked}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
@@ -147,6 +148,7 @@ PricingGrid.propTypes = {
   editableFuncs: PropTypes.objectOf(PropTypes.func),
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
+  onCellDoubleClicked: PropTypes.func,
 };
 
 export default PricingGrid;
