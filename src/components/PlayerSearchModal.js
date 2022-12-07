@@ -1,37 +1,42 @@
-import React, { useState, useCallback, useContext } from 'react';
+import React, { useState, useCallback, useContext, useMemo } from 'react';
 import { InputGroup, Form } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import AsyncSelect from 'react-select/async';
 import Modal from 'react-bootstrap/Modal';
-import { debounce } from '../utils/string';
+import debounce from 'lodash.debounce';
 import * as API from '../services/API';
 import { TokenContext } from '../AppRouter';
 
-const debounceLimit = 800; // 800ms
+const debounceLimit = 500; // 500ms
 
 export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   const handleClose = () => setShow(false);
   const token = useContext(TokenContext);
   const [selectedPlayers, setSelectedPlayers] = useState([]);
 
-  const loadOptions = (inputValue, callback) => {
-    API.getPlayersBasedOnPlayerName(token, inputValue ?? value)
-      .then((res) => {
-        const {
-          executionResult: { success, type },
-        } = res;
-        if (type !== 'success') {
-          callback([]);
-          return;
-        }
+  const loadOptions = useCallback(
+    (inputValue, callback) => {
+      API.getPlayersBasedOnPlayerName(token, inputValue)
+        .then((res) => {
+          const {
+            executionResult: { success, type },
+          } = res;
+          if (type !== 'success') {
+            callback([]);
+            return;
+          }
 
-        callback(success.returnValue.map((v) => ({ value: v, label: v })));
-      })
-      .catch((e) => {
-        alert('getPlayersBasedOnPlayerName error');
-        console.error(e);
-      });
-  };
+          callback(success.returnValue.map((v) => ({ value: v, label: v })));
+        })
+        .catch((e) => {
+          alert('getPlayersBasedOnPlayerName error');
+          console.error(e);
+        });
+    },
+    [token]
+  );
+
+  const debouncedLoad = useMemo(() => debounce(loadOptions, debounceLimit), [loadOptions]);
 
   const handleSelectChange = useCallback((e) => {
     setSelectedPlayers((values) => [...new Set([...values, e.value])]);
@@ -59,9 +64,9 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
             <InputGroup.Text id="player-input">Search player</InputGroup.Text>
             <AsyncSelect
               cacheOptions
-              loadOptions={loadOptions}
-              defaultOptions
+              loadOptions={debouncedLoad}
               className="flex-1"
+              placeholder="Input player ..."
               onChange={handleSelectChange}
             />
           </InputGroup>
