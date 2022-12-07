@@ -71,6 +71,7 @@ const Pricing = () => {
   const [pendingSetSearch, setPendingSetSearch] = useState(false);
   // is there a set retrieval API call in progress
   const [pendingSetRetrieval, setPendingSetRetrieval] = useState(false);
+  const [savingChanges, setSavingChanges] = useState(false);
 
   // Tables states
   // TODO: Retrieve card data in as a result of queries
@@ -131,12 +132,12 @@ const Pricing = () => {
   };
 
   const handleSaveChangesClick = () => {
+    setSavingChanges(true);
     API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
-      console.log(res, 'res');
+      setSavingChanges(false);
+      console.log(res);
       if (res.length) {
-        alert(
-          `Falures: ${res.map((re) => ` Row: ${re.changeRow} Column: ${re.changeColumn} Change: ${re.changeString}`)}`
-        );
+        alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
       }
       setUnsavedChanges({});
     });
@@ -359,7 +360,12 @@ const Pricing = () => {
                   </Col>
                   <Col>
                     {setContentView === 'pricing-grid' ? (
-                      <Button variant="primary" onClick={handleSaveChangesClick} className="float-right">
+                      <Button
+                        variant="primary"
+                        onClick={handleSaveChangesClick}
+                        disabled={savingChanges}
+                        className="float-right"
+                      >
                         Save changes
                       </Button>
                     ) : null}

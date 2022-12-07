@@ -785,6 +785,7 @@ export const editAllItemInfoStrings = async (oauthToken, tableChanges) => {
       await Promise.all(slicedArray);
     } catch (err) {
       console.log(err);
+      returnValues.push(err);
     }
   }
   for (let i = 0; i < percentages.length; i++) {
@@ -792,16 +793,12 @@ export const editAllItemInfoStrings = async (oauthToken, tableChanges) => {
     let itemId = percentages[i].itemId;
     let playerName = percentages[i].percentage['player'];
     let setYear = percentages[i].percentage['setYear'];
-    console.log(changeString, itemId, playerName, setYear);
     try {
       await handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
     } catch (err) {
-      console.log(err);
+      returnValues.push(`PPM Fail ${itemId} ${playerName} ${setYear}`);
     }
   }
-
-  console.log('finish');
-
   return returnValues;
 };
 export const editItemInfoStrings = async (oauthToken, row, itemId) => {
@@ -1091,7 +1088,6 @@ export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase,
 };
 
 export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
-  console.log('try');
   try {
     await addItemToPPM(oauthToken, itemId, playerName, percentage);
     let PPM = await getPricePlayerPercentageMatrix(oauthToken, playerName, setYear);
@@ -1110,13 +1106,11 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
     pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
     pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
     let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
-    console.log([itemId, ...itemsBaseItemIds], 'item ids');
-    console.log('per', percentage);
     await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
     await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
   } catch (err) {
-    return err;
+    throw err;
   }
 }
 
