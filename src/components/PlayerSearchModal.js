@@ -12,7 +12,7 @@ const debounceLimit = 800; // 800ms
 export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   const handleClose = () => setShow(false);
   const token = useContext(TokenContext);
-  const [selectedValue, setSelectedValue] = useState();
+  const [selectedPlayers, setSelectedPlayers] = useState([]);
 
   const loadOptions = (inputValue, callback) => {
     API.getPlayersBasedOnPlayerName(token, inputValue ?? value)
@@ -34,16 +34,20 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   };
 
   const handleSelectChange = useCallback((e) => {
-    setSelectedValue(e.value);
+    setSelectedPlayers((values) => [...new Set([...values, e.value])]);
   }, []);
 
   const handleOkClick = () => {
-    onOk(selectedValue);
+    onOk(selectedPlayers.join(';'));
     handleClose();
   };
 
+  const removePlayer = (p) => {
+    setSelectedPlayers((values) => values.filter((v) => v !== p));
+  };
+
   React.useEffect(() => {
-    setSelectedValue(value);
+    setSelectedPlayers((value || '').split(';'));
   }, [value]);
 
   return (
@@ -62,9 +66,19 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
             />
           </InputGroup>
 
-          <p>
-            <b>Selected player: </b> {selectedValue ? selectedValue : <i>None</i>}
+          <p className="mb-2">
+            <b>Selected players</b>
           </p>
+          <ul>
+            {selectedPlayers.map((p) => (
+              <li className="my-1" key={p}>
+                {p}{' '}
+                <Button variant="outline-danger" size="sm" className="ml-md-4" onClick={() => removePlayer(p)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="primary" onClick={handleOkClick}>
