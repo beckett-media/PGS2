@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, ListGroup } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import Card from 'react-bootstrap/Card';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Table from 'react-bootstrap/Table';
-import Modal from 'react-bootstrap/Modal';
-import { Form, Dropdown, InputGroup } from 'react-bootstrap';
+import { Form, InputGroup } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import SearchableDropdown from '../components/SearchableDropdown';
+import { BsSortDown, BsSortUp } from 'react-icons/bs';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import Loading from '../components/Loading';
-import { CATEGORIES, VALIDATION_STATUSES } from '../utils/constants';
+import { CATEGORIES } from '../utils/constants';
+import MatchSuggestion from '../components/MatchSuggestion';
 
 // utility TODO: make global
 const dateToUnix = (date) => {
   return Math.floor(date.getTime() / 1000);
 };
+const NUM_RESULTS = 200;
 
 const ParserValidation = ({}) => {
   const oauthToken = useContext(TokenContext);
@@ -26,45 +28,41 @@ const ParserValidation = ({}) => {
   const [categoryInput, setCategoryInput] = useState(CATEGORIES[1]);
   const [startDateInput, setStartDateInput] = useState();
   const [endDateInput, setEndDateInput] = useState();
-  const [alternateSelected, setAlternateSelected] = useState();
+  const [minPriceInput, setMinPriceInput] = useState('');
+  const [maxPriceInput, setMaxPriceInput] = useState('');
+  const [sortBy, setSortBy] = useState('dateSold');
+  const [sortAsc, setSortAsc] = useState(false);
 
   // pending call states
   const [pendingRetrieval, setPendingRetrieval] = useState(false);
-  const [pendingSubmissions, setPendingSubmissions] = useState({});
-  const [pendingAlternates, setPendingAlternates] = useState(false);
 
   // data
   const [suggestedLinks, setSuggestedLinks] = useState();
-  const [linkEdited, setLinkEdited] = useState();
-  const [alternateLinks, setAlternateLinks] = useState();
-
-  // modal state
-  const [show, setShow] = useState(false);
-
-  // modal functions
-  const handleClose = () => {
-    setAlternateSelected(null);
-    setShow(false);
-  };
-  const handleShow = () => setShow(true);
-
-  // update pending submissions state
-  const updatePendingSubmissions = (ebayId, submissionType, value) => {
-    let tempObj = JSON.parse(JSON.stringify(pendingSubmissions));
-    tempObj[ebayId][submissionType] = value;
-    setPendingSubmissions(tempObj);
-  };
 
   // retrieve suggestion ebay links
   const retrieveLinks = () => {
     setPendingRetrieval(true);
     let startDate = startDateInput ? dateToUnix(startDateInput) : null;
     let endDate = endDateInput ? dateToUnix(endDateInput) + 86399 : null;
-    API.getUnseenEbayLinksQuery(oauthToken, categoryInput.id.toString(), startDate, endDate)
+    let minPrice = minPriceInput ? parseFloat(minPriceInput) : null;
+    let maxPrice = maxPriceInput ? parseFloat(maxPriceInput) : null;
+    API.getUnseenEbayLinksQuery(
+      oauthToken,
+      NUM_RESULTS,
+      categoryInput.id.toString(),
+      startDate,
+      endDate,
+      minPrice,
+      maxPrice,
+      sortBy,
+      sortAsc
+    )
       .then((results) => {
         let cleanData = [];
-        let pendingStatuses = {};
         results.forEach((result) => {
+          let salePrice = result[12] ? parseFloat(result[12])?.toFixed(2) : result[12];
+          let pgsPrice = result[13] ? parseFloat(result[13])?.toFixed(2) : result[13];
+          let pricePercentage = salePrice && pgsPrice ? ((salePrice / pgsPrice) * 100).toFixed(0) : null;
           cleanData.push({
             ebayId: result[0],
             auctionTitleClean: result[1],
@@ -78,121 +76,50 @@ const ParserValidation = ({}) => {
             setYear: result[9],
             sport: result[10],
             validated: result[11],
-            salePrice: result[12],
+            salePrice: salePrice,
+            pgsPrice: pgsPrice,
+            pricePercentage: pricePercentage,
           });
-          pendingStatuses[result[0]] = {
-            approval: false,
-            rejection: false,
-            change: false,
-          };
         });
         setSuggestedLinks(cleanData);
-        setPendingSubmissions(pendingStatuses);
         setPendingRetrieval(false);
       })
       .catch((error) => {
         console.error('ERROR:', error);
         setSuggestedLinks(null);
-        setPendingSubmissions({});
         setPendingRetrieval(false);
       });
   };
 
   useEffect(() => {
     retrieveLinks();
-  }, [categoryInput, startDateInput, endDateInput]);
+  }, [categoryInput, startDateInput, endDateInput, minPriceInput, maxPriceInput, sortBy, sortAsc]);
 
-  const handleEditClick = (suggestedLink) => {
-    setPendingAlternates(true);
-    setLinkEdited(suggestedLink);
-    handleShow();
-    API.getAlternateEbayLinks(oauthToken, suggestedLink.ebayId)
-      .then((results) => {
-        let cleanData = [];
-        results.forEach((result) => {
-          cleanData.push({
-            beckettDescriptionClean: result[0],
-            suggestedMatchId: result[1],
-          });
-        });
-        setAlternateLinks(cleanData);
-        setPendingAlternates(false);
-      })
-      .catch((error) => {
-        alert('Call Failed! ' + error);
-        setPendingAlternates(false);
-      });
+  // Click handlers
+  const handleHeaderClick = (property) => {
+    if (sortBy === property) {
+      setSortAsc(!sortAsc);
+    } else {
+      setSortBy(property);
+      setSortAsc(false);
+    }
   };
 
-  // handle submissions
-  const handleStatusChange = (ebayId, status, submissionType, linkStateObj = null) => {
-    updatePendingSubmissions(ebayId, submissionType, true);
-    API.changeEbayLinkValidationStatus(oauthToken, ebayId, status)
-      .then((returnVal) => {
-        let tempList = [...suggestedLinks];
-        const index = tempList.indexOf(linkStateObj);
-        if (index > -1) {
-          tempList.splice(index, 1);
-        }
-        setSuggestedLinks(tempList);
-        updatePendingSubmissions(ebayId, submissionType, false);
-      })
-      .catch((error) => {
-        console.error('ERROR:', error);
-        updatePendingSubmissions(ebayId, submissionType, false);
-      });
+  // rendering logic
+  const determineSortIcon = (property) => {
+    if (sortBy === property) {
+      if (sortAsc) {
+        return <BsSortUp />;
+      } else {
+        return <BsSortDown />;
+      }
+    } else {
+      return null;
+    }
   };
 
   return (
     <div className="Pricing d-flex flex-grow-1 w-75 mx-auto" style={{ flexDirection: 'column' }}>
-      <Modal show={show} onHide={handleClose} size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>Edit eBay Parser Match</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <h5>{linkEdited?.auctionTitleClean}</h5>
-          <Form.Label>Select match:</Form.Label>
-          {/* <Form.Control /> */}
-          <ListGroup variant="flush">
-            {pendingAlternates ? (
-              <Loading size="lg" />
-            ) : (
-              alternateLinks?.map((link, index) => {
-                return (
-                  <ListGroup.Item
-                    key={'alternate-link' + index}
-                    // variant={(link.suggestedMatchId === alternateSelected?.suggestedMatchId ? 'primary' : null)}
-                    onClick={() => setAlternateSelected(link)}
-                    action
-                  >
-                    <Row className="d-flex">
-                      <Col xs={'auto'} className={'me-1'}>
-                        <Form.Check
-                          checked={link.suggestedMatchId === alternateSelected?.suggestedMatchId}
-                          type={'radio'}
-                          // onChange={() => setAlternateSelected(link)}
-                          readOnly
-                        />
-                      </Col>
-                      <Col>{link.beckettDescriptionClean}</Col>
-                    </Row>
-                  </ListGroup.Item>
-                );
-              })
-            )}
-          </ListGroup>
-          <Form.Text></Form.Text>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            Close
-          </Button>
-          <Button variant="primary" onClick={handleClose} disabled={!alternateSelected}>
-            Save Changes
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
       <Card className="mx-auto mt-5 d-flex">
         <Card.Header>eBay Parser Validation</Card.Header>
         <Card.Body>
@@ -226,6 +153,32 @@ const ParserValidation = ({}) => {
                 }}
               />
             </Col>
+            <Col>
+              Min Sale Price:
+              <InputGroup className="mb-3">
+                <InputGroup.Text>$</InputGroup.Text>
+                <Form.Control
+                  // value={minPriceInput}
+                  onBlur={(e) => setMinPriceInput(e.target.value)}
+                  // onChange={e => setMinPriceInput(e.target.value)}
+                  type="number"
+                  aria-label="max price"
+                />
+              </InputGroup>
+            </Col>
+            <Col>
+              Max Sale Price:
+              <InputGroup className="mb-3">
+                <InputGroup.Text>$</InputGroup.Text>
+                <Form.Control
+                  // value={minPriceInput}
+                  onBlur={(e) => setMaxPriceInput(e.target.value)}
+                  // onChange={e => setMinPriceInput(e.target.value)}
+                  type="number"
+                  aria-label="min price"
+                />
+              </InputGroup>
+            </Col>
           </Row>
           <Row>
             {pendingRetrieval ? (
@@ -234,60 +187,25 @@ const ParserValidation = ({}) => {
               <Table striped bordered hover size="sm">
                 <thead>
                   <tr>
-                    <th>Listing Name</th>
+                    <th>Listing</th>
+                    <th onClick={() => handleHeaderClick('salePrice')}>
+                      Sale Price <span>{determineSortIcon('salePrice')}</span>
+                    </th>
+                    <th onClick={() => handleHeaderClick('dateSold')}>
+                      Sale Date <span>{determineSortIcon('dateSold')}</span>
+                    </th>
+                    <th onClick={() => handleHeaderClick('grade')}>
+                      Grade <span>{determineSortIcon('grade')}</span>
+                    </th>
+                    <th>% of PGS Price</th>
                     <th>Matched PGS Catalog Item</th>
-                    <th>Date</th>
-                    <th>eBay URL</th>
+                    <th>PGS Raw High Price</th>
                     <th>Controls</th>
                   </tr>
                 </thead>
                 <tbody>
                   {suggestedLinks?.map((link, index) => {
-                    return (
-                      <tr key={'suggested-link' + index}>
-                        <td>{link.auctionTitleClean}</td>
-                        <td>{link.beckettDescriptionClean}</td>
-                        <td>{link.dateSold}</td>
-                        <td>
-                          <a href={link.ebayUrl} target="_blank" rel="noreferrer">
-                            {link.ebayUrl}
-                          </a>
-                        </td>
-                        <td>
-                          <ButtonGroup>
-                            <Button
-                              variant="success"
-                              onClick={() =>
-                                handleStatusChange(link.ebayId, VALIDATION_STATUSES.validated, 'approval', link)
-                              }
-                              disabled={
-                                pendingSubmissions[link.ebayId]?.approval ||
-                                pendingSubmissions[link.ebayId]?.rejection ||
-                                pendingSubmissions[link.ebayId]?.change
-                              }
-                            >
-                              {pendingSubmissions[link.ebayId]?.approval ? <Loading size="sm" /> : 'Approve'}
-                            </Button>
-                            <Button
-                              variant="warning"
-                              onClick={() =>
-                                handleStatusChange(link.ebayId, VALIDATION_STATUSES.devalidated, 'rejection')
-                              }
-                              disabled={
-                                pendingSubmissions[link.ebayId]?.approval ||
-                                pendingSubmissions[link.ebayId]?.rejection ||
-                                pendingSubmissions[link.ebayId]?.change
-                              }
-                            >
-                              {pendingSubmissions[link.ebayId]?.rejection ? <Loading size="sm" /> : 'Reject'}
-                            </Button>
-                            <Button variant="secondary" onClick={() => handleEditClick(link)}>
-                              Edit
-                            </Button>
-                          </ButtonGroup>
-                        </td>
-                      </tr>
-                    );
+                    return <MatchSuggestion key={'suggested-link' + index} link={link} />;
                   })}
                 </tbody>
               </Table>

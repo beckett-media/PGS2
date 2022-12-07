@@ -130,7 +130,7 @@ const EXEC_FUNCS = {
   },
   getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',
-    version: '3.0.0',
+    version: '3.4.6',
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
@@ -154,7 +154,11 @@ const EXEC_FUNCS = {
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
-    version: '3.3.9',
+    version: '3.4.5',
+  },
+  alternateRecordSearch: {
+    functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
+    version: '3.4.8',
   },
 };
 
@@ -584,15 +588,44 @@ export const getAlternateEbayLinks = async (oauthToken, ebayID, pageToken = null
  * @param { int } startDate
  * @param { int } endDate
  */
-export const getUnseenEbayLinksQuery = async (oauthToken, sportID, startDate, endDate, pageToken = null) => {
+export const getUnseenEbayLinksQuery = async (
+  oauthToken,
+  numResults,
+  sportID,
+  startDate,
+  endDate,
+  minPrice,
+  maxPrice,
+  sortBy,
+  sortAsc,
+  pageToken = null
+) => {
   let paramsObj = {
     sportID: sportID,
   };
+  if (numResults) paramsObj.numResults = numResults;
   if (startDate) paramsObj.startDate = startDate;
   if (endDate) paramsObj.endDate = endDate;
+  if (minPrice) paramsObj.minPrice = minPrice;
+  if (maxPrice) paramsObj.maxPrice = maxPrice;
+  if (sortBy) paramsObj.sortBy = sortBy;
+  if (sortAsc) paramsObj.sortAsc = sortAsc;
   const params = { parameters: paramsObj };
   const functionRID = EXEC_FUNCS.getUnseenEbayLinksQuery.functionRID;
   const version = EXEC_FUNCS.getUnseenEbayLinksQuery.version;
+  return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+export const alternateRecordSearch = async (oauthToken, searchParam, numResults, pageToken = null) => {
+  let paramsObj = {
+    searchParam: searchParam,
+  };
+  if (numResults) paramsObj.numResults = numResults;
+  const params = { parameters: paramsObj };
+  const functionRID = EXEC_FUNCS.alternateRecordSearch.functionRID;
+  const version = EXEC_FUNCS.alternateRecordSearch.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });

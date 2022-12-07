@@ -42,7 +42,7 @@ const SearchableDropdown = ({ value, handleValueChange, possibleValues }) => {
     <div className="SearchableDropdown">
       <Dropdown>
         <Dropdown.Toggle as={CustomToggle} id="dropdown-custom-components">
-          {value?.name}
+          {value && typeof value === 'object' ? value.name : value}
         </Dropdown.Toggle>
 
         <Dropdown.Menu
@@ -54,8 +54,8 @@ const SearchableDropdown = ({ value, handleValueChange, possibleValues }) => {
         >
           {possibleValues?.map((val, i) => {
             return (
-              <Dropdown.Item key={val.name + i} eventKey={i} onClick={() => handleValueChange(val)}>
-                {val.name}
+              <Dropdown.Item key={'searchable-dropdown-item' + i} eventKey={i} onClick={() => handleValueChange(val)}>
+                {typeof val === 'object' ? val.name : val}
               </Dropdown.Item>
             );
           })}
