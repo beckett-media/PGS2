@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import Nav from 'react-bootstrap/Nav';
+import { forwardRef, useState } from 'react';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import { Button, Spinner } from 'react-bootstrap';
+import { Button, Spinner, Form, InputGroup } from 'react-bootstrap';
 import Card from 'react-bootstrap/Card';
 import {
   Chart as ChartJS,
@@ -16,21 +15,25 @@ import {
   Legend,
 } from 'chart.js';
 import IntersectionSearch from '../components/IntersectionSearch';
-import MarketDataReport from '../components/MarketDataReport';
-import MarketDataScatter from '../components/MarketDataScatter';
-import MarketDataBar from '../components/MarketDataBar';
+import GenerateMarketTrackingData from '../components/GenerateMarketTrackingData';
+import DatePicker from 'react-datepicker';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import { EBAY_COL } from '../utils/constants';
+import { dateToUnix } from '../utils/helpers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
 const MarketTracking = () => {
   const oauthToken = useContext(TokenContext);
 
-  const [tab, setTab] = useState('market');
   const [marketData, setMarketData] = useState();
+  const [graded, setGraded] = useState(false);
+  const [startDateInput, setStartDateInput] = useState();
+  const [endDateInput, setEndDateInput] = useState();
+  const [minPrice, setMinPrice] = useState();
+  const [maxPrice, setMaxPrice] = useState();
 
   // Query Terms Variable
   const [intersectionTerms, setIntersectionTerms] = useState([]);
@@ -43,6 +46,131 @@ const MarketTracking = () => {
   const BATCH_SIZE = PACKET_SIZE * 10;
   const MAX_SERVER_SIZE = 9000;
 
+  // Function which generates an HTML file based on the market data and downloads it.
+  // HTML file is generated using the MarketDataReport component, and is styled using CSS.
+  function generateHTML(data) {
+    const generatedHtml = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Market Data</title>
+        <style>
+        html {
+          line-height: 1.15;
+          -webkit-text-size-adjust: 100%;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+          'Droid Sans', 'Helvetica Neue', sans-serif;
+          padding-left: 50px;
+        }
+        body {
+          margin: 0;
+        }
+        main {
+          display: block;
+        }
+        h1 {
+          font-size: 2em;
+          margin: 0.27em 0;
+          font-weight: bold;
+        }
+        h2, h3, h4, h5, h6 {
+          margin: 0.1em 0;
+        }
+        h3 {
+          margin-top: 20px;
+        }
+        .modified-table {
+          border-collapse: collapse;
+          border-spacing: 0;
+          empty-cells: show;
+          border: 1px solid #cbcbcb;
+          width: 800px;
+          margin: 0.27em 0;
+        }
+        .modified-table td,
+        .modified-table th {
+          border-left: 1px solid #cbcbcb;/*  inner column border */
+          border-width: 0 0 0 1px;
+          font-size: inherit;
+          margin: 0;
+        }
+        .modified-table thead {
+          background-color: #e0e0e0;
+          color: #000;
+          text-align: left;
+          vertical-align: bottom;
+        }
+        .modified-table td {
+          background-color: transparent;
+        }
+        .modified-table-striped {
+          border-collapse: collapse;
+          border-spacing: 0;
+          empty-cells: show;
+          border: 1px solid #cbcbcb;
+          width: 800px;
+          margin: 0.27em 0;
+        }
+        .modified-table-striped tr:nth-child(2n-1) td {
+          background-color: #f2f2f2;
+        }
+        .modified-table-striped thead {
+          background-color: #e0e0e0;
+          color: #000;
+          text-align: left;
+          vertical-align: bottom;
+        }
+        .modified-table-striped td,
+        .modified-table-striped th {
+          border-left: 1px solid #cbcbcb;/*  inner column border */
+          border-width: 0 0 0 1px;
+          font-size: inherit;
+        }
+        .modified-table-prices {
+          width: 800px;
+          text-align: left;
+          margin: 0.27em 0;
+        }
+        </style>
+      </head>
+      <body>
+        <h1>Market Data</h1>
+      </body>
+      ${GenerateMarketTrackingData({ data, graded })}
+    `;
+    const blob = new Blob([generatedHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `market_data_${intersectionTerms.map((term) => term.term.replace(' ', '_')).join('_')}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  const customDatePicker = (date, setDate, queryActive) => {
+    const InputButton = forwardRef(({ value, onClick }, ref) => (
+      <Button
+        variant="info"
+        className={`w-50 ${!queryActive ? 'text-white' : 'text-muted'}`}
+        ref={ref}
+        value={value}
+        onClick={onClick}
+        disabled={queryActive ? 1 : 0}
+      >
+        {value}
+      </Button>
+    ));
+    return (
+      <DatePicker
+        selected={date}
+        onChange={(date) => setDate(date)}
+        customInput={<InputButton />}
+        dateFormat="MM-dd-yyyy"
+      />
+    );
+  };
+
   async function handleToggleQuery(e) {
     e.preventDefault();
     if (!intersectionTerms.length) return;
@@ -52,7 +180,15 @@ const MarketTracking = () => {
       let itemIDMap = {};
       setLoading(true);
       const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
-      await API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(0, PACKET_SIZE)).then((data) => {
+      await API.getBatchMergedEbayLinksForItems(
+        oauthToken,
+        itemIDList.slice(0, PACKET_SIZE),
+        graded,
+        startDateInput ? dateToUnix(startDateInput) : null,
+        endDateInput ? dateToUnix(endDateInput) : null,
+        minPrice ? parseInt(minPrice) : null,
+        maxPrice ? parseInt(maxPrice) : null
+      ).then((data) => {
         setMarketData(data);
         setLoading(false);
         itemIDMap = data
@@ -67,9 +203,19 @@ const MarketTracking = () => {
       for (let i = PACKET_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
         promises = [];
         for (let j = i; j < i + BATCH_SIZE; j += PACKET_SIZE) {
-          promises.push(API.getBatchMergedEbayLinksForItems(oauthToken, itemIDList.slice(j, j + PACKET_SIZE)));
+          if (j + PACKET_SIZE > itemIDList.length) continue;
+          promises.push(
+            API.getBatchMergedEbayLinksForItems(
+              oauthToken,
+              itemIDList.slice(j, j + PACKET_SIZE),
+              graded,
+              startDateInput ? dateToUnix(startDateInput) * 1000 : null,
+              endDateInput ? dateToUnix(endDateInput) * 1000 : null,
+              minPrice ? parseInt(minPrice) : null,
+              maxPrice ? parseInt(maxPrice) : null
+            )
+          );
         }
-        // eslint-disable-next-line no-loop-func
         Promise.all(promises).then((results) => {
           setMarketData((prev) => [...prev, ...results.flat()]);
           results.forEach((data) => {
@@ -86,7 +232,16 @@ const MarketTracking = () => {
       }
       if (redoItems.length) {
         redoItems.forEach(([itemID, count]) => {
-          API.getMergedEbayLinksForItem(oauthToken, itemID, count).then((data) => {
+          API.getMergedEbayLinksForItem(
+            oauthToken,
+            itemID,
+            count,
+            graded,
+            startDateInput ? dateToUnix(startDateInput) * 1000 : null,
+            endDateInput ? dateToUnix(endDateInput) * 1000 : null,
+            minPrice ? parseInt(minPrice) : null,
+            maxPrice ? parseInt(maxPrice) : null
+          ).then((data) => {
             setMarketData((prev) => [...prev, ...data]);
           });
         });
@@ -100,14 +255,66 @@ const MarketTracking = () => {
     <Col className="d-flex flex-grow-1" style={{ flexDirection: 'column' }}>
       <Row className="m-0 p-0">
         {!loading ? (
-          <IntersectionSearch
-            intersectionTerms={intersectionTerms}
-            setIntersectionTerms={(args) => {
-              setIntersectionTerms(args);
-            }}
-            queryActive={queryActive}
-            handleQuerySubmit={handleToggleQuery}
-          ></IntersectionSearch>
+          <div>
+            <div className="w-100 p-0 border rounded p-4 bg-light d-flex align-items-center">
+              <h5>Market Report Parameters</h5>
+              <InputGroup className="mb-3">
+                <Col>
+                  <Form.Check
+                    type="switch"
+                    id="custom-switch"
+                    label="Show Graded Cards Only"
+                    checked={graded}
+                    onChange={(e) => {
+                      setGraded(e.target.checked);
+                    }}
+                    className="mt-4"
+                    disabled={queryActive ? 1 : 0}
+                  />
+                </Col>
+                <Col className={`${!queryActive ? 'text-black' : 'text-muted'}`}>
+                  Start Date:
+                  {customDatePicker(startDateInput, setStartDateInput, queryActive)}
+                </Col>
+                <Col className={`${!queryActive ? 'text-black' : 'text-muted'}`}>
+                  End Date:
+                  {customDatePicker(endDateInput, setEndDateInput, queryActive)}
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Minimum Price"
+                    value={minPrice}
+                    onChange={(e) => {
+                      setMinPrice(e.target.value);
+                    }}
+                    disabled={queryActive ? 1 : 0}
+                    className="w-50 mt-3"
+                  />
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Maximum Price"
+                    value={maxPrice}
+                    onChange={(e) => {
+                      setMaxPrice(e.target.value);
+                    }}
+                    disabled={queryActive ? 1 : 0}
+                    className="w-50 mt-3"
+                  />
+                </Col>
+              </InputGroup>
+            </div>
+            <IntersectionSearch
+              intersectionTerms={intersectionTerms}
+              setIntersectionTerms={(args) => {
+                setIntersectionTerms(args);
+              }}
+              queryActive={queryActive}
+              handleQuerySubmit={handleToggleQuery}
+            ></IntersectionSearch>
+          </div>
         ) : (
           <Card className="w-25 mt-5 p-5 mx-auto my-auto">
             <Row>
@@ -134,40 +341,13 @@ const MarketTracking = () => {
       <Row className="mx-0 mt-3 flex-grow-1">
         {queryActive && !loading ? (
           <>
-            <Col sm={2} className="h-100 px-3">
-              <Nav
-                variant="pills"
-                bg="dark"
-                className="flex-column"
-                activeKey={tab}
-                onSelect={(selectedKey) => setTab(selectedKey)}
-              >
-                <Nav.Item>
-                  <Nav.Link eventKey="market">Market Statistics</Nav.Link>
-                </Nav.Item>
-                <Nav.Item>
-                  <Nav.Link eventKey="detail">Detailed Set List</Nav.Link>
-                </Nav.Item>
-                <Nav.Item>
-                  <Nav.Link eventKey="print">Print</Nav.Link>
-                </Nav.Item>
-              </Nav>
-            </Col>
-            <Col sm={10} className="pl-5 pr-0">
-              {tab === 'market' ? (
-                <>
-                  <Row md={6} className="h-50">
-                    <div
-                      className="h-100 w-100"
-                      style={{ position: 'relative', display: 'inline-block', width: '100%' }}
-                    >
-                      <MarketDataScatter data={marketData}></MarketDataScatter>
-                    </div>
-                  </Row>
-                </>
-              ) : null}
-              {tab === 'detail' ? <MarketDataReport data={marketData}></MarketDataReport> : null}
-              {tab === 'print' ? <Button>Print Data</Button> : null}
+            <Col sm={10} className="w-100 p-0 rounded p-4 bg-light">
+              <div>
+                There are currently {marketData.length} sales in the market data report.
+                <br />
+                <br />
+              </div>
+              <Button onClick={() => generateHTML(marketData)}>Generate Market Report</Button>
             </Col>
           </>
         ) : null}

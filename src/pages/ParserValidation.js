@@ -14,11 +14,8 @@ import { TokenContext } from '../AppRouter';
 import Loading from '../components/Loading';
 import { CATEGORIES } from '../utils/constants';
 import MatchSuggestion from '../components/MatchSuggestion';
+import { dateToUnix } from '../utils/helpers';
 
-// utility TODO: make global
-const dateToUnix = (date) => {
-  return Math.floor(date.getTime() / 1000);
-};
 const NUM_RESULTS = 200;
 
 const ParserValidation = ({}) => {
