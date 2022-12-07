@@ -13,12 +13,14 @@ const PricingGrid = ({
   hiddenHeaders = [],
   columnsToFilterBy = [],
   comparators = {},
+  editableFuncs = {},
   sortable = true,
   filter = true,
   editable = true,
   resizable = true,
   loading = false,
   setSelected = null,
+  onCellDoubleClicked,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
@@ -41,6 +43,7 @@ const PricingGrid = ({
       const colField = event.colDef.field;
       const rowIndex = event.rowIndex;
       const changedValue = event.value;
+      const itemId = event.data.itemId;
       const isOriginalValue = changedValue === rowData[rowIndex][colField];
 
       console.log('change', { event, colField, rowIndex, changedValue, isOriginalValue });
@@ -55,7 +58,10 @@ const PricingGrid = ({
           // if (isOriginalValue) {
           //   delete [colField][rowIndex];
           // } else {
-          draft[colField][rowIndex] = changedValue;
+          draft[colField][itemId] = {
+            changedValue,
+            rowIndex,
+          };
           // }
         })
       );
@@ -101,17 +107,15 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            return !!unSavedChanges?.[key]?.[params.rowIndex];
+            return !!unSavedChanges?.[key]?.[params.data.itemId];
           },
         },
+        editable: editableFuncs[key] || editable,
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editable, editableFuncs]
   );
 
-  const defaultColDef = useMemo(
-    () => ({ sortable, filter, editable, resizable }),
-    [sortable, filter, editable, resizable]
-  );
+  const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
   return (
     <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
@@ -121,6 +125,7 @@ const PricingGrid = ({
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
+        onCellDoubleClicked={onCellDoubleClicked}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
@@ -140,8 +145,10 @@ PricingGrid.propTypes = {
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
   columnsToFilterBy: PropTypes.arrayOf(PropTypes.string),
   comparators: PropTypes.objectOf(PropTypes.func),
+  editableFuncs: PropTypes.objectOf(PropTypes.func),
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
+  onCellDoubleClicked: PropTypes.func,
 };
 
 export default PricingGrid;

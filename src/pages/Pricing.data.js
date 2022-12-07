@@ -53,6 +53,9 @@ export const columnHeaders = [
   'setName',
 ];
 
+export const playerNameColumnIndex = columnHeaders.indexOf('playerName');
+export const teamNameColumnIndex = columnHeaders.indexOf('teamName');
+
 export const columnHeaderOrders = [
   'cardNum',
   'defaultDescription',
@@ -123,6 +126,14 @@ export const comparators = {
     if (!valueB) return 1;
     return valueA.trim().toLowerCase().localeCompare(valueB.trim().toLowerCase());
   },
+};
+
+export const editableFuncs = {
+  percentage: (params) => {
+    return !params.data.factor ? false : true;
+  },
+  playerName: () => false,
+  teamName: () => false,
 };
 
 export const columnsToFilterBy = ['cardNum'];
