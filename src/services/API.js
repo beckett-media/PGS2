@@ -747,17 +747,14 @@ export const editAllItemInfoStrings = async (oauthToken, tableChanges) => {
       console.log(err);
     }
   }
-  let percentagePromise = percentages.map((percentage) => {
-    let changeString = percentage.percentage.changedValue;
-    let itemId = percentage.itemId;
-    let playerName = percentage.percentage['player'];
-    let setYear = percentage.percentage['setYear'];
-    return handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
-  });
-  while (percentagePromise.length) {
-    const slicedArray = percentagePromise.splice(0, 10);
+  for (let i = 0; i < percentages.length; i++) {
+    let changeString = percentages[i].percentage.changedValue;
+    let itemId = percentages[i].itemId;
+    let playerName = percentages[i].percentage['player'];
+    let setYear = percentages[i].percentage['setYear'];
+    console.log(changeString, itemId, playerName, setYear);
     try {
-      await Promise.all(slicedArray);
+      await handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
     } catch (err) {
       console.log(err);
     }
@@ -1068,14 +1065,15 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
     let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
     let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
     pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
+    pricesCurrentBase = pricesCurrentBase.filter((price) => price !== null);
     let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
     pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
     pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
     let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
-    await Promise.all([
-      handlePPMPricingChangeViewMainTable(oauthToken, itemsBaseItemIds, percentage),
-      handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage),
-    ]);
+    console.log([itemId, ...itemsBaseItemIds], 'item ids');
+    console.log('per', percentage);
+    await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
+    await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
   } catch (err) {
     return err;
