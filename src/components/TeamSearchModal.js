@@ -12,7 +12,7 @@ const debounceLimit = 800; // 800ms
 export default function TeamSearchModal({ show, setShow, onOk, value }) {
   const handleClose = () => setShow(false);
   const token = useContext(TokenContext);
-  const [selectedValue, setSelectedValue] = useState();
+  const [selectedTeams, setSelectedTeams] = useState([]);
 
   const loadOptions = (inputValue, callback) => {
     API.getTeamsBasedOnTeamName(token, inputValue ?? value)
@@ -34,16 +34,20 @@ export default function TeamSearchModal({ show, setShow, onOk, value }) {
   };
 
   const handleSelectChange = useCallback((e) => {
-    setSelectedValue(e.value);
+    setSelectedTeams((values) => [...new Set([...values, e.value])]);
   }, []);
 
   const handleOkClick = () => {
-    onOk(selectedValue);
+    onOk(selectedTeams.join(';'));
     handleClose();
   };
 
+  const removeTeam = (p) => {
+    setSelectedTeams((values) => values.filter((v) => v !== p));
+  };
+
   React.useEffect(() => {
-    setSelectedValue(value);
+    setSelectedTeams((value || '').split(';'));
   }, [value]);
 
   return (
@@ -62,9 +66,19 @@ export default function TeamSearchModal({ show, setShow, onOk, value }) {
             />
           </InputGroup>
 
-          <p>
-            <b>Selected team: </b> {selectedValue ? selectedValue : <i>None</i>}
+          <p className="mb-2">
+            <b>Selected teams</b>
           </p>
+          <ul>
+            {selectedTeams.map((p) => (
+              <li className="my-1" key={p}>
+                {p}{' '}
+                <Button variant="outline-danger" size="sm" className="ml-md-4" onClick={() => removeTeam(p)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="primary" onClick={handleOkClick}>
