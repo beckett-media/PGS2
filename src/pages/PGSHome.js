@@ -10,13 +10,17 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import ListGroupItem from 'react-bootstrap/esm/ListGroupItem';
 import Image from 'react-bootstrap/Image';
 import styles from './PGSHome.scss';
+import { AiOutlineInfoCircle } from 'react-icons/ai';
 
 const Layout = () => {
   return (
     <div className="w-100 mx-auto mt-5">
       <h3 className="text-center">Welcome to Price Guide Software 2.0.</h3>
       <Card className="w-50 mx-auto mt-5">
-        <Card.Header>Getting Started & Instructions</Card.Header>
+        <Card.Header>
+          <AiOutlineInfoCircle size={20} className="info-icon" />
+          Getting Started & Instructions
+        </Card.Header>
         <Card.Body>
           <Accordion>
             <AccordionItem eventKey="0">
@@ -117,7 +121,19 @@ const Layout = () => {
             </AccordionItem>
             <AccordionItem eventKey="2">
               <AccordionHeader>Price Cards</AccordionHeader>
-              <AccordionBody>Sample Text (TBD)</AccordionBody>
+              <AccordionBody>
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>1. Sample Text 1</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>2. Sample Text 2</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>3. Sample Text 3</p>
+                  </ListGroupItem>
+                </ListGroup>
+              </AccordionBody>
             </AccordionItem>
             <AccordionItem eventKey="3">
               <AccordionHeader>Validate Marketplace Data</AccordionHeader>

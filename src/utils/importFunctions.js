@@ -1,29 +1,9 @@
 import { importItems, importThreeItems } from '../services/API';
+import { Queue } from './queue';
+import { ImportError } from './error';
 
 const REQ_BATCH_SIZE = 45;
 const REQ_SIZE = 3;
-
-const categoryToID = {
-  soccer: 364957,
-  'australian rules fb': 687027,
-  basketball: 185226,
-  boxing: 367265,
-  miscsports: 485146,
-  'non-sports': 468286,
-  tennis: 364955,
-  baseball: 185223,
-  racing: 186450,
-  rugby: 681114,
-  hockey: 185225,
-  golf: 186451,
-  multisport: 367307,
-  wrestling: 364956,
-  cricket: 681113,
-  mma: 475770,
-  figurines: 366837,
-  pokemon: 477173,
-  football: 185224,
-};
 
 const checklistColumnToKey = {
   RC: 'RC',
@@ -79,184 +59,136 @@ function modifyParams(paramsArray) {
   return newParams;
 }
 
-class PromiseQueue {
-  static queue = [];
-  static pendingPromises = 0;
-  static stop = false;
+/**
+ * Makes API calls for Param Items (Initial Run)
+ * @param {string} oauthToken
+ * @param {Queue} params
+ * @param {*} stateCallback
+ * @param {Integer} size
+ * @returns {Queue}
+ */
+async function paramRunner(oauthToken, params, size, stateCallback = null, newSetSize = 0) {
+  let endPosition = 0;
+  let retries = new Queue();
+  let promises = [];
+  let batch = [];
+  let paramList = [];
+  let paramTracker = [];
+  let modifiedParams = {};
+  let loadbar = 0;
 
-  static enqueue(promise) {
-    return new Promise((resolve, reject) => {
-      this.queue.push({
-        promise,
-        resolve,
-        reject,
+  while (!params.isEmpty()) {
+    promises = [];
+    endPosition = Math.min(REQ_BATCH_SIZE, params.length);
+    batch = params.batchDequeue(endPosition);
+
+    for (let i = 0; i < batch.length; i += REQ_SIZE) {
+      paramList = batch.slice(i, i + REQ_SIZE);
+      if (paramList.length < REQ_SIZE) {
+        for (var j = 0; j < paramList.length; j++) {
+          promises.push(importItems(oauthToken, paramList[j]));
+          paramTracker.push([paramList[j]]);
+        }
+      } else {
+        modifiedParams = modifyParams(paramList);
+        promises.push(importThreeItems(oauthToken, modifiedParams));
+        paramTracker.push(paramList);
+      }
+    }
+
+    await Promise.allSettled(promises).then((results) => {
+      let rejectedResults = results
+        .map((result, index) => {
+          if (result.status === 'rejected') {
+            return index;
+          }
+          return null;
+        })
+        .filter((result) => result !== null);
+      rejectedResults.forEach((index) => {
+        paramTracker[index].forEach((param) => {
+          retries.enqueue(param);
+        });
       });
-      this.dequeue();
+    });
+
+    loadbar = ((endPosition + newSetSize - retries.length) * 1.0) / size;
+    if (stateCallback !== null) {
+      stateCallback(Math.max(loadbar, 0));
+    }
+  }
+  return retries;
+}
+
+/**
+ * Makes API calls for Param Items (Retries)
+ * @param {string} oauthToken
+ * @param {Queue} params
+ * @param {*} stateCallback
+ */
+async function retryRunner(oauthToken, params) {
+  let promises = [];
+  let batch = [];
+  let paramTracker = [];
+  let failedParams = [];
+  while (!params.isEmpty()) {
+    promises = [];
+    batch = params.batchDequeue(REQ_BATCH_SIZE);
+    for (let i = 0; i < batch.length; i += 1) {
+      promises.push(importItems(oauthToken, batch[i]));
+      paramTracker.push(batch[i]);
+    }
+    await Promise.allSettled(promises).then((results) => {
+      let rejectedResults = results
+        .map((result, index) => {
+          if (result.status === 'rejected') {
+            return index;
+          }
+          return null;
+        })
+        .filter((result) => result !== null);
+      rejectedResults.forEach((index) => {
+        failedParams.push(paramTracker[index]);
+      });
     });
   }
-
-  static dequeue() {
-    if (this.pendingPromises > 60) {
-      return false;
-    }
-    if (this.stop) {
-      this.queue = [];
-      this.stop = false;
-      return;
-    }
-    const nextPromise = this.queue.shift();
-    if (!nextPromise) {
-      return false;
-    }
-    try {
-      this.pendingPromises += 1;
-      nextPromise
-        .promise()
-        .then((value) => {
-          this.pendingPromises -= 1;
-          nextPromise.resolve(value);
-          this.dequeue();
-        })
-        .catch((err) => {
-          this.pendingPromises -= 1;
-          nextPromise.reject(err);
-          this.dequeue();
-        });
-    } catch (err) {
-      this.pendingPromises -= 1;
-      nextPromise.reject(err);
-      this.dequeue();
-    }
-    return true;
-  }
+  return failedParams;
 }
 
-const asyncFunc = (text, ms) =>
-  new Promise((r) => {
-    setTimeout(() => r(text), ms);
-  }).then((res) => {});
-
-export const test = () => {
-  const timeout = [7000, 3000, 3000, 4000, 4000];
-  for (let i = 0; i < 5; i++) {
-    PromiseQueue.enqueue(() => asyncFunc(`${i + 1}_func`, timeout[i]));
-  }
-};
-
-export const batchCalls = async (newSetParams, oldSetParams) => {
-  let position = 0;
-  let batch = [];
-  let newSetPromises = [];
-  let modifiedParams = {};
-  let paramList = [];
-  while (position < newSetParams.length) {
-    batch = newSetParams.slice(position, position + REQ_BATCH_SIZE);
-    for (var i = 0; i < batch.length; i += REQ_SIZE) {
-      paramList = batch.slice(i, i + REQ_SIZE);
-      if (paramList.length < REQ_SIZE) {
-        for (var j = 0; j < paramList.length; j++) {
-          newSetPromises.push(importItems(paramList[j]));
-        }
-      } else {
-        modifiedParams = modifyParams(paramList);
-        newSetPromises.push(importThreeItems(modifiedParams));
-      }
-    }
-    await Promise.allSettled(newSetPromises);
-    position += REQ_BATCH_SIZE;
-  }
-
-  position = 0;
-  while (position < oldSetParams.length) {
-    if (oldSetParams.length < REQ_SIZE) {
-      for (j = 0; j < paramList.length; j++) {
-        PromiseQueue.enqueue(() => importItems(paramList[j]));
-      }
-    } else {
-      modifiedParams = modifyParams(paramList);
-      PromiseQueue.enqueue(() => importThreeItems(paramList[j]));
-    }
-    position += REQ_SIZE;
-  }
-};
-
+/**
+ * Iterates through queue and makes API calls to import items, using helper functions.
+ * @param {*} oauthToken
+ * @param { Queue } newSetParams
+ * @param { Queue } oldSetParams
+ * @param {*} stateCallback
+ */
 async function promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback = null) {
-  const originalOrderSize = newSetParams.length + oldSetParams.length;
-  let position = 0;
-  let batch = [];
-  let newSetPromises = [];
-  let oldSetPromises = [];
-  let modifiedParams = {};
-  let paramList = [];
-  let endPosition = 0;
-  let loadbar = 0;
-  while (position < newSetParams.length) {
-    newSetPromises = [];
-    endPosition = Math.min(position + REQ_BATCH_SIZE, newSetParams.length);
-    batch = newSetParams.slice(position, endPosition);
-    for (var i = 0; i < batch.length; i += REQ_SIZE) {
-      paramList = batch.slice(i, i + REQ_SIZE);
-      if (paramList.length < REQ_SIZE) {
-        for (var j = 0; j < paramList.length; j++) {
-          newSetPromises.push(importItems(oauthToken, paramList[j]));
-        }
-      } else {
-        modifiedParams = modifyParams(paramList);
-        newSetPromises.push(importThreeItems(oauthToken, modifiedParams));
-      }
-    }
-    loadbar = ((endPosition - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize;
-    if (stateCallback !== null) {
-      stateCallback(Math.max(loadbar, 0));
-    }
-    const results = await Promise.allSettled(newSetPromises);
-    if (results.some((r) => r.status === 'rejected')) {
-      console.error(`promiseDeliverer failed ${results}`);
-      throw new Error('Import failed');
-    }
-    loadbar = (endPosition * 1.0) / originalOrderSize;
-    if (stateCallback !== null) {
-      stateCallback(Math.max(loadbar, 0));
-    }
-    position += REQ_BATCH_SIZE;
+  const newSetSize = newSetParams.length;
+  const totalSize = newSetSize + oldSetParams.length;
+  let failedParams = [];
+  const newSetRetries = await paramRunner(oauthToken, newSetParams, totalSize, stateCallback, 0);
+  if (!newSetRetries.isEmpty()) {
+    failedParams = await retryRunner(oauthToken, newSetRetries);
   }
-
-  position = 0;
-  while (position < oldSetParams.length) {
-    oldSetPromises = [];
-    endPosition = Math.min(position + REQ_BATCH_SIZE, oldSetParams.length);
-    batch = oldSetParams.slice(position, endPosition);
-    for (i = 0; i < batch.length; i += REQ_SIZE) {
-      paramList = batch.slice(i, i + REQ_SIZE);
-      if (paramList.length < REQ_SIZE) {
-        for (j = 0; j < paramList.length; j++) {
-          oldSetPromises.push(importItems(oauthToken, paramList[j]));
-        }
-      } else {
-        modifiedParams = modifyParams(paramList);
-        oldSetPromises.push(importThreeItems(oauthToken, modifiedParams));
-      }
+  if (!oldSetParams.isEmpty()) {
+    const oldSetRetries = await paramRunner(oauthToken, oldSetParams, totalSize, stateCallback, newSetSize);
+    if (!oldSetRetries.isEmpty()) {
+      failedParams = failedParams.concat(await retryRunner(oauthToken, oldSetRetries));
     }
-    loadbar = ((endPosition + newSetParams.length - REQ_BATCH_SIZE / 2.0) * 1.0) / originalOrderSize;
-    if (stateCallback !== null) {
-      stateCallback(Math.max(loadbar, 0));
-    }
-    const results = await Promise.allSettled(oldSetPromises);
-    if (results.some((r) => r.status === 'rejected')) {
-      console.error(`promiseDeliverer failed ${results}`);
-      throw new Error('Import failed');
-    }
-    loadbar = ((endPosition + newSetParams.length) * 1.0) / originalOrderSize;
-    if (stateCallback !== null) {
-      stateCallback(Math.max(loadbar, 0));
-    }
-    position += REQ_BATCH_SIZE;
+  }
+  if (failedParams.length > 0) {
+    throw new ImportError(`Failed to Import ${failedParams.length} Items`, failedParams);
   }
 }
 
+/**
+ * Starts import process and passes in parameters to helper functions.
+ * @param {string} oauthToken
+ * @param {Array} data
+ */
 export async function importDriver(oauthToken, data, stateCallback = null) {
-  const newSetParams = [];
-  const oldSetParams = [];
+  const newSetParams = new Queue();
+  const oldSetParams = new Queue();
   const header = data[0];
   let rowParams = {};
   let lastSetYear = '';
@@ -275,9 +207,9 @@ export async function importDriver(oauthToken, data, stateCallback = null) {
     lastSetYear = rowParams.setYear;
     lastSetName = rowParams.setName;
     if (newSet) {
-      newSetParams.push(rowParams);
+      newSetParams.enqueue(rowParams);
     } else {
-      oldSetParams.push(rowParams);
+      oldSetParams.enqueue(rowParams);
     }
   }
   return promiseDeliverer(oauthToken, newSetParams, oldSetParams, stateCallback);

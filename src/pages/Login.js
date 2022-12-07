@@ -3,7 +3,6 @@ import { Button, Image } from 'react-bootstrap';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import Card from 'react-bootstrap/Card';
 import { SiPalantir } from 'react-icons/si';
 
 const Login = ({ login }) => {
@@ -22,7 +21,7 @@ const Login = ({ login }) => {
               <h6 className="text-secondary mt-4 mb-4">Welcome to Price Guide Software - 2.0 </h6>
 
               <div className="w-100 d-flex justify-content-center">
-                <Button onClick={login}>
+                <Button variant="info" className="text-white" onClick={login}>
                   Log in with Palantir <SiPalantir />{' '}
                 </Button>
               </div>

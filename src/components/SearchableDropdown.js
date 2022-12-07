@@ -4,6 +4,8 @@ import { Form, Dropdown, Button } from 'react-bootstrap';
 // Custom Toggle and Menu components for React Bootstrap Dropdown
 const CustomToggle = React.forwardRef(({ children, onClick }, ref) => (
   <Button
+    variant="outline-secondary"
+    className="w-100"
     ref={ref}
     onClick={(e) => {
       e.preventDefault();
@@ -21,7 +23,7 @@ const CustomMenu = React.forwardRef(({ children, style, className, 'aria-labelle
     <div ref={ref} style={style} className={className} aria-labelledby={labeledBy}>
       <Form.Control
         autoFocus
-        className="mx-3 my-2 w-auto"
+        className="mx-3 my-2 w-100"
         placeholder="Type to filter..."
         onChange={(e) => setSearchValue(e.target.value)}
         value={searchValue}

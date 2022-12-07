@@ -1,4 +1,5 @@
 import { sortAlphaNum } from '../utils/sort';
+import { toTitleCase } from '../utils/string';
 
 export const initSetInputValues = {
   setMagDesc: '',
@@ -49,6 +50,7 @@ export const columnHeaders = [
   'teamName',
   'webDescription',
   'weight',
+  'setName',
 ];
 
 export const columnHeaderOrders = [
@@ -110,14 +112,81 @@ export const altColumnHeaderOrders = [
   'cardSort',
 ];
 
-export const hiddenHeaders = ['baseItemId', 'itemId', 'setId', 'legacyItemId'];
-
 export const comparators = {
   cardNum: (valueA, valueB, nodeA, nodeB, isDescending) => {
     if (!valueA) return -1;
     if (!valueB) return 1;
     return -1 * sortAlphaNum(valueA, valueB);
   },
+  setName: (valueA, valueB, nodeA, nodeB, isDescending) => {
+    if (!valueA) return -1;
+    if (!valueB) return 1;
+    return valueA.trim().toLowerCase().localeCompare(valueB.trim().toLowerCase());
+  },
 };
 
 export const columnsToFilterBy = ['cardNum'];
+
+export const staticGroups = [
+  {
+    name: 'attributes',
+    groupTypeId: 17,
+  },
+  {
+    name: 'brands',
+    groupTypeId: 32,
+  },
+  {
+    name: 'cardSize',
+    groupTypeId: 45,
+  },
+  {
+    name: 'character',
+    groupTypeId: 49,
+  },
+  {
+    name: 'flags',
+    groupTypeId: 35,
+  },
+  {
+    name: 'genre',
+    groupTypeId: 47,
+  },
+  {
+    name: 'manufacturer',
+    groupTypeId: 31,
+  },
+  {
+    name: 'prop',
+    groupTypeId: 48,
+  },
+  {
+    name: 'sports',
+    groupTypeId: 29,
+  },
+  {
+    name: 'type',
+    groupTypeId: 50,
+  },
+];
+export const defaultHeadersToHide = ['baseItemId', 'itemId', 'setId', 'legacyItemId', 'prop', 'setYear', 'setName'];
+export const altDefaultHeadersToHide = ['baseItemId', 'itemId', 'setId', 'legacyItemId', 'prop'];
+export const hideSelectOptions = columnHeaders
+  .filter((h) => defaultHeadersToHide.indexOf(h) === -1)
+  .map((h) => ({ value: h, label: toTitleCase(h) }));
+
+export const getSavedHideOptions = () => {
+  let savedHeaders = localStorage.getItem('pricing-grid-hidden-headers');
+
+  if (savedHeaders) {
+    savedHeaders = JSON.parse(savedHeaders);
+  } else {
+    savedHeaders = [];
+  }
+
+  return savedHeaders.map((h) => ({ value: h, label: toTitleCase(h) }));
+};
+
+export const saveHideOptions = (options) => {
+  localStorage.setItem('pricing-grid-hidden-headers', JSON.stringify(options.map((opt) => opt.value)));
+};

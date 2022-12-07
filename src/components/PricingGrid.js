@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
 
 const PricingGrid = ({
+  unSavedChanges,
+  setUnsavedChanges,
   data = [],
   columnHeaders = [],
   columnHeaderOrders = [],
@@ -15,14 +18,50 @@ const PricingGrid = ({
   editable = true,
   resizable = true,
   loading = false,
+  setSelected = null,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
 
-  const onCellValueChanged = useCallback((event) => {
-    console.log('onCellValueChanged', event);
-  }, []);
+  if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
+    gridRef.current.columnApi.applyColumnState({
+      state: [
+        {
+          colId: setSelected ? 'cardNum' : 'setName',
+          sort: setSelected ? 'desc' : 'asc',
+        },
+      ],
+      defaultState: { sort: null },
+    });
+  }
+
+  const onCellValueChanged = useCallback(
+    (event) => {
+      const colField = event.colDef.field;
+      const rowIndex = event.rowIndex;
+      const changedValue = event.value;
+      const isOriginalValue = changedValue === rowData[rowIndex][colField];
+
+      console.log('change', { event, colField, rowIndex, changedValue, isOriginalValue });
+
+      if (!setUnsavedChanges) return;
+      setUnsavedChanges(
+        produce((draft) => {
+          if (!draft[colField]) {
+            draft[colField] = {};
+          }
+
+          // if (isOriginalValue) {
+          //   delete [colField][rowIndex];
+          // } else {
+          draft[colField][rowIndex] = changedValue;
+          // }
+        })
+      );
+    },
+    [rowData, setUnsavedChanges]
+  );
 
   useEffect(() => {
     const results = [];
@@ -47,6 +86,10 @@ const PricingGrid = ({
     }
 
     setRowData(results);
+
+    if (setUnsavedChanges) {
+      setUnsavedChanges({});
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders]);
 
@@ -56,8 +99,13 @@ const PricingGrid = ({
         field: key,
         hide: hiddenHeaders.indexOf(key) >= 0,
         comparator: comparators[key],
+        cellClassRules: {
+          'unsaved-cell': (params) => {
+            return !!unSavedChanges?.[key]?.[params.rowIndex];
+          },
+        },
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges]
   );
 
   const defaultColDef = useMemo(
@@ -66,13 +114,13 @@ const PricingGrid = ({
   );
 
   return (
-    <div className="ag-theme-alpine w-100 h-100">
+    <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
       <AgGridReact
         ref={gridRef}
         rowData={rowData}
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
-        onCellValueChanged={onCellValueChanged}
+        onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
@@ -92,6 +140,8 @@ PricingGrid.propTypes = {
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
   columnsToFilterBy: PropTypes.arrayOf(PropTypes.string),
   comparators: PropTypes.objectOf(PropTypes.func),
+  unSavedChanges: PropTypes.object,
+  setUnsavedChanges: PropTypes.func,
 };
 
 export default PricingGrid;

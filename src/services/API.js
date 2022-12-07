@@ -25,8 +25,10 @@ export const PERMISSIONS = [
   'offline_access',
 ];
 
-// foundry ontology api constants
+// multipass user endpoint
+const USER_ENDPOINT = `${CORS_PROXY}${FOUNDRY_DOMAIN}/multipass/api/me`;
 
+// foundry ontology api constants
 const ONTOLOGY_RID = 'ri.ontology.main.ontology.b034a691-27e9-4959-9bcc-bc99b1552c97';
 const ONTOLOGY_API_URL = `${CORS_PROXY}${FOUNDRY_DOMAIN}/api/v1/ontologies/${ONTOLOGY_RID}`;
 const ONTOLOGY_ENDPOINTS = {
@@ -80,7 +82,7 @@ const EXEC_FUNCS = {
   },
   getItemsFromSetSearch: {
     functionRID: 'ri.function-registry.main.function.94e33555-e279-4b5b-9ad4-69d0051d3e65',
-    version: '4.6.2',
+    version: '4.10.3',
   },
   getSetInfo: {
     functionRID: 'ri.function-registry.main.function.4193935e-a63e-4f79-a6b6-246192f0b75e',
@@ -132,7 +134,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.8.2',
+    version: '4.10.3',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
@@ -213,6 +215,11 @@ const ontologyCall = (oauthToken, endpoint, method, pageToken, body = null) => {
 const executorCall = (oauthToken, functionRID, version, pageToken, body = null) => {
   let url = `${EXEC_API_URL}/${functionRID}/versions/${version}/executeUntyped`;
   return foundryApiCall(oauthToken, url, 'POST', pageToken, body);
+};
+
+// User info endpoint API call
+export const getUserInfo = async (oauthToken) => {
+  return await foundryApiCall(oauthToken, USER_ENDPOINT, 'GET');
 };
 
 // TODO: there is a lot of repetitive code doing the functions this way, it can be abstracted if we refactor this

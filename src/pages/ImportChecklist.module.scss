@@ -1,6 +1,19 @@
-.checklistSubmitBtn {
+#checklistSubmitBtn {
   float: right;
-  margin-right: 16px;
+}
+
+.addIcon {
+  margin-left: 5px;
+  margin-bottom: 5px;
+}
+
+.importBody {
+  margin-top: 20px;
+}
+
+#dropzone:hover {
+  background-color: rgb(13, 202, 240, 0.3);
+  background-clip: padding-box;
 }
 
 .checklistProgressContainer {
@@ -9,4 +22,14 @@
 
 .checklistTableContainer {
   clear: both;
+}
+
+.checklistSubmitBtn:hover {
+  background-color: white;
+  color: black;
+  border-color: black;
+}
+
+.pricingGrid {
+  margin: 0px 15x 0px 15px;
 }

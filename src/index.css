@@ -13,3 +13,11 @@ code {
 #root {
   height: 100vh;
 }
+
+.unsaved-cell {
+  background-color: #0d6efd30;
+}
+
+.float-right {
+  float: right;
+}

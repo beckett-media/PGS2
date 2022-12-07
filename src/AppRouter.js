@@ -6,15 +6,12 @@ import PGSMenu from './pages/PGSMenu';
 import PGSHome from './pages/PGSHome';
 import ImportChecklist from './pages/ImportChecklist';
 import Pricing from './pages/Pricing';
-import TestPlayerTeams from './pages/TestPlayerTeams';
 import MarketTracking from './pages/MarketTracking';
 import ParserValidation from './pages/ParserValidation';
 import Login from './pages/Login';
 import NoPage from './pages/NoPage';
-import Testing from './pages/Testing';
 import Page from './components/Page';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Button } from 'react-bootstrap';
 
@@ -40,8 +37,6 @@ const AppRouter = () => {
             <Route path="pricing" element={<Pricing />} className="h-100" />
             <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
             <Route path="parser-validation" element={<ParserValidation />} className="h-100" />
-            <Route path="players-teams-testing" element={<TestPlayerTeams />} className="h-100" />
-            <Route path="testing" element={<Testing />} className="h-100" />
             <Route path="*" element={<NoPage />} className="h-100" />
           </Route>
         </Routes>
