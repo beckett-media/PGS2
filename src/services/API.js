@@ -110,7 +110,7 @@ const EXEC_FUNCS = {
   },
   getMergedEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.104ef7f3-d2fa-48e8-b20b-5a71c7cfec1c',
-    version: '3.3.6',
+    version: '3.5.0',
   },
   getBatchEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.ccd677c5-c997-4d4b-8c79-6f348dc1e9a0',
@@ -126,7 +126,7 @@ const EXEC_FUNCS = {
   },
   getBatchMergedEbayLinksForItems: {
     functionRID: 'ri.function-registry.main.function.bdfff102-15da-4430-817b-2d5c5461b549',
-    version: '3.3.6',
+    version: '3.5.0',
   },
   getAlternateEbayLinks: {
     functionRID: 'ri.function-registry.main.function.75db1b43-3153-4778-84c1-8d28320182f3',

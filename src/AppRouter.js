@@ -9,6 +9,7 @@ import Pricing from './pages/Pricing';
 import MarketTracking from './pages/MarketTracking';
 import ParserValidation from './pages/ParserValidation';
 import Login from './pages/Login';
+import Reports from './pages/Reports';
 import NoPage from './pages/NoPage';
 import Page from './components/Page';
 
@@ -37,6 +38,7 @@ const AppRouter = () => {
             <Route path="pricing" element={<Pricing />} className="h-100" />
             <Route path="market-tracking" element={<MarketTracking />} className="h-100" />
             <Route path="parser-validation" element={<ParserValidation />} className="h-100" />
+            <Route path="reports" element={<Reports />} className="h-100" />
             <Route path="*" element={<NoPage />} className="h-100" />
           </Route>
         </Routes>
