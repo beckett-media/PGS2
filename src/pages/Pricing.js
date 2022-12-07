@@ -132,7 +132,7 @@ const Pricing = () => {
 
   const handleSaveChangesClick = () => {
     console.log('table changes', unSavedChanges);
-    alert('Check console log for unsaved changes. TBD: API call');
+    alert('Currently, changes are not actually pushed to the database.');
     // TODO: API call, when success do (setUnsavedChanges({}))
   };
 
