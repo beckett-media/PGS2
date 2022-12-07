@@ -36,4 +36,8 @@ export class Queue {
   get length() {
     return this.queue.length;
   }
+
+  toArray() {
+    return this.queue;
+  }
 }
