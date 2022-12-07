@@ -12,7 +12,6 @@ import Login from './pages/Login';
 import NoPage from './pages/NoPage';
 import Page from './components/Page';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Button } from 'react-bootstrap';
 
