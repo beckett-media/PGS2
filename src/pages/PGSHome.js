@@ -121,7 +121,19 @@ const Layout = () => {
             </AccordionItem>
             <AccordionItem eventKey="2">
               <AccordionHeader>Price Cards</AccordionHeader>
-              <AccordionBody>Sample Text (TBD)</AccordionBody>
+              <AccordionBody>
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>1. Sample Text 1</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>2. Sample Text 2</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>3. Sample Text 3</p>
+                  </ListGroupItem>
+                </ListGroup>
+              </AccordionBody>
             </AccordionItem>
             <AccordionItem eventKey="3">
               <AccordionHeader>Validate Marketplace Data</AccordionHeader>
