@@ -3,6 +3,7 @@ export const VALIDATION_STATUSES = {
   devalidated: '2',
   unseen: '3',
   autovalidated: '4',
+  corrected: '5',
 };
 
 export const EBAY_COL = {
