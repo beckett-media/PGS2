@@ -40,7 +40,7 @@ const ONTOLOGY_ENDPOINTS = {
   addPlayer: '/actions/add-player/apply',
   addTeam: '/actions/add-team/apply',
   addStaticGroups: '/actions/add-static-groups/apply',
-  editItemInfo: '/actions/edit-items/apply',
+  editItemInfo: '/actions/new-action-77205db3-2827-bee7-b99d-1d8abf5bda6e/apply',
   addItemToPPM: '/actions/new-action-8034d9c9-e20e-d234-c983-bc93978e8b2f/apply',
   addPlayersAndTeams: '/actions/addplayersandteam/apply',
   getItemsSet: '/objects/RegularItemsSet',
@@ -59,6 +59,7 @@ const ONTOLOGY_ENDPOINTS = {
   handlePPMPricingChangeViewMainTable: '/actions/new-action-7861dec3-625b-e2ad-e2a6-eccf739d3932/apply',
   updateEbaySale: '/actions/update-sale-ebay/apply',
   editSetInfo: '/actions/edit-set-info/apply',
+  editItemInfoStrings: '/actions/handle-change-row-strings/apply',
 };
 
 // foundry executor function api constants
@@ -146,11 +147,11 @@ const EXEC_FUNCS = {
   },
   getPricesCurrentBaseWithItemsBase: {
     functionRID: 'ri.function-registry.main.function.2073cd8e-7004-4e4f-94c6-a5d90155a711',
-    version: '4.6.2',
+    version: '4.10.3',
   },
   getPricesRawWithPricesBase: {
     functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
-    version: '4.6.2',
+    version: '4.10.3',
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
@@ -738,6 +739,128 @@ export const addStaticGroups = async (oauthToken, groupName, newStaticGroup) => 
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.addStaticGroups, 'POST', null, JSON.stringify(params));
 };
 /**
+ * Driver Function for editing items in PGS.
+ * @param {string} oauthToken
+ * @param {string[]} tableChanges
+ */
+export const editAllItemInfo = async (oauthToken, tableChanges) => {
+  let returnValues = [];
+  for (const changeColumn in tableChanges) {
+    for (const itemId in tableChanges[changeColumn]) {
+      let changeString = tableChanges[changeColumn][itemId]['changedValue'];
+      let changeRow = tableChanges[changeColumn][itemId]['row'];
+      if (changeColumn === 'percentage') {
+        try {
+          let playerName = tableChanges[changeColumn][itemId]['player'];
+          let setYear = tableChanges[changeColumn][itemId]['setYear'];
+          await handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
+        } catch (err) {
+          throw err;
+        }
+      } else {
+        try {
+          await editItemInfo(oauthToken, itemId, changeColumn, changeString);
+        } catch (err) {
+          returnValues.push({ changeString, changeColumn, changeRow });
+        }
+      }
+    }
+  }
+  return returnValues;
+};
+export const editAllItemInfoStrings = async (oauthToken, tableChanges) => {
+  let newTable = { ...tableChanges };
+  let returnValues = [];
+  let percentages = [];
+  let rows = [];
+  for (const itemId in newTable) {
+    if (newTable[itemId].hasOwnProperty('percentage')) {
+      percentages.push({ percentage: newTable[itemId].percentage, itemId });
+    }
+    rows.push(editItemInfoStrings(oauthToken, newTable[itemId], itemId));
+  }
+  while (rows.length) {
+    const slicedArray = rows.splice(0, 10);
+    try {
+      await Promise.all(slicedArray);
+    } catch (err) {
+      console.log(err);
+      returnValues.push(err);
+    }
+  }
+  for (let i = 0; i < percentages.length; i++) {
+    let changeString = percentages[i].percentage.changedValue;
+    let itemId = percentages[i].itemId;
+    let playerName = percentages[i].percentage['player'];
+    let setYear = percentages[i].percentage['setYear'];
+    try {
+      await handleAllPPM(oauthToken, itemId, playerName, changeString, setYear);
+    } catch (err) {
+      returnValues.push(`PPM Fail ${itemId} ${playerName} ${setYear}`);
+    }
+  }
+  return returnValues;
+};
+export const editItemInfoStrings = async (oauthToken, row, itemId) => {
+  let {
+    defaultDescription,
+    cardNum,
+    magDescription,
+    bookDescription,
+    webDescription,
+    gradedCardDescription,
+    eBayCardDescription,
+    playerName,
+    teamName,
+    genre,
+    flags,
+    type,
+    cardSize,
+    sports,
+    character,
+    attributes,
+    prop,
+    runPrintg,
+    serial,
+    cardSort,
+    factor,
+    weight,
+    currentLowPrice,
+    currentHighPrice,
+  } = row;
+  const params = {
+    parameters: {
+      viewMainTable: itemId,
+      itemsBase: itemId,
+      defaultDescription,
+      cardNum,
+      magDescription,
+      bookDescription,
+      webDescription,
+      gradedCardDescription,
+      eBayCardDescription,
+      playerName,
+      teamName,
+      genre,
+      flags,
+      type,
+      cardSize,
+      sports,
+      character,
+      attributes,
+      prop,
+      runPrintg,
+      serial,
+      cardSort,
+      factor,
+      weight,
+      currentLowPrice,
+      currentHighPrice,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editItemInfoStrings, 'POST', null, JSON.stringify(params));
+};
+/**
  * The main function to call to edit items in PGS search and view table. This works for all columns
  * excluding players/teams and percentage.
  *
@@ -978,16 +1101,16 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
     let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
     let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
     pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
+    pricesCurrentBase = pricesCurrentBase.filter((price) => price !== null);
     let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
     pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
+    pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
     let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
-    await Promise.all([
-      handlePPMPricingChangeViewMainTable(oauthToken, itemsBaseItemIds, percentage),
-      handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage),
-    ]);
+    await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
+    await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
   } catch (err) {
-    return err;
+    throw err;
   }
 }
 
