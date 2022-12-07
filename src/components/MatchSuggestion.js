@@ -134,7 +134,7 @@ const MatchSuggestion = ({ link }) => {
       })
       .catch((error) => {
         console.error('ERROR:', error);
-        alert('Link Change Failed!', error);
+        alert('Link Change Failed! (Work in progress)', error);
         setPendingLinkEdit(false);
       });
   };
@@ -196,7 +196,15 @@ const MatchSuggestion = ({ link }) => {
             ) : (
               alternatives?.map((altLink, index) => {
                 return (
-                  <ListGroup.Item key={'alternate-link' + index} onClick={() => setAlternateSelected(altLink)} action>
+                  <ListGroup.Item
+                    key={'alternate-link' + index}
+                    onClick={() => {
+                      altLink.itemId === alternateSelected?.itemId
+                        ? setAlternateSelected(null)
+                        : setAlternateSelected(altLink);
+                    }}
+                    action
+                  >
                     <Row className="d-flex">
                       <Col xs={'auto'} className={'me-1'}>
                         <Form.Check checked={altLink.itemId === alternateSelected?.itemId} type={'radio'} readOnly />
@@ -231,14 +239,23 @@ const MatchSuggestion = ({ link }) => {
               {link.auctionTitleClean}
             </a>
           </td>
-          <td>${link.salePrice}</td>
+          <td>
+            {link.salePrice ? '$' : null}
+            {link.salePrice}
+          </td>
           <td>{link.dateSold}</td>
           <td>
             {link.gradedBy} {link.grade}
           </td>
-          <td>{link.pricePercentage}%</td>
+          <td>
+            {link.pricePercentage}
+            {link.pricePercentage ? '%' : null}
+          </td>
           <td>{link.beckettDescriptionClean}</td>
-          <td>${link.pgsPrice}</td>
+          <td>
+            {link.pgsPrice ? '$' : null}
+            {link.pgsPrice}
+          </td>
           <td>
             <ButtonGroup>
               <Button
