@@ -291,6 +291,7 @@ const Pricing = () => {
   );
 
   let queryContent = null;
+  const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
   if (searchType === 'set') {
     queryContent = queryActive ? (
       <>
@@ -383,12 +384,12 @@ const Pricing = () => {
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
                   <Col>
-                    {setContentView === 'pricing-grid' ? (
+                    {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
                       <Button
-                        variant="primary"
+                        variant="info"
                         onClick={handleSaveChangesClick}
                         disabled={savingChanges}
-                        className="float-right"
+                        className="float-right text-white"
                       >
                         Save changes
                       </Button>
