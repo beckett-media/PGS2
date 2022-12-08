@@ -161,6 +161,26 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
     version: '3.4.8',
   },
+  pprGetTotalSetSize: {
+    functionRID: 'ri.function-registry.main.function.75e03aa7-4095-4073-89f2-3e2d80180fdd',
+    version: '0.5.1',
+  },
+  pprGetTotalSets: {
+    functionRID: 'ri.function-registry.main.function.3523ef68-b1c8-4819-8b3c-dae32e6b7e8a',
+    version: '0.5.1',
+  },
+  pprGetItemsPerSets: {
+    functionRID: 'ri.function-registry.main.function.995fcc7c-c27f-4b23-a0ed-2b12d9428018',
+    version: '0.5.1',
+  },
+  pprGetPlayersPerItem: {
+    functionRID: 'ri.function-registry.main.function.92266696-907d-4c3b-8163-e95964df1719',
+    version: '0.5.1',
+  },
+  pprGetPlayerNamesMapped: {
+    functionRID: 'ri.function-registry.main.function.aa23db04-de24-414b-bc1c-b71cba95bcf3',
+    version: '0.5.1',
+  },
 };
 
 // Foundry API call
@@ -628,6 +648,93 @@ export const alternateRecordSearch = async (oauthToken, searchParam, numResults,
   const functionRID = EXEC_FUNCS.alternateRecordSearch.functionRID;
   const version = EXEC_FUNCS.alternateRecordSearch.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+// PPR Functions
+
+/**
+ * Returns the total number of sets for a given sport and range of years.
+ */
+export const pprGetTotalSetSize = async (oauthToken, sportID, yearArray) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSetSize.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSetSize.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the sets for a given sport and range of years.
+ * LegacyIDToken is used to paginate through the results.
+ */
+export const pprGetTotalSets = async (oauthToken, sportID, yearArray, legacyIDToken = 0) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+      legacyIDToken: legacyIDToken,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSets.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the items for a list of sets.
+ */
+export const pprGetItemsPerSets = async (oauthToken, setsArray) => {
+  const params = {
+    parameters: {
+      setsArray: setsArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetItemsPerSets.functionRID;
+  const version = EXEC_FUNCS.pprGetItemsPerSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the players for a list of items.
+ */
+export const pprGetPlayersPerItem = async (oauthToken, itemArray) => {
+  const params = {
+    parameters: {
+      itemArray: itemArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPlayersPerItem.functionRID;
+  const version = EXEC_FUNCS.pprGetPlayersPerItem.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Given a list of playerIDs and their counts, returns a mapping of player names to their counts.
+ */
+export const pprGetPlayerNamesMapped = async (oauthToken, playerIDs, setIDs) => {
+  const params = {
+    parameters: {
+      playerIDs: playerIDs,
+      setIDs: setIDs,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPlayerNamesMapped.functionRID;
+  const version = EXEC_FUNCS.pprGetPlayerNamesMapped.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
 };

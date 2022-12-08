@@ -14,8 +14,8 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import IntersectionSearch from '../components/IntersectionSearch';
-import GenerateMarketTrackingData from '../components/GenerateMarketTrackingData';
+import IntersectionSearch from './IntersectionSearch';
+import GenerateMarketTrackingData from './GenerateMarketTrackingData';
 import DatePicker from 'react-datepicker';
 import * as API from '../services/API';
 import { useContext } from 'react';

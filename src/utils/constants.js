@@ -113,3 +113,24 @@ export const CATEGORIES = [
     id: 364956,
   },
 ];
+
+export const SPORTS = [
+  'Australian Rules FB',
+  'Baseball',
+  'Basketball',
+  'Boxing',
+  'Cricket',
+  'Football',
+  'Golf',
+  'Hockey',
+  'MiscSports',
+  'MMA',
+  'Multisport',
+  'Racing',
+  'Rugby',
+  'Soccer',
+  'Tennis',
+  'Wrestling',
+];
+
+export const SPORT_CATEGORIES = CATEGORIES.filter((category) => SPORTS.includes(category.name));
