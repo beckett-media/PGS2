@@ -14,14 +14,15 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import IntersectionSearch from '../components/IntersectionSearch';
-import GenerateMarketTrackingData from '../components/GenerateMarketTrackingData';
+import IntersectionSearch from './IntersectionSearch';
+import GenerateMarketTrackingData from './GenerateMarketTrackingData';
 import DatePicker from 'react-datepicker';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import { EBAY_COL } from '../utils/constants';
 import { dateToUnix } from '../utils/helpers';
+import { Queue } from '../utils/queue';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -42,8 +43,7 @@ const MarketTracking = () => {
   const [queryActive, setQueryActive] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const PACKET_SIZE = 10;
-  const BATCH_SIZE = PACKET_SIZE * 10;
+  const PACKET_SIZE = 25;
   const MAX_SERVER_SIZE = 9000;
 
   // Function which generates an HTML file based on the market data and downloads it.
@@ -173,82 +173,91 @@ const MarketTracking = () => {
 
   async function handleToggleQuery(e) {
     e.preventDefault();
+    let currQueryActive = queryActive;
     if (!intersectionTerms.length) return;
     if (!queryActive) {
-      let promises = [];
-      let redoItems = [];
-      let itemIDMap = {};
+      setQueryActive(true);
       setLoading(true);
-      const itemIDList = (await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms)).map((card) => card[1]);
-      await API.getBatchMergedEbayLinksForItems(
-        oauthToken,
-        itemIDList.slice(0, PACKET_SIZE),
-        graded,
-        startDateInput ? dateToUnix(startDateInput) : null,
-        endDateInput ? dateToUnix(endDateInput) : null,
-        minPrice ? parseInt(minPrice) : null,
-        maxPrice ? parseInt(maxPrice) : null
-      ).then((data) => {
-        setMarketData(data);
-        setLoading(false);
-        itemIDMap = data
-          .map((item) => item[EBAY_COL['itemID']])
-          .reduce((acc, e) => acc.set(e, (acc.get(e) || 0) + 1), new Map());
-        Array.from(itemIDMap.entries()).forEach(([itemID, count]) => {
-          if (count > MAX_SERVER_SIZE / PACKET_SIZE) {
-            redoItems.push([itemID, count]);
+      currQueryActive = false;
+      const itemQueue = new Queue();
+      const redoQueue = new Queue();
+      let itemCount = 0;
+      let firstResult = true;
+      let initialItems = await API.intersectionSearchDriver(oauthToken, 0, intersectionTerms);
+      let legacyID = +initialItems[initialItems.length - 1][16];
+      itemQueue.enqueueBatch(initialItems.map((card) => card[1]));
+      itemCount += initialItems.length;
+
+      while (itemQueue.length > 0 || redoQueue.length > 0) {
+        if (itemQueue.length > 0) {
+          let ebayPromise = [];
+          for (var i = 0; i < 10; i++) {
+            let currItems = itemQueue.batchDequeue(PACKET_SIZE);
+            if (currItems.length === 0) break;
+            ebayPromise.push(
+              API.getBatchMergedEbayLinksForItems(
+                oauthToken,
+                currItems,
+                graded,
+                startDateInput ? dateToUnix(startDateInput) : null,
+                endDateInput ? dateToUnix(endDateInput) : null,
+                minPrice ? parseInt(minPrice) : null,
+                maxPrice ? parseInt(maxPrice) : null
+              )
+            );
           }
-        });
-      });
-      for (let i = PACKET_SIZE; i < itemIDList.length; i += BATCH_SIZE) {
-        promises = [];
-        for (let j = i; j < i + BATCH_SIZE; j += PACKET_SIZE) {
-          if (j + PACKET_SIZE > itemIDList.length) continue;
-          promises.push(
-            API.getBatchMergedEbayLinksForItems(
-              oauthToken,
-              itemIDList.slice(j, j + PACKET_SIZE),
-              graded,
-              startDateInput ? dateToUnix(startDateInput) * 1000 : null,
-              endDateInput ? dateToUnix(endDateInput) * 1000 : null,
-              minPrice ? parseInt(minPrice) : null,
-              maxPrice ? parseInt(maxPrice) : null
-            )
-          );
-        }
-        Promise.all(promises).then((results) => {
-          setMarketData((prev) => [...prev, ...results.flat()]);
+
+          let results = await Promise.all(ebayPromise);
           results.forEach((data) => {
-            itemIDMap = data
+            let itemIDMap = data
               .map((item) => item[EBAY_COL['itemID']])
               .reduce((acc, e) => acc.set(e, (acc.get(e) || 0) + 1), new Map());
             Array.from(itemIDMap.entries()).forEach(([itemID, count]) => {
               if (count > MAX_SERVER_SIZE / PACKET_SIZE) {
-                redoItems.push([itemID, count]);
+                redoQueue.enqueue([itemID, count]);
               }
             });
           });
-        });
-      }
-      if (redoItems.length) {
-        redoItems.forEach(([itemID, count]) => {
-          API.getMergedEbayLinksForItem(
-            oauthToken,
-            itemID,
-            count,
-            graded,
-            startDateInput ? dateToUnix(startDateInput) * 1000 : null,
-            endDateInput ? dateToUnix(endDateInput) * 1000 : null,
-            minPrice ? parseInt(minPrice) : null,
-            maxPrice ? parseInt(maxPrice) : null
-          ).then((data) => {
-            setMarketData((prev) => [...prev, ...data]);
+          if (firstResult) {
+            setMarketData(results.flat());
+            setLoading(false);
+            firstResult = false;
+          } else {
+            setMarketData((marketData) => [...marketData, ...results.flat()]);
+          }
+        }
+        if (redoQueue.length > 0) {
+          let redoPromise = [];
+          for (var j = 0; j < 10; j++) {
+            let currItem = redoQueue.dequeue();
+            if (!currItem) break;
+            redoPromise.push(
+              API.getMergedEbayLinksForItem(
+                oauthToken,
+                currItem[0],
+                currItem[1],
+                graded,
+                startDateInput ? dateToUnix(startDateInput) * 1000 : null,
+                endDateInput ? dateToUnix(endDateInput) * 1000 : null,
+                minPrice ? parseInt(minPrice) : null,
+                maxPrice ? parseInt(maxPrice) : null
+              )
+            );
+          }
+          Promise.allSettled(redoPromise).then((results) => {
+            setMarketData((marketData) => [...marketData, ...results.flat()]);
           });
-        });
+        }
+        if (itemCount % 5000 === 0) {
+          let promisedItems = await API.intersectionSearchDriver(oauthToken, legacyID, intersectionTerms);
+          itemQueue.enqueueBatch(promisedItems.map((card) => card[1]));
+          legacyID = +promisedItems[promisedItems.length - 1][16];
+          itemCount += promisedItems.length;
+        }
       }
     } else {
     }
-    setQueryActive(!queryActive);
+    setQueryActive(!currQueryActive);
   }
 
   return (
@@ -259,7 +268,7 @@ const MarketTracking = () => {
             <div className="w-100 p-0 border rounded p-4 bg-light d-flex align-items-center">
               <h5>Market Report Parameters</h5>
               <InputGroup className="mb-3">
-                <Col>
+                {/* <Col>
                   <Form.Check
                     type="switch"
                     id="custom-switch"
@@ -271,7 +280,7 @@ const MarketTracking = () => {
                     className="mt-4"
                     disabled={queryActive ? 1 : 0}
                   />
-                </Col>
+                </Col> */}
                 <Col className={`${!queryActive ? 'text-black' : 'text-muted'}`}>
                   Start Date:
                   {customDatePicker(startDateInput, setStartDateInput, queryActive)}

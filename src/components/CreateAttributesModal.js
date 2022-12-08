@@ -49,7 +49,7 @@ function CreateAttributesModal({ show, setShow, autoSelectedValue, setStaticSetI
           <Row>
             <InputGroup className="mb-3">
               <InputGroup.Text id="static-group">Static Group:</InputGroup.Text>
-              <Col md="4" lg="2" className="mb-sm-2 mb-xs-2 mb-lg-0">
+              <Col md="4" lg="2" className="mb-sm-2 mb-xs-2 mb-lg-0 w-50">
                 <SearchableDropdown
                   value={selectedValue}
                   handleValueChange={(val) => handleSelectedChange(val)}
@@ -66,9 +66,11 @@ function CreateAttributesModal({ show, setShow, autoSelectedValue, setStaticSetI
             {selectedValue ? (
               <Col>
                 <InputGroup className="mb-3">
-                  <InputGroup.Text id="new-static-group">New {selectedValue.name}:</InputGroup.Text>
+                  <InputGroup.Text id="new-static-group">
+                    New {selectedValue.name[0].toUpperCase() + selectedValue.name.slice(1)}:
+                  </InputGroup.Text>
                   <Form.Control
-                    placeholder={`New ${selectedValue.name}`}
+                    placeholder={`New ${selectedValue.name[0].toUpperCase() + selectedValue.name.slice(1)}`}
                     aria-label="New Static Group"
                     aria-describedby="new-static-group"
                     name="newStaticGroup"

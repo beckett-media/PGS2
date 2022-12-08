@@ -28,6 +28,7 @@ import {
 import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 import PlayerSearchModal from '../components/PlayerSearchModal';
 import TeamSearchModal from '../components/TeamSearchModal';
+import Loading from '../components/Loading';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -36,6 +37,7 @@ const Pricing = () => {
   const [searchType, setSearchType] = useState('set');
 
   const [hideToggleHover, sethideToggleHover] = useState(false);
+  const [deletingRows, setDeletingRows] = useState(false);
 
   // SetInfo values
   const [cardsetInputValues, setCardsetInputValues] = useState(initSetInputValues);
@@ -62,7 +64,8 @@ const Pricing = () => {
   const [playerToEdit, setPlayerToEdit] = useState();
   const [teamToEdit, setTeamToEdit] = useState();
   const rowNodeRef = useRef();
-
+  const gridRef = useRef();
+  let rowRef = useRef();
   // is there an intersection API call in progress
   const [pendingIntersection, setPendingIntersection] = useState(false);
   // is there a set search API call in progress
@@ -133,12 +136,16 @@ const Pricing = () => {
     setSavingChanges(true);
     API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
       setSavingChanges(false);
-      console.log(res);
       if (res.length) {
         alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
       }
       setUnsavedChanges({});
     });
+  };
+
+  const handleHideOptionsChange = (value) => {
+    setHideOptions(value);
+    saveHideOptions(value);
   };
 
   const handleChangeSearchType = (value) => {
@@ -197,10 +204,8 @@ const Pricing = () => {
 
   const onCellDoubleClicked = useCallback((params) => {
     const field = params.colDef.field;
-    console.log('cellClicked', params);
     if (field === 'playerName') {
       rowNodeRef.current = params.node;
-
       setShowPlayerModal(true);
       setPlayerToEdit({
         rowIndex: params.rowIndex,
@@ -252,7 +257,6 @@ const Pricing = () => {
           playerName: player,
         });
       }
-
       setUnsavedChanges(
         produce((draft) => {
           if (!draft[playerToEdit.itemId]) {
@@ -269,6 +273,52 @@ const Pricing = () => {
     setUnsavedChanges({});
   }, [tableData]);
 
+  const onBtForEachNodeAfterFilterAndSort = useCallback(() => {
+    gridRef.current.api.forEachNodeAfterFilterAndSort(playerMatch);
+  }, []);
+
+  const playerMatch = async (node, index) => {
+    await API.playerMatch(oauthToken, node.data.defaultDescription).then((res) => {
+      rowRef.current = node;
+      rowRef.current.setData({
+        ...rowRef.current.data,
+        playerName: res.executionResult.success.returnValue.flat().join('; '),
+      });
+      setUnsavedChanges(
+        produce((draft) => {
+          if (!draft[node.data.itemId]) {
+            draft[node.data.itemId] = {};
+          }
+          draft[node.data.itemId]['playerName'] = res.executionResult.success.returnValue.flat().join('; ');
+        })
+      );
+    });
+  };
+
+  const deleteRows = useCallback(() => {
+    setDeletingRows(true);
+    const selectedRows = gridRef.current.api.getSelectedRows();
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    const selectedData = selectedNodes.map((node) => node.data);
+    const selectedIds = selectedData.map((data) => data.itemId);
+    const deletePromise = API.deleteItems(oauthToken, selectedIds);
+    gridRef.current.api.applyTransaction({
+      remove: selectedRows,
+    });
+    setUnsavedChanges(
+      produce((draft) => {
+        selectedIds.forEach((id) => {
+          delete draft[id];
+        });
+      })
+    );
+    deletePromise.then(() => {
+      setDeletingRows(false);
+      gridRef.current.api.deselectAll();
+      setTableData((currentData) => currentData.filter((data) => !selectedIds.includes(data.itemId)));
+    });
+  }, []);
+
   let pricingGrid = (
     <PricingGrid
       data={tableData}
@@ -283,6 +333,7 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
+      ref={gridRef}
     />
   );
 
@@ -358,7 +409,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="set-info"
-                          checked={setContentView === 'set-info'}
+                          defaultChecked={setContentView === 'set-info'}
                         />{' '}
                         Set Info
                       </label>
@@ -370,7 +421,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="pricing-grid"
-                          checked={setContentView === 'pricing-grid'}
+                          defaultChecked={setContentView === 'pricing-grid'}
                         />{' '}
                         Pricing Grid
                       </label>
@@ -387,17 +438,40 @@ const Pricing = () => {
                         disabled={savingChanges}
                         className="float-right text-white"
                       >
-                        Save changes
+                        Save Changes
                       </Button>
                     ) : null}
                   </Col>
+                  {setContentView === 'pricing-grid' ? (
+                    <Col>
+                      {deletingRows ? (
+                        <Loading />
+                      ) : (
+                        <Button
+                          variant="danger"
+                          onDoubleClick={deleteRows}
+                          className="float-right text-white"
+                          disabled={deletingRows}
+                        >
+                          Delete Items
+                        </Button>
+                      )}
+                      <Button
+                        variant="info"
+                        onClick={onBtForEachNodeAfterFilterAndSort}
+                        className="float-right text-white"
+                      >
+                        Match Players
+                      </Button>
+                    </Col>
+                  ) : null}
                 </Row>
                 <Row>
                   {setContentView === 'pricing-grid' ? (
                     <Select
                       isMulti
                       value={hideOptions}
-                      onChange={setHideOptions}
+                      onChange={(e) => handleHideOptionsChange(e)}
                       name="hiddenHeaders"
                       placeholder="Select column headers to hide..."
                       options={hideSelectOptions}
@@ -414,6 +488,7 @@ const Pricing = () => {
                           <SetInfo
                             inputValues={cardsetInputValues}
                             handleInputChange={handleCardsetInputChange}
+                            headerlineCards={tableDataRecieved ? tableData.filter((row) => row[3] === '') : []}
                           ></SetInfo>
                         ),
                         'pricing-grid': pricingGrid,
@@ -451,7 +526,13 @@ const Pricing = () => {
               <h4 className="my-2 ts-1">Search</h4>
               <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'set' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="set" checked={searchType === 'set'} />{' '}
+                  <input
+                    className="tabs"
+                    type="radio"
+                    name="searchType"
+                    value="set"
+                    defaultChecked={searchType === 'set'}
+                  />{' '}
                   Set
                 </label>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'intersection' ? 'active' : '')}>
@@ -460,7 +541,7 @@ const Pricing = () => {
                     type="radio"
                     name="searchType"
                     value="intersection"
-                    checked={searchType === 'intersection'}
+                    defaultChecked={searchType === 'intersection'}
                   />{' '}
                   Intersection
                 </label>
@@ -507,6 +588,9 @@ const Pricing = () => {
                 handleQuerySubmit={handleIntersectQuerySubmit}
                 pendingIntersection={pendingIntersection}
                 width="full"
+                hasUnsavedChanges={hasUnsavedChanges}
+                handleSaveChangesClick={handleSaveChangesClick}
+                savingChanges={savingChanges}
               ></IntersectionSearch>
             </Col>
           </Row>

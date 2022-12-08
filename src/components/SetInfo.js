@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, InputGroup, Form, Dropdown, Card } from 'react-bootstrap';
-import { Button, Collapse, Fade, Badge } from 'react-bootstrap';
+import React, { useRef, useState, useEffect } from 'react';
+import { Row, Col, InputGroup, Form } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import SearchableDropdown from './SearchableDropdown';
 import * as API from '../services/API';
@@ -8,20 +8,67 @@ import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import StaticGroupsModal from './StaticGroupsModal';
 import CreateAttributesModal from '../components/CreateAttributesModal';
-const SetInfo = ({ inputValues, handleInputChange }) => {
+import CreatePlayerTeamsModal from '../components/CreatePlayerTeamsModal';
+import PricingGrid from './PricingGrid';
+import { columnHeaders } from '../pages/Pricing.data';
+
+const headerlineColumnOrder = [
+  'defaultDescription',
+  'flags',
+  'currentHighPrice',
+  'currentLowPrice',
+  'publishedHighPrice',
+  'publishedLowPrice',
+];
+
+const hiddenHeaderlineColumns = columnHeaders.filter((columnHeader) => {
+  return !headerlineColumnOrder.includes(columnHeader);
+});
+
+const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCards }, ref) => {
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   const [show, setShow] = useState(false);
   const [showAttributesModal, setShowAttributesModal] = useState(false);
+  const [showPlayerTeamsModal, setShowPlayerTeamsModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const gridRef = useRef();
+  const [unSavedChanges, setUnsavedChanges] = useState({});
+  const [savingChanges, setSavingChanges] = useState(false);
+
+  const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
+
+  const handleSaveChangesClick = () => {
+    setSavingChanges(true);
+    API.editHeaderlineChanges(oauthToken, unSavedChanges).then((res) => {
+      setSavingChanges(false);
+      setUnsavedChanges({});
+      gridRef.current.refreshData();
+    });
+  };
+
+  const headerlineGrid = (
+    <PricingGrid
+      data={headerlineCards}
+      columnHeaders={columnHeaders}
+      hiddenHeaders={hiddenHeaderlineColumns}
+      columnHeaderOrders={headerlineColumnOrder}
+      ref={gridRef}
+      height="20vh"
+      unSavedChanges={unSavedChanges}
+      setUnsavedChanges={setUnsavedChanges}
+    />
+  );
+
   useEffect(() => {
     const getStaticSetInfo = async () => {
       const staticSetInfoPromise = await API.getStaticGroups(oauthToken);
       setStaticSetInfo(staticSetInfoPromise);
     };
     getStaticSetInfo();
-  }, []);
+  }, [oauthToken]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -30,7 +77,7 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
     });
   };
   return (
-    <>
+    <div ref={ref}>
       {!hideSetInfo ? (
         <Form onSubmit={handleSubmit}>
           <Col className="mt-3">
@@ -64,8 +111,19 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 </InputGroup>
               </Col>
               <Col>
-                <Button variant="outline-secondary align-self-end" onClick={(e) => setShowAttributesModal(true)}>
+                <Button
+                  variant="outline-secondary align-self-end"
+                  onClick={(e) => setShowAttributesModal(true)}
+                  className="mx-2"
+                >
                   Add New Attribute Data +
+                </Button>
+                <Button
+                  variant="outline-secondary align-self-end"
+                  onClick={(e) => setShowPlayerTeamsModal(true)}
+                  className="mx-2"
+                >
+                  Add New Player or Team Data +
                 </Button>
               </Col>
               {/* <Col>
@@ -260,6 +318,23 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 </Row>
               </Col>
             </Row>
+            {/* Heading Here */}
+            <Row className="mx-0 px-0 py-4">
+              <Col>
+                <h4 className="text-center mt-2 mb-0">Headerlines</h4>
+              </Col>
+            </Row>
+            {hasUnsavedChanges ? (
+              <Button
+                variant="info"
+                onClick={handleSaveChangesClick}
+                disabled={savingChanges}
+                className="float-right text-white"
+              >
+                Save Changes
+              </Button>
+            ) : null}
+            <Row>{headerlineGrid}</Row>
           </Col>
         </Form>
       ) : (
@@ -283,8 +358,14 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
         autoSelectedValue={false}
         setStaticSetInfo={setStaticSetInfo}
       ></CreateAttributesModal>
-    </>
+      <CreatePlayerTeamsModal
+        show={showPlayerTeamsModal}
+        setShow={setShowPlayerTeamsModal}
+        autoSelectedValue={false}
+        setStaticSetInfo={setStaticSetInfo}
+      ></CreatePlayerTeamsModal>
+    </div>
   );
-};
+});
 
 export default SetInfo;

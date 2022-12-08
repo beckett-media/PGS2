@@ -61,12 +61,12 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
         <Modal.Header closeButton>Select Player</Modal.Header>
         <Modal.Body>
           <InputGroup className="mb-3 d-flex align-items-center justify-content-center">
-            <InputGroup.Text id="player-input">Search player</InputGroup.Text>
+            <InputGroup.Text id="player-input">Search Player</InputGroup.Text>
             <AsyncSelect
               cacheOptions
               loadOptions={debouncedLoad}
               className="flex-1"
-              placeholder="Input player ..."
+              placeholder="Input Player..."
               onChange={handleSelectChange}
             />
           </InputGroup>
