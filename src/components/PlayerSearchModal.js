@@ -43,7 +43,7 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   }, []);
 
   const handleOkClick = () => {
-    onOk(selectedPlayers.join(';'));
+    onOk(selectedPlayers.join('; '));
     handleClose();
   };
 
@@ -52,7 +52,7 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   };
 
   React.useEffect(() => {
-    setSelectedPlayers((value || '').split(';'));
+    setSelectedPlayers((value || '').split('; '));
   }, [value]);
 
   return (

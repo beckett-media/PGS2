@@ -222,25 +222,22 @@ const Pricing = () => {
   }, []);
 
   const handleSelectTeam = useCallback(
-    (player) => {
-      if (!teamToEdit || teamToEdit.value === player) return;
+    (team) => {
+      if (!teamToEdit || teamToEdit.value === team) return;
 
       if (rowNodeRef.current) {
         rowNodeRef.current.setData({
           ...rowNodeRef.current.data,
-          teamName: player,
+          teamName: team,
         });
       }
 
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft['teamName']) {
-            draft['teamName'] = {};
+          if (!draft[teamToEdit.itemId]) {
+            draft[teamToEdit.itemId] = {};
           }
-          draft['teamName'][teamToEdit.itemId] = {
-            changedValue: player,
-            rowIndex: teamToEdit.rowIndex,
-          };
+          draft[teamToEdit.itemId]['teamName'] = team;
         })
       );
     },
@@ -260,13 +257,10 @@ const Pricing = () => {
 
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft['playerName']) {
-            draft['playerName'] = {};
+          if (!draft[playerToEdit.itemId]) {
+            draft[playerToEdit.itemId] = {};
           }
-          draft['playerName'][playerToEdit.itemId] = {
-            changedValue: player,
-            rowIndex: playerToEdit.rowIndex,
-          };
+          draft[playerToEdit.itemId]['playerName'] = player;
         })
       );
     },

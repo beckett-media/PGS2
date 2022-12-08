@@ -43,7 +43,7 @@ export default function TeamSearchModal({ show, setShow, onOk, value }) {
   }, []);
 
   const handleOkClick = () => {
-    onOk(selectedTeams.join(';'));
+    onOk(selectedTeams.join('; '));
     handleClose();
   };
 
@@ -52,7 +52,7 @@ export default function TeamSearchModal({ show, setShow, onOk, value }) {
   };
 
   React.useEffect(() => {
-    setSelectedTeams((value || '').split(';'));
+    setSelectedTeams((value || '').split('; '));
   }, [value]);
 
   return (
