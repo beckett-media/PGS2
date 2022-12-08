@@ -193,6 +193,10 @@ const Pricing = () => {
     [setSelected, hideOptions]
   );
 
+  const handleContentViewChange = (event) => {
+    setSetContentView(event.target.value);
+  };
+
   const onCellDoubleClicked = useCallback((params) => {
     const field = params.colDef.field;
     console.log('cellClicked', params);
@@ -287,6 +291,7 @@ const Pricing = () => {
   );
 
   let queryContent = null;
+  const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
   if (searchType === 'set') {
     queryContent = queryActive ? (
       <>
@@ -346,25 +351,45 @@ const Pricing = () => {
               <div className="bg-light border rounded p-3" style={{ minHeight: '60vh' }}>
                 <Row>
                   <Col>
-                    <ButtonGroup aria-label="Basic example">
-                      <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
+                    <div
+                      className="btn-group btn-group-toggle"
+                      data-toggle="buttons"
+                      onChange={handleContentViewChange}
+                    >
+                      <label className={'btn btn-outline-secondary ' + (setContentView === 'set-info' ? 'active' : '')}>
+                        <input
+                          className="tabs"
+                          type="radio"
+                          name="setContentView"
+                          value="set-info"
+                          autoComplete="off"
+                        />{' '}
                         Set Info
-                      </Button>
-                      <Button variant="secondary" onClick={() => setSetContentView('pricing-grid')}>
+                      </label>
+                      <label
+                        className={'btn btn-outline-secondary ' + (setContentView === 'pricing-grid' ? 'active' : '')}
+                      >
+                        <input
+                          className="tabs"
+                          type="radio"
+                          name="setContentView"
+                          value="pricing-grid"
+                          autoComplete="off"
+                        />{' '}
                         Pricing Grid
-                      </Button>
-                    </ButtonGroup>
+                      </label>
+                    </div>
                   </Col>
                   <Col>
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
                   <Col>
-                    {setContentView === 'pricing-grid' ? (
+                    {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
                       <Button
-                        variant="primary"
+                        variant="info"
                         onClick={handleSaveChangesClick}
                         disabled={savingChanges}
-                        className="float-right"
+                        className="float-right text-white"
                       >
                         Save changes
                       </Button>

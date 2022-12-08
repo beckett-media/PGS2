@@ -12,8 +12,7 @@ const CustomToggle = React.forwardRef(({ children, onClick }, ref) => (
       onClick(e);
     }}
   >
-    {children}
-    &#x25bc;
+    {children}&nbsp;&#x25bc;
   </Button>
 ));
 const CustomMenu = React.forwardRef(({ children, style, className, 'aria-labelledby': labeledBy }, ref) => {
