@@ -1,7 +1,5 @@
-import styles from './Pricing.scss';
-
-import React, { useState, useCallback, useMemo, useRef } from 'react';
-import { Container, Row, Col, Button, ButtonGroup, Collapse, Fade, Badge } from 'react-bootstrap';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { Container, Row, Col, Button, Collapse, Fade, Badge } from 'react-bootstrap';
 import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -266,6 +264,10 @@ const Pricing = () => {
     },
     [playerToEdit]
   );
+
+  useEffect(() => {
+    setUnsavedChanges({});
+  }, [tableData]);
 
   let pricingGrid = (
     <PricingGrid

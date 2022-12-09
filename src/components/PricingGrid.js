@@ -45,8 +45,6 @@ const PricingGrid = ({
       const changedValue = event.value;
       const isOriginalValue = changedValue === rowData[rowIndex][colField];
       const itemId = event.data.itemId;
-      const player = unSavedChanges['playerName']?.[itemId]?.[changedValue] || event.data.playerName;
-      let setYear = unSavedChanges['setYear']?.[itemId]?.[changedValue] || event.data.setYear;
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
         produce((draft) => {
@@ -57,8 +55,8 @@ const PricingGrid = ({
           if (colField === 'percentage') {
             draft[itemId][colField] = {
               changedValue,
-              player,
-              setYear,
+              player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
+              setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
               row: rowIndex,
             };
           } else {
@@ -94,9 +92,6 @@ const PricingGrid = ({
 
     setRowData(results);
 
-    if (setUnsavedChanges) {
-      setUnsavedChanges({});
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders]);
 
@@ -108,7 +103,7 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            return !!unSavedChanges?.[key]?.[params.data.itemId];
+            return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
         },
         editable: editableFuncs[key] || editable,
