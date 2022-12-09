@@ -25,6 +25,8 @@ const PricingGrid = ({
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
   const gridRef = useRef();
+  const [startFill, setStartFill] = useState();
+  const [fillRange, setFillRange] = useState();
 
   if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
     gridRef.current.columnApi.applyColumnState({
@@ -43,7 +45,7 @@ const PricingGrid = ({
       const colField = event.colDef.field;
       const rowIndex = event.rowIndex;
       const changedValue = event.value;
-      const isOriginalValue = changedValue === rowData[rowIndex][colField];
+      // const isOriginalValue = changedValue === rowData[rowIndex][colField];
       const itemId = event.data.itemId;
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
@@ -65,8 +67,50 @@ const PricingGrid = ({
         })
       );
     },
-    [rowData, setUnsavedChanges]
+    [setUnsavedChanges]
   );
+
+  const onCellClicked = useCallback(
+    (params) => {
+      const {
+        rowIndex,
+        colDef: { field },
+      } = params;
+      if (fillRange) {
+        setFillRange();
+        setStartFill();
+      } else if (!startFill) {
+        setStartFill({
+          rowIndex,
+          field,
+        });
+      } else {
+        // TODO: Shift key pressed
+        if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
+
+        if (field === startFill.field) {
+          const from = startFill.rowIndex < rowIndex ? startFill.rowIndex : rowIndex;
+          setFillRange({
+            type: 'col',
+            field,
+            from,
+            to: startFill.rowIndex === from ? rowIndex : startFill.rowIndex,
+          });
+        } else if (rowIndex === startFill.rowIndex) {
+          // TODO;
+        }
+      }
+    },
+    [startFill, fillRange]
+  );
+
+  console.log({ startFill, fillRange });
+
+  const onCellContextMenu = useCallback((params) => {
+    console.log('onCellContextMenu', params);
+    params.event.stopPropagation();
+    params.event.preventDefault();
+  }, []);
 
   useEffect(() => {
     const results = [];
@@ -105,10 +149,17 @@ const PricingGrid = ({
           'unsaved-cell': (params) => {
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
+          'filling-cell': (params) => {
+            if (fillRange && fillRange.type === 'col' && key === fillRange.field) {
+              console.log('params', params);
+              return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
+            }
+            return false;
+          },
         },
         editable: editableFuncs[key] || editable,
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, fillRange, editable]
   );
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
@@ -122,6 +173,8 @@ const PricingGrid = ({
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
         onCellDoubleClicked={onCellDoubleClicked}
+        onCellContextMenu={onCellContextMenu}
+        onCellClicked={onCellClicked}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
