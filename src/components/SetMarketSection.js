@@ -32,9 +32,9 @@ export default function SetMarketSection({ setData, resultsCap = 100 }) {
   const ref = useRef();
   const isVisible = useVisible(ref);
   setData = Array.from(new Set(setData)).sort((a, b) => {
-    let bidA = a[EBAY_COL['bidCount']] ? a[EBAY_COL['bidCount']] : 0;
-    let bidB = b[EBAY_COL['bidCount']] ? b[EBAY_COL['bidCount']] : 0;
-    return bidB - bidA;
+    let saleA = a[EBAY_COL['salePrice']] ? parseFloat(a[EBAY_COL['salePrice']]) : -10;
+    let saleB = b[EBAY_COL['salePrice']] ? parseFloat(b[EBAY_COL['salePrice']]) : -10;
+    return saleB - saleA;
   });
   const hiPrice = setData[0][EBAY_COL['hiPrice']];
   const loPrice = setData[0][EBAY_COL['loPrice']];

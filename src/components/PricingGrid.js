@@ -43,26 +43,25 @@ const PricingGrid = ({
       const colField = event.colDef.field;
       const rowIndex = event.rowIndex;
       const changedValue = event.value;
-      const itemId = event.data.itemId;
       const isOriginalValue = changedValue === rowData[rowIndex][colField];
-
-      console.log('change', { event, colField, rowIndex, changedValue, isOriginalValue });
-
+      const itemId = event.data.itemId;
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft[colField]) {
-            draft[colField] = {};
+          if (!draft[itemId]) {
+            draft[itemId] = {};
           }
 
-          // if (isOriginalValue) {
-          //   delete [colField][rowIndex];
-          // } else {
-          draft[colField][itemId] = {
-            changedValue,
-            rowIndex,
-          };
-          // }
+          if (colField === 'percentage') {
+            draft[itemId][colField] = {
+              changedValue,
+              player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
+              setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
+              row: rowIndex,
+            };
+          } else {
+            draft[itemId][colField] = changedValue;
+          }
         })
       );
     },
@@ -93,9 +92,6 @@ const PricingGrid = ({
 
     setRowData(results);
 
-    if (setUnsavedChanges) {
-      setUnsavedChanges({});
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders]);
 
@@ -107,12 +103,12 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            return !!unSavedChanges?.[key]?.[params.data.itemId];
+            return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
         },
         editable: editableFuncs[key] || editable,
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editable, editableFuncs]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
   );
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
@@ -139,13 +135,13 @@ PricingGrid.propTypes = {
   sortable: PropTypes.bool,
   filter: PropTypes.bool,
   editable: PropTypes.bool,
+  editableFuncs: PropTypes.objectOf(PropTypes.func),
   resizable: PropTypes.bool,
   columnHeaders: PropTypes.arrayOf(PropTypes.string).isRequired,
   columnHeaderOrders: PropTypes.arrayOf(PropTypes.string),
   hiddenHeaders: PropTypes.arrayOf(PropTypes.string),
   columnsToFilterBy: PropTypes.arrayOf(PropTypes.string),
   comparators: PropTypes.objectOf(PropTypes.func),
-  editableFuncs: PropTypes.objectOf(PropTypes.func),
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
   onCellDoubleClicked: PropTypes.func,

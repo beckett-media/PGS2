@@ -1,7 +1,5 @@
-import styles from './Pricing.scss';
-
-import React, { useState, useCallback, useMemo, useRef } from 'react';
-import { Container, Row, Col, Button, ButtonGroup, Collapse, Fade, Badge } from 'react-bootstrap';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { Container, Row, Col, Button, Collapse, Fade, Badge } from 'react-bootstrap';
 import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -71,6 +69,7 @@ const Pricing = () => {
   const [pendingSetSearch, setPendingSetSearch] = useState(false);
   // is there a set retrieval API call in progress
   const [pendingSetRetrieval, setPendingSetRetrieval] = useState(false);
+  const [savingChanges, setSavingChanges] = useState(false);
 
   // Tables states
   // TODO: Retrieve card data in as a result of queries
@@ -131,9 +130,15 @@ const Pricing = () => {
   };
 
   const handleSaveChangesClick = () => {
-    console.log('table changes', unSavedChanges);
-    alert('Currently, changes are not actually pushed to the database.');
-    // TODO: API call, when success do (setUnsavedChanges({}))
+    setSavingChanges(true);
+    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
+      setSavingChanges(false);
+      console.log(res);
+      if (res.length) {
+        alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
+      }
+      setUnsavedChanges({});
+    });
   };
 
   const handleChangeSearchType = (value) => {
@@ -186,6 +191,10 @@ const Pricing = () => {
     [setSelected, hideOptions]
   );
 
+  const handleContentViewChange = (event) => {
+    setSetContentView(event.target.value);
+  };
+
   const onCellDoubleClicked = useCallback((params) => {
     const field = params.colDef.field;
     console.log('cellClicked', params);
@@ -211,25 +220,22 @@ const Pricing = () => {
   }, []);
 
   const handleSelectTeam = useCallback(
-    (player) => {
-      if (!teamToEdit || teamToEdit.value === player) return;
+    (team) => {
+      if (!teamToEdit || teamToEdit.value === team) return;
 
       if (rowNodeRef.current) {
         rowNodeRef.current.setData({
           ...rowNodeRef.current.data,
-          teamName: player,
+          teamName: team,
         });
       }
 
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft['teamName']) {
-            draft['teamName'] = {};
+          if (!draft[teamToEdit.itemId]) {
+            draft[teamToEdit.itemId] = {};
           }
-          draft['teamName'][teamToEdit.itemId] = {
-            changedValue: player,
-            rowIndex: teamToEdit.rowIndex,
-          };
+          draft[teamToEdit.itemId]['teamName'] = team;
         })
       );
     },
@@ -249,18 +255,19 @@ const Pricing = () => {
 
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft['playerName']) {
-            draft['playerName'] = {};
+          if (!draft[playerToEdit.itemId]) {
+            draft[playerToEdit.itemId] = {};
           }
-          draft['playerName'][playerToEdit.itemId] = {
-            changedValue: player,
-            rowIndex: playerToEdit.rowIndex,
-          };
+          draft[playerToEdit.itemId]['playerName'] = player;
         })
       );
     },
     [playerToEdit]
   );
+
+  useEffect(() => {
+    setUnsavedChanges({});
+  }, [tableData]);
 
   let pricingGrid = (
     <PricingGrid
@@ -280,6 +287,7 @@ const Pricing = () => {
   );
 
   let queryContent = null;
+  const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
   if (searchType === 'set') {
     queryContent = queryActive ? (
       <>
@@ -339,21 +347,46 @@ const Pricing = () => {
               <div className="bg-light border rounded p-3" style={{ minHeight: '60vh' }}>
                 <Row>
                   <Col>
-                    <ButtonGroup aria-label="Basic example">
-                      <Button variant="secondary" onClick={() => setSetContentView('set-info')}>
+                    <div
+                      className="btn-group btn-group-toggle"
+                      data-toggle="buttons"
+                      onChange={handleContentViewChange}
+                    >
+                      <label className={'btn btn-outline-secondary ' + (setContentView === 'set-info' ? 'active' : '')}>
+                        <input
+                          className="tabs"
+                          type="radio"
+                          name="setContentView"
+                          value="set-info"
+                          checked={setContentView === 'set-info'}
+                        />{' '}
                         Set Info
-                      </Button>
-                      <Button variant="secondary" onClick={() => setSetContentView('pricing-grid')}>
+                      </label>
+                      <label
+                        className={'btn btn-outline-secondary ' + (setContentView === 'pricing-grid' ? 'active' : '')}
+                      >
+                        <input
+                          className="tabs"
+                          type="radio"
+                          name="setContentView"
+                          value="pricing-grid"
+                          checked={setContentView === 'pricing-grid'}
+                        />{' '}
                         Pricing Grid
-                      </Button>
-                    </ButtonGroup>
+                      </label>
+                    </div>
                   </Col>
                   <Col>
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
                   <Col>
-                    {setContentView === 'pricing-grid' ? (
-                      <Button variant="primary" onClick={handleSaveChangesClick} className="float-right">
+                    {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                      <Button
+                        variant="info"
+                        onClick={handleSaveChangesClick}
+                        disabled={savingChanges}
+                        className="float-right text-white"
+                      >
                         Save changes
                       </Button>
                     ) : null}
@@ -366,6 +399,7 @@ const Pricing = () => {
                       value={hideOptions}
                       onChange={setHideOptions}
                       name="hiddenHeaders"
+                      placeholder="Select column headers to hide..."
                       options={hideSelectOptions}
                       className="basic-multi-select my-2"
                       classNamePrefix="select"
@@ -417,10 +451,17 @@ const Pricing = () => {
               <h4 className="my-2 ts-1">Search</h4>
               <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'set' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="set" autoComplete="off" /> Set
+                  <input className="tabs" type="radio" name="searchType" value="set" checked={searchType === 'set'} />{' '}
+                  Set
                 </label>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'intersection' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="intersection" autoComplete="off" />{' '}
+                  <input
+                    className="tabs"
+                    type="radio"
+                    name="searchType"
+                    value="intersection"
+                    checked={searchType === 'intersection'}
+                  />{' '}
                   Intersection
                 </label>
               </div>

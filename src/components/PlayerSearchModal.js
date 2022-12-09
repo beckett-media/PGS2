@@ -1,49 +1,58 @@
-import React, { useState, useCallback, useContext } from 'react';
+import React, { useState, useCallback, useContext, useMemo } from 'react';
 import { InputGroup, Form } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import AsyncSelect from 'react-select/async';
 import Modal from 'react-bootstrap/Modal';
-import { debounce } from '../utils/string';
+import debounce from 'lodash.debounce';
 import * as API from '../services/API';
 import { TokenContext } from '../AppRouter';
 
-const debounceLimit = 800; // 800ms
+const debounceLimit = 500; // 500ms
 
 export default function PlayerSearchModal({ show, setShow, onOk, value }) {
   const handleClose = () => setShow(false);
   const token = useContext(TokenContext);
-  const [selectedValue, setSelectedValue] = useState();
+  const [selectedPlayers, setSelectedPlayers] = useState([]);
 
-  const loadOptions = (inputValue, callback) => {
-    API.getPlayersBasedOnPlayerName(token, inputValue ?? value)
-      .then((res) => {
-        const {
-          executionResult: { success, type },
-        } = res;
-        if (type !== 'success') {
-          callback([]);
-          return;
-        }
+  const loadOptions = useCallback(
+    (inputValue, callback) => {
+      API.getPlayersBasedOnPlayerName(token, inputValue)
+        .then((res) => {
+          const {
+            executionResult: { success, type },
+          } = res;
+          if (type !== 'success') {
+            callback([]);
+            return;
+          }
 
-        callback(success.returnValue.map((v) => ({ value: v, label: v })));
-      })
-      .catch((e) => {
-        alert('getPlayersBasedOnPlayerName error');
-        console.error(e);
-      });
-  };
+          callback(success.returnValue.map((v) => ({ value: v, label: v })));
+        })
+        .catch((e) => {
+          alert('getPlayersBasedOnPlayerName error');
+          console.error(e);
+        });
+    },
+    [token]
+  );
+
+  const debouncedLoad = useMemo(() => debounce(loadOptions, debounceLimit), [loadOptions]);
 
   const handleSelectChange = useCallback((e) => {
-    setSelectedValue(e.value);
+    setSelectedPlayers((values) => [...new Set([...values, e.value])]);
   }, []);
 
   const handleOkClick = () => {
-    onOk(selectedValue);
+    onOk(selectedPlayers.join('; '));
     handleClose();
   };
 
+  const removePlayer = (p) => {
+    setSelectedPlayers((values) => values.filter((v) => v !== p));
+  };
+
   React.useEffect(() => {
-    setSelectedValue(value);
+    setSelectedPlayers((value || '').split('; '));
   }, [value]);
 
   return (
@@ -55,16 +64,26 @@ export default function PlayerSearchModal({ show, setShow, onOk, value }) {
             <InputGroup.Text id="player-input">Search player</InputGroup.Text>
             <AsyncSelect
               cacheOptions
-              loadOptions={loadOptions}
-              defaultOptions
+              loadOptions={debouncedLoad}
               className="flex-1"
+              placeholder="Input player ..."
               onChange={handleSelectChange}
             />
           </InputGroup>
 
-          <p>
-            <b>Selected player: </b> {selectedValue ? selectedValue : <i>None</i>}
+          <p className="mb-2">
+            <b>Selected players</b>
           </p>
+          <ul>
+            {selectedPlayers.map((p) => (
+              <li className="my-1" key={p}>
+                {p}{' '}
+                <Button variant="outline-danger" size="sm" className="ml-md-4" onClick={() => removePlayer(p)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="primary" onClick={handleOkClick}>

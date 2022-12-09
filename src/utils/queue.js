@@ -7,6 +7,10 @@ export class Queue {
     this.queue.push(item);
   }
 
+  enqueueBatch(items) {
+    this.queue = this.queue.concat(items);
+  }
+
   dequeue() {
     if (this.isEmpty()) {
       return null;

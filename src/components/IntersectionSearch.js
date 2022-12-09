@@ -118,6 +118,7 @@ export default function IntersectionSearch({
                     <Dropdown.Item onClick={handleDropdownChange}>Brand</Dropdown.Item>
                     <Dropdown.Item onClick={handleDropdownChange}>Team Name</Dropdown.Item>
                     <Dropdown.Item onClick={handleDropdownChange}>Manufacturer</Dropdown.Item>
+                    <Dropdown.Item onClick={handleDropdownChange}>Sport</Dropdown.Item>
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>

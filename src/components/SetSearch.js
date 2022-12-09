@@ -14,6 +14,30 @@ const initialInputValues = {
   setYear: '',
   setCategory: { name: 'Category', id: 0 },
 };
+
+const categories = [
+  [687027, 'Australian Rules FB'],
+  [185223, 'Baseball'],
+  [185226, 'Basketball'],
+  [367265, 'Boxing'],
+  [681113, 'Cricket'],
+  [366837, 'Figurines'],
+  [185224, 'Football'],
+  [687030, 'Funko'],
+  [186451, 'Golf'],
+  [185225, 'Hockey'],
+  [485146, 'MiscSports'],
+  [475770, 'MMA'],
+  [367307, 'Multisport'],
+  [468286, 'Non-Sports'],
+  [477173, 'Pokemon'],
+  [186450, 'Racing'],
+  [681114, 'Rugby'],
+  [364957, 'Soccer'],
+  [364955, 'Tennis'],
+  [364956, 'Wrestling'],
+].sort((a, b) => (a[1] > b[1] ? 1 : b[1] > a[1] ? -1 : 0));
+
 export default function SetSearch({
   setSetResultsData,
   queryActive,
@@ -25,28 +49,6 @@ export default function SetSearch({
 
   const [pendingSearch, setPendingSearch] = useState(false);
   const [inputValues, setInputValues] = useState(initialInputValues);
-  let categories = [
-    [687027, 'Australian Rules FB'],
-    [185223, 'Baseball'],
-    [185226, 'Basketball'],
-    [367265, 'Boxing'],
-    [681113, 'Cricket'],
-    [366837, 'Figurines'],
-    [185224, 'Football'],
-    [687030, 'Funko'],
-    [186451, 'Golf'],
-    [185225, 'Hockey'],
-    [485146, 'MiscSports'],
-    [475770, 'MMA'],
-    [367307, 'Multisport'],
-    [468286, 'Non-Sports'],
-    [477173, 'Pokemon'],
-    [186450, 'Racing'],
-    [681114, 'Rugby'],
-    [364957, 'Soccer'],
-    [364955, 'Tennis'],
-    [364956, 'Wrestling'],
-  ].sort((a, b) => (a[1] > b[1] ? 1 : b[1] > a[1] ? -1 : 0));
 
   const handleInputChange = (name, value) => {
     setInputValues({
