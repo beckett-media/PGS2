@@ -12,7 +12,7 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import Loading from '../components/Loading';
-import { CATEGORIES, NUM_PARSER_RESULTS } from '../utils/constants';
+import { LIMITED_SPORT_CATEGORIES, NUM_PARSER_RESULTS } from '../utils/constants';
 import MatchSuggestion from '../components/MatchSuggestion';
 import { dateToUnix } from '../utils/helpers';
 
@@ -20,7 +20,7 @@ const ParserValidation = ({}) => {
   const oauthToken = useContext(TokenContext);
 
   // input value states
-  const [categoryInput, setCategoryInput] = useState(CATEGORIES[1]);
+  const [categoryInput, setCategoryInput] = useState(LIMITED_SPORT_CATEGORIES[1]);
   const [startDateInput, setStartDateInput] = useState();
   const [endDateInput, setEndDateInput] = useState();
   const [minPriceInput, setMinPriceInput] = useState('');
@@ -127,7 +127,7 @@ const ParserValidation = ({}) => {
                   handleValueChange={(e) => {
                     setCategoryInput(e);
                   }}
-                  possibleValues={CATEGORIES}
+                  possibleValues={LIMITED_SPORT_CATEGORIES}
                 />
               </InputGroup>
             </Col>

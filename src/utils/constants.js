@@ -159,4 +159,7 @@ export const SPORTS = [
   'Wrestling',
 ];
 
+export const LIMITED_SPORTS = ['Baseball', 'Basketball', 'Football'];
+
 export const SPORT_CATEGORIES = CATEGORIES.filter((category) => SPORTS.includes(category.name));
+export const LIMITED_SPORT_CATEGORIES = CATEGORIES.filter((category) => LIMITED_SPORTS.includes(category.name));
