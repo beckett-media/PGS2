@@ -155,11 +155,23 @@ const EXEC_FUNCS = {
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
-    version: '3.4.5',
+    version: '3.5.4',
   },
   alternateRecordSearch: {
     functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
     version: '3.4.8',
+  },
+  pprGetTotalSets: {
+    functionRID: 'ri.function-registry.main.function.3523ef68-b1c8-4819-8b3c-dae32e6b7e8a',
+    version: '0.8.0',
+  },
+  pprGetPlayersPerSets: {
+    functionRID: 'ri.function-registry.main.function.674e5b9b-91ef-4c18-b3f8-b4ee71ed524f',
+    version: '0.8.0',
+  },
+  pprGetPricePlayerPercentageMatrix: {
+    functionRID: 'ri.function-registry.main.function.1801e52a-e0be-44be-95cc-991ebc781947',
+    version: '0.8.0',
   },
 };
 
@@ -628,6 +640,77 @@ export const alternateRecordSearch = async (oauthToken, searchParam, numResults,
   const functionRID = EXEC_FUNCS.alternateRecordSearch.functionRID;
   const version = EXEC_FUNCS.alternateRecordSearch.version;
   return executorCall(oauthToken, functionRID, version, pageToken, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+// PPR Functions
+
+/**
+ * Returns the total number of sets for a given sport and range of years.
+ */
+export const pprGetTotalSetSize = async (oauthToken, sportID, yearArray) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSetSize.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSetSize.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the sets for a given sport and range of years.
+ * LegacyIDToken is used to paginate through the results.
+ */
+export const pprGetTotalSets = async (oauthToken, sportID, yearArray, legacyIDToken = 0) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+      legacyIDToken: legacyIDToken,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSets.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the players for a list of sets.
+ */
+export const pprGetPlayersPerSets = async (oauthToken, setsArray) => {
+  const params = {
+    parameters: {
+      setsArray: setsArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPlayersPerSets.functionRID;
+  const version = EXEC_FUNCS.pprGetPlayersPerSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the PPM for given players and years.
+ */
+export const pprGetPricePlayerPercentageMatrix = async (oauthToken, playerIDs, setYears) => {
+  const params = {
+    parameters: {
+      playerIDs: playerIDs,
+      setYears: setYears,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.functionRID;
+  const version = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
 };

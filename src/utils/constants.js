@@ -113,3 +113,50 @@ export const CATEGORIES = [
     id: 364956,
   },
 ];
+
+export const GRADERS_LIST = ['PSA', 'CSG', 'BGS', 'SGC', 'raw'];
+
+export const GRADES_LIST = [
+  '10',
+  '9.5',
+  '9',
+  '8.5',
+  '8',
+  '7.5',
+  '6',
+  '6.5',
+  '5',
+  '5.5',
+  '5',
+  '4.5',
+  '4',
+  '3.5',
+  '3',
+  '2.5',
+  '2',
+  '1.5',
+  '1',
+  'raw',
+];
+
+export const NUM_PARSER_RESULTS = 200;
+export const SPORTS = [
+  'Australian Rules FB',
+  'Baseball',
+  'Basketball',
+  'Boxing',
+  'Cricket',
+  'Football',
+  'Golf',
+  'Hockey',
+  'MiscSports',
+  'MMA',
+  'Multisport',
+  'Racing',
+  'Rugby',
+  'Soccer',
+  'Tennis',
+  'Wrestling',
+];
+
+export const SPORT_CATEGORIES = CATEGORIES.filter((category) => SPORTS.includes(category.name));
