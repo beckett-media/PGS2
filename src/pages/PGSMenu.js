@@ -39,11 +39,11 @@ const PGSMenu = ({ logout }) => {
             <Nav.Link key="search-and-view" eventKey="/pricing" as={Link} to="/pricing">
               Pricing
             </Nav.Link>
-            <Nav.Link key="market-tracking" eventKey="/market-tracking" as={Link} to="/market-tracking">
-              Market Tracking
-            </Nav.Link>
             <Nav.Link key="parser-validation" eventKey="/parser-validation" as={Link} to="/parser-validation">
               eBay Parser Validation
+            </Nav.Link>
+            <Nav.Link key="reports" eventKey="/reports" as={Link} to="/reports">
+              Reports
             </Nav.Link>
           </Nav>
           <Nav>
