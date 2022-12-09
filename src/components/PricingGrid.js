@@ -108,7 +108,7 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            return !!unSavedChanges?.[key]?.[params.data.itemId];
+            return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
         },
         editable: editableFuncs[key] || editable,
