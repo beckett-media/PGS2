@@ -140,3 +140,23 @@ export const GRADES_LIST = [
 ];
 
 export const NUM_PARSER_RESULTS = 200;
+export const SPORTS = [
+  'Australian Rules FB',
+  'Baseball',
+  'Basketball',
+  'Boxing',
+  'Cricket',
+  'Football',
+  'Golf',
+  'Hockey',
+  'MiscSports',
+  'MMA',
+  'Multisport',
+  'Racing',
+  'Rugby',
+  'Soccer',
+  'Tennis',
+  'Wrestling',
+];
+
+export const SPORT_CATEGORIES = CATEGORIES.filter((category) => SPORTS.includes(category.name));
