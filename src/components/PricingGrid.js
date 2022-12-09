@@ -44,8 +44,9 @@ const PricingGrid = React.forwardRef(
     },
     gridRef
   ) => {
-    // const [columnDefs, setColumnDefs] = useState([]);
     const [rowData, setRowData] = useState([]);
+    const [startFill, setStartFill] = useState();
+    const [fillRange, setFillRange] = useState();
 
     const onCellValueChanged = useCallback(
       (event) => {
@@ -74,25 +75,42 @@ const PricingGrid = React.forwardRef(
           })
         );
       },
-      [rowData, setUnsavedChanges]
+      [setUnsavedChanges]
     );
 
-    useEffect(() => {
-      if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected !== null) {
-        gridRef.current.columnApi.applyColumnState({
-          state: [
-            {
-              colId: setSelected ? 'cardNum' : 'setName',
-              sort: setSelected ? 'desc' : 'asc',
-            },
-          ],
-          defaultState: { sort: null },
-        });
-      } else if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected === null) {
-        gridRef.current.columnApi.autoSizeAllColumns();
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [gridRef?.current, setSelected]);
+    const onCellClicked = useCallback(
+      (params) => {
+        const {
+          rowIndex,
+          colDef: { field },
+        } = params;
+        if (fillRange) {
+          setFillRange();
+          setStartFill();
+        } else if (!startFill) {
+          setStartFill({
+            rowIndex,
+            field,
+          });
+        } else {
+          // TODO: Shift key pressed
+          if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
+
+          if (field === startFill.field) {
+            const from = startFill.rowIndex < rowIndex ? startFill.rowIndex : rowIndex;
+            setFillRange({
+              type: 'col',
+              field,
+              from,
+              to: startFill.rowIndex === from ? rowIndex : startFill.rowIndex,
+            });
+          } else if (rowIndex === startFill.rowIndex) {
+            // TODO;
+          }
+        }
+      },
+      [startFill, fillRange]
+    );
 
     useEffect(() => {
       const results = [];
@@ -116,9 +134,8 @@ const PricingGrid = React.forwardRef(
         }
       }
       setRowData(results);
-
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, columnHeaders]);
+
     const columnDefs = useMemo(
       () =>
         [...new Set([...columnHeaderOrders, ...columnHeaders])].map((key) => ({
@@ -137,12 +154,15 @@ const PricingGrid = React.forwardRef(
                 : undefined,
           },
           editable: editableFuncs[key] || editable,
-          valueFormatter: pricingColumns.indexOf(key) >= 0 ? pricingFormatter : undefined,
         })),
       [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
     );
 
     const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
+    const onCellContextMenu = useCallback((params) => {
+      params.event.stopPropagation();
+      params.event.preventDefault();
+    }, []);
 
     return (
       <div className="ag-theme-alpine w-100" style={{ height: height }}>
@@ -153,6 +173,8 @@ const PricingGrid = React.forwardRef(
           defaultColDef={defaultColDef}
           onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
           onCellDoubleClicked={onCellDoubleClicked}
+          onCellContextMenu={onCellContextMenu}
+          onCellClicked={onCellClicked}
           noRowsOverlayComponent={loading ? Loading : null}
           key={loading}
           rowSelection={setSelected ? 'multiple' : undefined}
