@@ -8,12 +8,15 @@ import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import StaticGroupsModal from './StaticGroupsModal';
 import CreateAttributesModal from '../components/CreateAttributesModal';
+import CreatePlayerTeamsModal from '../components/CreatePlayerTeamsModal';
+
 const SetInfo = ({ inputValues, handleInputChange }) => {
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
   const [show, setShow] = useState(false);
   const [showAttributesModal, setShowAttributesModal] = useState(false);
+  const [showPlayerTeamsModal, setShowPlayerTeamsModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
     const getStaticSetInfo = async () => {
@@ -64,8 +67,19 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
                 </InputGroup>
               </Col>
               <Col>
-                <Button variant="outline-secondary align-self-end" onClick={(e) => setShowAttributesModal(true)}>
+                <Button
+                  variant="outline-secondary align-self-end"
+                  onClick={(e) => setShowAttributesModal(true)}
+                  className="mx-2"
+                >
                   Add New Attribute Data +
+                </Button>
+                <Button
+                  variant="outline-secondary align-self-end"
+                  onClick={(e) => setShowPlayerTeamsModal(true)}
+                  className="mx-2"
+                >
+                  Add New Player or Team Data +
                 </Button>
               </Col>
               {/* <Col>
@@ -283,6 +297,12 @@ const SetInfo = ({ inputValues, handleInputChange }) => {
         autoSelectedValue={false}
         setStaticSetInfo={setStaticSetInfo}
       ></CreateAttributesModal>
+      <CreatePlayerTeamsModal
+        show={showPlayerTeamsModal}
+        setShow={setShowPlayerTeamsModal}
+        autoSelectedValue={false}
+        setStaticSetInfo={setStaticSetInfo}
+      ></CreatePlayerTeamsModal>
     </>
   );
 };
