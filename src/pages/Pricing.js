@@ -399,6 +399,7 @@ const Pricing = () => {
                       value={hideOptions}
                       onChange={setHideOptions}
                       name="hiddenHeaders"
+                      placeholder="Select column headers to hide..."
                       options={hideSelectOptions}
                       className="basic-multi-select my-2"
                       classNamePrefix="select"
