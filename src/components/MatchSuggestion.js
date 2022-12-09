@@ -8,29 +8,7 @@ import { VALIDATION_STATUSES } from '../utils/constants';
 import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
-
-const GRADERS_LIST = ['PSA', 'CSG', 'BGS', 'SGC'];
-const GRADES_LIST = [
-  '10',
-  '9.5',
-  '9',
-  '8.5',
-  '8',
-  '7.5',
-  '7',
-  '6.5',
-  '6',
-  '5.5',
-  '5',
-  '4.5',
-  '4',
-  '3.5',
-  '3',
-  '2.5',
-  '2',
-  '1.5',
-  '1',
-];
+import { GRADERS_LIST, GRADES_LIST } from '../utils/constants';
 
 const MatchSuggestion = ({ link }) => {
   const oauthToken = useContext(TokenContext);
@@ -83,7 +61,7 @@ const MatchSuggestion = ({ link }) => {
       })
       .catch((error) => {
         console.error('ERRROR', error);
-        alert('Call Failed! ' + error);
+        alert('Alternate Links Retrieval! ' + error);
         setPendingAlternates(false);
       });
   };
@@ -105,6 +83,7 @@ const MatchSuggestion = ({ link }) => {
       })
       .catch((error) => {
         console.error('Error:', error);
+        alert('Record Search Failed!', error);
         setPendingSearch(false);
       });
   };
@@ -128,9 +107,11 @@ const MatchSuggestion = ({ link }) => {
   // handle link change and approval
   const changeLink = () => {
     setPendingLinkEdit(true);
-    API.changeEbayLink(oauthToken, link.ebayId, parseFloat(grade), gradedBy, alternateSelected?.itemId)
+    handleClose();
+    API.changeEbayLink(oauthToken, link.ebayId, grade, gradedBy, alternateSelected?.itemId)
       .then((returnVal) => {
         setPendingLinkEdit(false);
+        setSuggestionConsumed(true);
       })
       .catch((error) => {
         console.error('ERROR:', error);
@@ -164,6 +145,7 @@ const MatchSuggestion = ({ link }) => {
                 value={gradedBy}
                 possibleValues={GRADERS_LIST}
                 handleValueChange={(value) => setGradedBy(value)}
+                //disabled={grade.id === ''}
               />
             </Col>
             <Col>
@@ -234,6 +216,7 @@ const MatchSuggestion = ({ link }) => {
 
       {suggestionConsumed ? null : (
         <tr>
+          <td>{link.beckettDescriptionClean}</td>
           <td>
             <a href={link.ebayUrl} target="_blank" style={{ textDecoration: 'none' }}>
               {link.auctionTitleClean}
@@ -243,37 +226,40 @@ const MatchSuggestion = ({ link }) => {
             {link.salePrice ? '$' : null}
             {link.salePrice}
           </td>
-          <td>{link.dateSold}</td>
-          <td>
-            {link.gradedBy} {link.grade}
-          </td>
           <td>
             {link.pricePercentage}
             {link.pricePercentage ? '%' : null}
           </td>
-          <td>{link.beckettDescriptionClean}</td>
           <td>
             {link.pgsPrice ? '$' : null}
             {link.pgsPrice}
           </td>
           <td>
+            {link.gradedBy === 'raw' ? null : link.gradedBy} {link.grade === 'raw' ? null : link.grade}
+          </td>
+          <td>{link.dateSold}</td>
+          <td>
             <ButtonGroup>
               <Button
                 variant="success"
                 onClick={() => handleStatusChange(link.ebayId, VALIDATION_STATUSES.validated, true)}
-                disabled={pendingApproval || pendingRejection}
+                disabled={pendingApproval || pendingRejection || pendingLinkEdit}
               >
                 {pendingApproval ? <Loading size="sm" /> : 'Approve'}
               </Button>
               <Button
                 variant="warning"
                 onClick={() => handleStatusChange(link.ebayId, VALIDATION_STATUSES.devalidated, false)}
-                disabled={pendingApproval || pendingRejection}
+                disabled={pendingApproval || pendingRejection || pendingLinkEdit}
               >
                 {pendingRejection ? <Loading size="sm" /> : 'Reject'}
               </Button>
-              <Button variant="secondary" onClick={handleEditClick}>
-                Edit
+              <Button
+                variant="secondary"
+                onClick={handleEditClick}
+                disabled={pendingApproval || pendingRejection || pendingLinkEdit}
+              >
+                {pendingLinkEdit ? <Loading size="sm" /> : 'Edit'}
               </Button>
             </ButtonGroup>
           </td>

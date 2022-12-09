@@ -155,7 +155,7 @@ const EXEC_FUNCS = {
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
-    version: '3.4.5',
+    version: '3.5.4',
   },
   alternateRecordSearch: {
     functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
