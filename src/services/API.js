@@ -175,7 +175,7 @@ const EXEC_FUNCS = {
   },
   playerMatch: {
     functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
-    version: '4.13.9',
+    version: '4.13.10',
   },
 };
 

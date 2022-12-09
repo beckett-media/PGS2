@@ -275,7 +275,7 @@ const Pricing = () => {
 
   const playerMatch = async (node, index) => {
     await API.playerMatch(oauthToken, node.data.defaultDescription).then((res) => {
-      console.log(res.executionResult.success.returnValue);
+      console.log(res);
       console.log(node);
       rowRef.current = node;
       rowRef.current.setData({
@@ -415,15 +415,17 @@ const Pricing = () => {
                       </Button>
                     ) : null}
                   </Col>
-                  <Col>
-                    <Button
-                      variant="info"
-                      onClick={onBtForEachNodeAfterFilterAndSort}
-                      className="float-right text-white"
-                    >
-                      PlayerMatch
-                    </Button>
-                  </Col>
+                  {setContentView === 'pricing-grid' ? (
+                    <Col>
+                      <Button
+                        variant="info"
+                        onClick={onBtForEachNodeAfterFilterAndSort}
+                        className="float-right text-white"
+                      >
+                        PlayerMatch
+                      </Button>
+                    </Col>
+                  ) : null}
                 </Row>
                 <Row>
                   {setContentView === 'pricing-grid' ? (
