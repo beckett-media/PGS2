@@ -197,7 +197,6 @@ const Pricing = () => {
 
   const onCellDoubleClicked = useCallback((params) => {
     const field = params.colDef.field;
-    console.log('cellClicked', params);
     if (field === 'playerName') {
       rowNodeRef.current = params.node;
       setShowPlayerModal(true);
@@ -251,7 +250,6 @@ const Pricing = () => {
           playerName: player,
         });
       }
-      console.log(rowNodeRef);
       setUnsavedChanges(
         produce((draft) => {
           if (!draft[playerToEdit.itemId]) {
@@ -269,14 +267,11 @@ const Pricing = () => {
   }, [tableData]);
 
   const onBtForEachNodeAfterFilterAndSort = useCallback(() => {
-    console.log('### api.forEachNodeAfterFilterAndSort() ###');
     gridRef.current.api.forEachNodeAfterFilterAndSort(playerMatch);
   }, []);
 
   const playerMatch = async (node, index) => {
     await API.playerMatch(oauthToken, node.data.defaultDescription).then((res) => {
-      console.log(res);
-      console.log(node);
       rowRef.current = node;
       rowRef.current.setData({
         ...rowRef.current.data,
