@@ -60,6 +60,7 @@ const ONTOLOGY_ENDPOINTS = {
   updateEbaySale: '/actions/update-sale-ebay/apply',
   editSetInfo: '/actions/edit-set-info/apply',
   editItemInfoStrings: '/actions/handle-change-row-strings/apply',
+  deleteAllItems: '/actions/delete-all-items/apply',
 };
 
 // foundry executor function api constants
@@ -135,7 +136,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.10.3',
+    version: '4.14.1',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
@@ -155,11 +156,27 @@ const EXEC_FUNCS = {
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
-    version: '3.4.5',
+    version: '3.5.4',
   },
   alternateRecordSearch: {
     functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
     version: '3.4.8',
+  },
+  pprGetTotalSets: {
+    functionRID: 'ri.function-registry.main.function.3523ef68-b1c8-4819-8b3c-dae32e6b7e8a',
+    version: '0.8.0',
+  },
+  pprGetPlayersPerSets: {
+    functionRID: 'ri.function-registry.main.function.674e5b9b-91ef-4c18-b3f8-b4ee71ed524f',
+    version: '0.8.0',
+  },
+  pprGetPricePlayerPercentageMatrix: {
+    functionRID: 'ri.function-registry.main.function.1801e52a-e0be-44be-95cc-991ebc781947',
+    version: '0.8.0',
+  },
+  playerMatch: {
+    functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
+    version: '4.13.10',
   },
 };
 
@@ -632,6 +649,77 @@ export const alternateRecordSearch = async (oauthToken, searchParam, numResults,
   });
 };
 
+// PPR Functions
+
+/**
+ * Returns the total number of sets for a given sport and range of years.
+ */
+export const pprGetTotalSetSize = async (oauthToken, sportID, yearArray) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSetSize.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSetSize.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the sets for a given sport and range of years.
+ * LegacyIDToken is used to paginate through the results.
+ */
+export const pprGetTotalSets = async (oauthToken, sportID, yearArray, legacyIDToken = 0) => {
+  const params = {
+    parameters: {
+      sportID: sportID,
+      yearArray: yearArray,
+      legacyIDToken: legacyIDToken,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetTotalSets.functionRID;
+  const version = EXEC_FUNCS.pprGetTotalSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the players for a list of sets.
+ */
+export const pprGetPlayersPerSets = async (oauthToken, setsArray) => {
+  const params = {
+    parameters: {
+      setsArray: setsArray,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPlayersPerSets.functionRID;
+  const version = EXEC_FUNCS.pprGetPlayersPerSets.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
+/**
+ * Returns the PPM for given players and years.
+ */
+export const pprGetPricePlayerPercentageMatrix = async (oauthToken, playerIDs, setYears) => {
+  const params = {
+    parameters: {
+      playerIDs: playerIDs,
+      setYears: setYears,
+    },
+  };
+  const functionRID = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.functionRID;
+  const version = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
+    return data['executionResult']['success']['returnValue'];
+  });
+};
+
 // intersections
 export async function intersectionPagination(oathToken, previousLegacyId, data) {
   let combinedSearch = [];
@@ -957,7 +1045,13 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
 export const editSetInfo = async (oauthToken, inputValues) => {
-  let date = new Date(inputValues.setReleaseDate).toISOString();
+  let date;
+  if (!isNaN(inputValues.setReleaseDate)) {
+    date = new Date(inputValues.setReleaseDate).toISOString();
+  } else {
+    date = undefined;
+  }
+  console.log(date);
   const params = {
     parameters: {
       currSetID: inputValues.setId,
@@ -971,9 +1065,11 @@ export const editSetInfo = async (oauthToken, inputValues) => {
       setBlurb: inputValues.setBlurb,
       setBrand: inputValues.setBrand,
       setManuf: inputValues.setManuf,
-      setReleaseDate: date,
+      setReleaseDate: '',
     },
   };
+  if (date) params.parameters.setReleaseDate = date;
+  console.log(params);
   return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));
 };
 export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
@@ -1127,4 +1223,45 @@ export const updateEbaySaleLink = async (oauthToken, ebayLinkID, altLinkID) => {
     },
   };
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.updateEbaySaleLink, 'POST', null, JSON.stringify(params));
+};
+
+export const playerMatch = async (oauthToken, defaultDescription) => {
+  const params = {
+    parameters: {
+      defaultDescription,
+    },
+  };
+  const functionRID = EXEC_FUNCS.playerMatch.functionRID;
+  const version = EXEC_FUNCS.playerMatch.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params));
+};
+
+/**
+ * Delete all selected items.
+ * @param { string } oauthToken
+ * @param { string[] } itemID
+ */
+export const deleteItems = async (oauthToken, itemID) => {
+  const params = {
+    parameters: {
+      itemID,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.deleteAllItems, 'POST', null, JSON.stringify(params));
+};
+
+/**
+ * Edits headerlines.
+ * Headerlines come in a dictionary with the key being the headerline ID
+ * and the value being a dictionary with the key being the field name and
+ * the value being the new value.
+ * @param { string } oauthToken
+ * @param { * } headerlineChanges
+ */
+export const editHeaderlineChanges = async (oauthToken, headerlineChanges) => {
+  Object.keys(headerlineChanges).forEach((itemID) => {
+    Object.keys(headerlineChanges[itemID]).forEach((field) => {
+      editItemInfo(oauthToken, itemID, field, headerlineChanges[itemID][field]);
+    });
+  });
 };

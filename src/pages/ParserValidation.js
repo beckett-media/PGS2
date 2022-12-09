@@ -12,17 +12,15 @@ import * as API from '../services/API';
 import { useContext } from 'react';
 import { TokenContext } from '../AppRouter';
 import Loading from '../components/Loading';
-import { CATEGORIES } from '../utils/constants';
+import { LIMITED_SPORT_CATEGORIES, NUM_PARSER_RESULTS } from '../utils/constants';
 import MatchSuggestion from '../components/MatchSuggestion';
 import { dateToUnix } from '../utils/helpers';
-
-const NUM_RESULTS = 200;
 
 const ParserValidation = ({}) => {
   const oauthToken = useContext(TokenContext);
 
   // input value states
-  const [categoryInput, setCategoryInput] = useState(CATEGORIES[1]);
+  const [categoryInput, setCategoryInput] = useState(LIMITED_SPORT_CATEGORIES[1]);
   const [startDateInput, setStartDateInput] = useState();
   const [endDateInput, setEndDateInput] = useState();
   const [minPriceInput, setMinPriceInput] = useState('');
@@ -45,7 +43,7 @@ const ParserValidation = ({}) => {
     let maxPrice = maxPriceInput ? parseFloat(maxPriceInput) : null;
     API.getUnseenEbayLinksQuery(
       oauthToken,
-      NUM_RESULTS,
+      NUM_PARSER_RESULTS,
       categoryInput.id.toString(),
       startDate,
       endDate,
@@ -66,8 +64,8 @@ const ParserValidation = ({}) => {
             beckettDescriptionClean: result[2],
             dateSold: new Date(result[3] * 1000).toDateString(),
             ebayUrl: result[4],
-            grade: result[5],
-            gradedBy: result[6],
+            grade: result[5] ? result[5] : 'raw',
+            gradedBy: result[6] ? result[6] : 'raw',
             itemId: result[7],
             modelScore: result[8],
             setYear: result[9],
@@ -83,6 +81,7 @@ const ParserValidation = ({}) => {
       })
       .catch((error) => {
         console.error('ERROR:', error);
+        alert('Suggested Links Retrieval Failed!', error);
         setSuggestedLinks(null);
         setPendingRetrieval(false);
       });
@@ -128,7 +127,7 @@ const ParserValidation = ({}) => {
                   handleValueChange={(e) => {
                     setCategoryInput(e);
                   }}
-                  possibleValues={CATEGORIES}
+                  possibleValues={LIMITED_SPORT_CATEGORIES}
                 />
               </InputGroup>
             </Col>
@@ -184,19 +183,19 @@ const ParserValidation = ({}) => {
               <Table striped bordered hover size="sm">
                 <thead>
                   <tr>
+                    <th>Matched PGS Catalog Item</th>
                     <th>Listing</th>
                     <th onClick={() => handleHeaderClick('salePrice')}>
                       Sale Price <span>{determineSortIcon('salePrice')}</span>
                     </th>
-                    <th onClick={() => handleHeaderClick('dateSold')}>
-                      Sale Date <span>{determineSortIcon('dateSold')}</span>
-                    </th>
+                    <th>% of PGS Price</th>
+                    <th>PGS Raw High Price</th>
                     <th onClick={() => handleHeaderClick('grade')}>
                       Grade <span>{determineSortIcon('grade')}</span>
                     </th>
-                    <th>% of PGS Price</th>
-                    <th>Matched PGS Catalog Item</th>
-                    <th>PGS Raw High Price</th>
+                    <th onClick={() => handleHeaderClick('dateSold')}>
+                      Sale Date <span>{determineSortIcon('dateSold')}</span>
+                    </th>
                     <th>Controls</th>
                   </tr>
                 </thead>
@@ -209,8 +208,8 @@ const ParserValidation = ({}) => {
             )}
           </Row>
           <Row>
-            <Button variant="outline-secondary" className="w-100">
-              More
+            <Button variant="outline-secondary" className="w-100" onClick={retrieveLinks}>
+              Refresh Results
             </Button>
           </Row>
         </Card.Body>

@@ -33,17 +33,17 @@ const PGSMenu = ({ logout }) => {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto" activeKey={currentEndpoint}>
-            <Nav.Link key="import-checklist" eventKey="/import-checklist" as={Link} to="/import-checklist">
+            <Nav.Link key="import-checklist" eventKey="/import-checklist" href="/import-checklist">
               Import Checklist
             </Nav.Link>
-            <Nav.Link key="search-and-view" eventKey="/pricing" as={Link} to="/pricing">
+            <Nav.Link key="search-and-view" eventKey="/pricing" href="/pricing">
               Pricing
             </Nav.Link>
-            <Nav.Link key="market-tracking" eventKey="/market-tracking" as={Link} to="/market-tracking">
-              Market Tracking
-            </Nav.Link>
-            <Nav.Link key="parser-validation" eventKey="/parser-validation" as={Link} to="/parser-validation">
+            <Nav.Link key="parser-validation" eventKey="/parser-validation" href="/parser-validation">
               eBay Parser Validation
+            </Nav.Link>
+            <Nav.Link key="reports" eventKey="/reports" href="/reports">
+              Reports
             </Nav.Link>
           </Nav>
           <Nav>
