@@ -8,80 +8,65 @@ import { Queue } from '../utils/queue';
 const PlayerPercentageReport = () => {
   const oauthToken = useContext(TokenContext);
 
-  const [sport, setSport] = useState();
-  const [sportCategory, setSportCategory] = useState();
+  const [sport, setSport] = useState('');
   const [minYear, setMinYear] = useState();
   const [maxYear, setMaxYear] = useState();
   const [reportData, setReportData] = useState();
-  const [totalSize, setTotalSize] = useState(0);
 
   const [ready, setready] = useState(false);
   const [queryActive, setQueryActive] = useState(false);
 
   async function getReportData(oauthToken, sport, minYear, maxYear) {
     const setQueue = new Queue();
-    const itemQueue = new Queue();
     const playerQueue = new Queue();
-    const countQueue = new Queue();
     let setPagination = 0;
     let setCount = 0;
 
-    const yearArray = [];
-    for (let i = minYear; i <= maxYear; i++) {
-      yearArray.push(i.toString());
+    const yearArray = [minYear.toString()];
+    const altYearArray = [maxYear.toString()];
+    for (let i = parseInt(minYear); i < parseInt(maxYear); i++) {
+      let secondHalfofNextYear = (i + 1).toString().slice(2);
+      let years = `${i.toString()}-${secondHalfofNextYear}`;
+      yearArray.push(years, (i + 1).toString());
+      altYearArray.push(i.toString());
     }
 
-    setTotalSize(await API.pprGetTotalSetSize(oauthToken, sport, yearArray));
-
     let firstResult = true;
-    let initialSets = await API.pprGetTotalSets(oauthToken, sport, yearArray, 0);
+    let initialSets = await API.pprGetTotalSets(oauthToken, sport, altYearArray, 0);
     setQueue.enqueueBatch(initialSets.map((set) => set[0]));
     setPagination = parseInt(initialSets[initialSets.length - 1][1]);
     setCount = initialSets.length;
 
-    while (setQueue.length > 0 || itemQueue.length > 0 || playerQueue.length > 0) {
+    while (setQueue.length > 0 || playerQueue.length > 0) {
       while (setQueue.length > 0) {
-        let itemsPromise = [];
+        let playersPromise = [];
         for (var i = 0; i < 5; i++) {
-          let currSets = setQueue.batchDequeue(20);
+          let currSets = setQueue.batchDequeue(30);
           if (currSets.length === 0) break;
-          itemsPromise.push(API.pprGetItemsPerSets(oauthToken, currSets));
+          playersPromise.push(API.pprGetPlayersPerSets(oauthToken, currSets));
         }
-        let currItems = (await Promise.all(itemsPromise)).flat();
-        itemQueue.enqueueBatch(currItems);
-      }
-      while (itemQueue.length > 0) {
-        let playerCountPromise = [];
-        for (var j = 0; j < 5; j++) {
-          let currItems = itemQueue.batchDequeue(500);
-          if (currItems.length === 0) break;
-          playerCountPromise.push(API.pprGetPlayersPerItem(oauthToken, currItems));
-        }
-        let playersMappedToSets = Array.from(new Set((await Promise.all(playerCountPromise)).flat()));
-        let currPlayers = playersMappedToSets.map((item) => item[0]);
-        let currCounts = playersMappedToSets.map((item) => item[1]);
+        let currPlayers = (await Promise.all(playersPromise)).flat();
         playerQueue.enqueueBatch(currPlayers);
-        countQueue.enqueueBatch(currCounts);
       }
       while (playerQueue.length > 0) {
-        let playerNamePromise = [];
+        let pprPromise = [];
         for (var k = 0; k < 10; k++) {
-          let currPlayers = playerQueue.batchDequeue(500).map((player) => parseInt(player));
-          let currCounts = countQueue.batchDequeue(500);
-          if (currPlayers.length === 0) break;
-          playerNamePromise.push(API.pprGetPlayerNamesMapped(oauthToken, currPlayers, currCounts));
+          let returnPlayers = playerQueue.batchDequeue(20).map((player) => parseInt(player));
+          if (returnPlayers.length === 0) break;
+          pprPromise.push(API.pprGetPricePlayerPercentageMatrix(oauthToken, returnPlayers, yearArray));
         }
-        let currPlayers = Array.from(new Set((await Promise.all(playerNamePromise)).flat()));
+        let awaitedPromise = (await Promise.all(pprPromise)).flat(1);
+        let output = Array.from(new Set(awaitedPromise.map((x) => JSON.stringify(x))), (x) => JSON.parse(x));
         if (firstResult) {
-          setReportData(currPlayers);
+          setReportData(output);
           firstResult = false;
           setready(true);
         } else {
-          setReportData((prev) => [...prev, ...currPlayers]);
+          setReportData((prev) => [...prev, ...output]);
         }
       }
-      if (setCount % 20 === 0) {
-        let promisedSets = await API.pprGetTotalSets(oauthToken, sport, yearArray, setPagination);
+      if (setCount % 100 === 0) {
+        let promisedSets = await API.pprGetTotalSets(oauthToken, sport, altYearArray, setPagination);
         setQueue.enqueueBatch(promisedSets.map((set) => set[0]));
         setPagination = parseInt(promisedSets[promisedSets.length - 1][1]);
         setCount += promisedSets.length;
@@ -89,52 +74,37 @@ const PlayerPercentageReport = () => {
     }
   }
 
-  function consolidateData(reportData) {
-    let playerMap = new Map();
-    reportData.forEach((row) => {
-      let playerId = row[0];
-      let playerName = row[1];
-      let setID = row[2];
-      if (playerMap.has(playerId)) {
-        let playerData = playerMap.get(playerId);
-        playerData[2].add(setID);
-      } else {
-        playerMap.set(playerId, [playerId, playerName, new Set([setID])]);
+  function sortData(reportData) {
+    let sortedData = Array.from(new Set(reportData.map((x) => JSON.stringify(x))), (x) => JSON.parse(x));
+    sortedData.sort((a, b) => {
+      if (a[2] === b[2]) {
+        if (a[3] === b[3]) {
+          return a[0].localeCompare(b[0]);
+        }
+        return a[3].localeCompare(b[3]);
       }
+      return a[2].localeCompare(b[2]);
     });
-    let consolidatedData = [];
-    playerMap.forEach((value) => {
-      let playerId = value[0];
-      let playerName = value[1];
-      let firstName = playerName.split(',')[1];
-      let lastName = playerName.split(',')[0];
-      let setCount = value[2].size;
-      consolidatedData.push([playerId, playerName, firstName, lastName, setCount]);
-    });
-    return consolidatedData.sort((a, b) => {
-      if (a[3] < b[3]) return -1;
-      if (a[3] > b[3]) return 1;
-      if (a[2] < b[2]) return -1;
-      if (a[2] > b[2]) return 1;
-      return 0;
-    });
+    return sortedData;
   }
 
   function downloadReport(reportData) {
     let csvContent = 'data:text/csv;charset=utf-8,';
-    csvContent += 'Player Name, Last Name, First Name, Percentage\r';
-    consolidateData(reportData).forEach((rowArray) => {
-      let playerName = rowArray[1];
-      let firstName = rowArray[2];
-      let lastName = rowArray[3];
-      let playerPercentage = Math.round((rowArray[4] / totalSize) * 10000) / 100;
-      let row = `"${playerName}",${lastName},${firstName},${playerPercentage}`;
+    csvContent += 'Year, Player Name, Last Name, First Name, Percentage\r';
+    sortData(reportData).forEach((rowArray) => {
+      let row = `${rowArray[0]},"${rowArray[1]}","${rowArray[2]}","${rowArray[3]}",${rowArray[4]}`;
       csvContent += `${row}\r`;
     });
     var encodedUri = encodeURI(csvContent);
     var link = document.createElement('a');
+    let sportCategory = '';
+    SPORT_CATEGORIES.forEach((category) => {
+      if (category.id.toString() === sport) {
+        sportCategory = category.name;
+      }
+    });
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `player_percentage_report_${minYear}_${maxYear}.csv`);
+    link.setAttribute('download', `${minYear}-${maxYear} ${sportCategory} Players Percentage Report.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -154,13 +124,14 @@ const PlayerPercentageReport = () => {
                     value={sport}
                     onChange={(e) => {
                       setSport(e.target.value);
-                      setSportCategory(SPORT_CATEGORIES.find((sport) => sport.id === parseInt(e.target.value)));
                     }}
                     disabled={queryActive}
                   >
                     <option value="">Select a Sport</option>
                     {SPORT_CATEGORIES.map((sport) => (
-                      <option value={sport.id}>{sport.name}</option>
+                      <option value={sport.id} key={sport.id}>
+                        {sport.name}
+                      </option>
                     ))}
                   </Form.Control>
                   <Form.Control
@@ -183,7 +154,7 @@ const PlayerPercentageReport = () => {
                       setQueryActive(true);
                       getReportData(oauthToken, sport, minYear, maxYear);
                     }}
-                    disabled={queryActive}
+                    disabled={queryActive || sport === '' || !minYear || !maxYear}
                   >
                     Submit
                   </Button>
@@ -197,7 +168,9 @@ const PlayerPercentageReport = () => {
                   <div>
                     The report can be downloaded as a CSV file.
                     <br />
-                    The report currently has {reportData.length} entries.
+                    The report currently has{' '}
+                    {Array.from(new Set(reportData.map((x) => JSON.stringify(x))), (x) => JSON.parse(x)).length}{' '}
+                    entries.
                     <br />
                     The report may not be finished generating, but you can download it now.
                   </div>

@@ -161,25 +161,17 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.37cd5e20-a38d-40ec-8641-ef227eca1a2b',
     version: '3.4.8',
   },
-  pprGetTotalSetSize: {
-    functionRID: 'ri.function-registry.main.function.75e03aa7-4095-4073-89f2-3e2d80180fdd',
-    version: '0.5.1',
-  },
   pprGetTotalSets: {
     functionRID: 'ri.function-registry.main.function.3523ef68-b1c8-4819-8b3c-dae32e6b7e8a',
-    version: '0.5.1',
+    version: '0.8.0',
   },
-  pprGetItemsPerSets: {
-    functionRID: 'ri.function-registry.main.function.995fcc7c-c27f-4b23-a0ed-2b12d9428018',
-    version: '0.5.1',
+  pprGetPlayersPerSets: {
+    functionRID: 'ri.function-registry.main.function.674e5b9b-91ef-4c18-b3f8-b4ee71ed524f',
+    version: '0.8.0',
   },
-  pprGetPlayersPerItem: {
-    functionRID: 'ri.function-registry.main.function.92266696-907d-4c3b-8163-e95964df1719',
-    version: '0.5.1',
-  },
-  pprGetPlayerNamesMapped: {
-    functionRID: 'ri.function-registry.main.function.aa23db04-de24-414b-bc1c-b71cba95bcf3',
-    version: '0.5.1',
+  pprGetPricePlayerPercentageMatrix: {
+    functionRID: 'ri.function-registry.main.function.1801e52a-e0be-44be-95cc-991ebc781947',
+    version: '0.8.0',
   },
 };
 
@@ -691,49 +683,33 @@ export const pprGetTotalSets = async (oauthToken, sportID, yearArray, legacyIDTo
 };
 
 /**
- * Returns the items for a list of sets.
+ * Returns the players for a list of sets.
  */
-export const pprGetItemsPerSets = async (oauthToken, setsArray) => {
+export const pprGetPlayersPerSets = async (oauthToken, setsArray) => {
   const params = {
     parameters: {
       setsArray: setsArray,
     },
   };
-  const functionRID = EXEC_FUNCS.pprGetItemsPerSets.functionRID;
-  const version = EXEC_FUNCS.pprGetItemsPerSets.version;
+  const functionRID = EXEC_FUNCS.pprGetPlayersPerSets.functionRID;
+  const version = EXEC_FUNCS.pprGetPlayersPerSets.version;
   return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
 };
 
 /**
- * Returns the players for a list of items.
+ * Returns the PPM for given players and years.
  */
-export const pprGetPlayersPerItem = async (oauthToken, itemArray) => {
-  const params = {
-    parameters: {
-      itemArray: itemArray,
-    },
-  };
-  const functionRID = EXEC_FUNCS.pprGetPlayersPerItem.functionRID;
-  const version = EXEC_FUNCS.pprGetPlayersPerItem.version;
-  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
-    return data['executionResult']['success']['returnValue'];
-  });
-};
-
-/**
- * Given a list of playerIDs and their counts, returns a mapping of player names to their counts.
- */
-export const pprGetPlayerNamesMapped = async (oauthToken, playerIDs, setIDs) => {
+export const pprGetPricePlayerPercentageMatrix = async (oauthToken, playerIDs, setYears) => {
   const params = {
     parameters: {
       playerIDs: playerIDs,
-      setIDs: setIDs,
+      setYears: setYears,
     },
   };
-  const functionRID = EXEC_FUNCS.pprGetPlayerNamesMapped.functionRID;
-  const version = EXEC_FUNCS.pprGetPlayerNamesMapped.version;
+  const functionRID = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.functionRID;
+  const version = EXEC_FUNCS.pprGetPricePlayerPercentageMatrix.version;
   return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params)).then((data) => {
     return data['executionResult']['success']['returnValue'];
   });
