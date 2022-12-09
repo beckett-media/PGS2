@@ -358,7 +358,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="set-info"
-                          autoComplete="off"
+                          checked={setContentView === 'set-info'}
                         />{' '}
                         Set Info
                       </label>
@@ -370,7 +370,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="pricing-grid"
-                          autoComplete="off"
+                          checked={setContentView === 'pricing-grid'}
                         />{' '}
                         Pricing Grid
                       </label>
@@ -399,6 +399,7 @@ const Pricing = () => {
                       value={hideOptions}
                       onChange={setHideOptions}
                       name="hiddenHeaders"
+                      placeholder="Select column headers to hide..."
                       options={hideSelectOptions}
                       className="basic-multi-select my-2"
                       classNamePrefix="select"
@@ -450,10 +451,17 @@ const Pricing = () => {
               <h4 className="my-2 ts-1">Search</h4>
               <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'set' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="set" autoComplete="off" /> Set
+                  <input className="tabs" type="radio" name="searchType" value="set" checked={searchType === 'set'} />{' '}
+                  Set
                 </label>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'intersection' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="intersection" autoComplete="off" />{' '}
+                  <input
+                    className="tabs"
+                    type="radio"
+                    name="searchType"
+                    value="intersection"
+                    checked={searchType === 'intersection'}
+                  />{' '}
                   Intersection
                 </label>
               </div>
