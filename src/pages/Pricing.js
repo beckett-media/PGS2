@@ -476,6 +476,7 @@ const Pricing = () => {
                           <SetInfo
                             inputValues={cardsetInputValues}
                             handleInputChange={handleCardsetInputChange}
+                            headerlineCards={tableDataRecieved ? tableData.filter((row) => row[3] === '') : []}
                           ></SetInfo>
                         ),
                         'pricing-grid': pricingGrid,

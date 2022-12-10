@@ -10,7 +10,8 @@ import StaticGroupsModal from './StaticGroupsModal';
 import CreateAttributesModal from '../components/CreateAttributesModal';
 import CreatePlayerTeamsModal from '../components/CreatePlayerTeamsModal';
 
-const SetInfo = ({ inputValues, handleInputChange }) => {
+const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
+  console.log(headerlineCards);
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
