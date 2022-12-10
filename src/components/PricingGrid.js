@@ -127,6 +127,8 @@ const PricingGrid = ({
         onCellDoubleClicked={onCellDoubleClicked}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
+        rowSelection={setSelected ? 'multiple' : undefined}
+        enableRangeHandle={true}
         // loadingOverlayComponent={Loading}
       ></AgGridReact>
     </div>

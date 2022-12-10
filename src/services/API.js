@@ -60,6 +60,7 @@ const ONTOLOGY_ENDPOINTS = {
   updateEbaySale: '/actions/update-sale-ebay/apply',
   editSetInfo: '/actions/edit-set-info/apply',
   editItemInfoStrings: '/actions/handle-change-row-strings/apply',
+  deleteAllItems: '/actions/delete-all-items/apply',
 };
 
 // foundry executor function api constants
@@ -1233,4 +1234,18 @@ export const playerMatch = async (oauthToken, defaultDescription) => {
   const functionRID = EXEC_FUNCS.playerMatch.functionRID;
   const version = EXEC_FUNCS.playerMatch.version;
   return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params));
+};
+
+/**
+ * Delete all selected items.
+ * @param { string } oauthToken
+ * @param { string[] } itemID
+ */
+export const deleteItems = async (oauthToken, itemID) => {
+  const params = {
+    parameters: {
+      itemID,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.deleteAllItems, 'POST', null, JSON.stringify(params));
 };

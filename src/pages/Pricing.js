@@ -36,6 +36,7 @@ const Pricing = () => {
   const [searchType, setSearchType] = useState('set');
 
   const [hideToggleHover, sethideToggleHover] = useState(false);
+  const [deletingRows, setDeletingRows] = useState(false);
 
   // SetInfo values
   const [cardsetInputValues, setCardsetInputValues] = useState(initSetInputValues);
@@ -287,6 +288,29 @@ const Pricing = () => {
       );
     });
   };
+
+  const deleteRows = useCallback(() => {
+    setDeletingRows(true);
+    const selectedRows = gridRef.current.api.getSelectedRows();
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    const selectedData = selectedNodes.map((node) => node.data);
+    const selectedIds = selectedData.map((data) => data.itemId);
+    const deletePromise = API.deleteItems(oauthToken, selectedIds);
+    gridRef.current.api.applyTransaction({
+      remove: selectedRows,
+    });
+    setUnsavedChanges(
+      produce((draft) => {
+        selectedIds.forEach((id) => {
+          delete draft[id];
+        });
+      })
+    );
+    deletePromise.then(() => {
+      setDeletingRows(false);
+    });
+  }, []);
+
   let pricingGrid = (
     <PricingGrid
       data={tableData}
@@ -406,18 +430,26 @@ const Pricing = () => {
                         disabled={savingChanges}
                         className="float-right text-white"
                       >
-                        Save changes
+                        Save Changes
                       </Button>
                     ) : null}
                   </Col>
                   {setContentView === 'pricing-grid' ? (
                     <Col>
                       <Button
+                        variant="danger"
+                        onDoubleClick={deleteRows}
+                        className="float-right text-white"
+                        disabled={deletingRows}
+                      >
+                        Delete Items
+                      </Button>
+                      <Button
                         variant="info"
                         onClick={onBtForEachNodeAfterFilterAndSort}
                         className="float-right text-white"
                       >
-                        PlayerMatch
+                        Match Players
                       </Button>
                     </Col>
                   ) : null}
