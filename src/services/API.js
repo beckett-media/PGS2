@@ -135,7 +135,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.10.3',
+    version: '4.14.0',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
