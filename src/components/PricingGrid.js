@@ -25,7 +25,7 @@ const PricingGrid = ({
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
 
-  if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
+  if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected !== null) {
     gridRef.current.columnApi.applyColumnState({
       state: [
         {
