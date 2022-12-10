@@ -3,6 +3,7 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
+import { findColumnsInRange } from '../utils/string';
 
 const PricingGrid = ({
   unSavedChanges,
@@ -74,8 +75,13 @@ const PricingGrid = ({
     (params) => {
       const {
         rowIndex,
+        value,
         colDef: { field },
+        columnApi: {
+          columnModel: { columnDefs },
+        },
       } = params;
+
       if (fillRange) {
         setFillRange();
         setStartFill();
@@ -83,6 +89,7 @@ const PricingGrid = ({
         setStartFill({
           rowIndex,
           field,
+          value,
         });
       } else {
         // TODO: Shift key pressed
@@ -94,17 +101,23 @@ const PricingGrid = ({
             type: 'col',
             field,
             from,
+            value: startFill.value,
             to: startFill.rowIndex === from ? rowIndex : startFill.rowIndex,
           });
         } else if (rowIndex === startFill.rowIndex) {
-          // TODO;
+          setFillRange({
+            type: 'row',
+            rowIndex,
+            value: startFill.value,
+            fields: findColumnsInRange(columnDefs, startFill.field, field),
+          });
         }
       }
     },
     [startFill, fillRange]
   );
 
-  console.log({ startFill, fillRange });
+  // console.log({ startFill, fillRange });
 
   const onCellContextMenu = useCallback((params) => {
     console.log('onCellContextMenu', params);
@@ -147,12 +160,16 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
+            // TODO: set true when cell is in fill range (update unSavedChanges state)
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
           'filling-cell': (params) => {
-            if (fillRange && fillRange.type === 'col' && key === fillRange.field) {
-              console.log('params', params);
-              return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
+            if (fillRange) {
+              if (fillRange.type === 'col' && key === fillRange.field) {
+                return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
+              } else if (fillRange.type === 'row' && fillRange.rowIndex === params.rowIndex) {
+                return fillRange.fields.indexOf(key) >= 0;
+              }
             }
             return false;
           },
@@ -164,11 +181,31 @@ const PricingGrid = ({
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
+  const editedData = useMemo(() => {
+    if (!fillRange) {
+      return rowData;
+    }
+
+    console.count('editedData');
+
+    if (fillRange.type === 'col') {
+      for (let i = fillRange.from; i <= fillRange.to; i++) {
+        rowData[i][fillRange.field] = fillRange.value;
+      }
+    } else if (fillRange.type === 'row') {
+      for (const field of fillRange.fields) {
+        rowData[fillRange.rowIndex][field] = fillRange.value;
+      }
+    }
+
+    return rowData;
+  }, [rowData, fillRange]);
+
   return (
     <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
       <AgGridReact
         ref={gridRef}
-        rowData={rowData}
+        rowData={editedData}
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
