@@ -537,6 +537,9 @@ const Pricing = () => {
                 handleQuerySubmit={handleIntersectQuerySubmit}
                 pendingIntersection={pendingIntersection}
                 width="full"
+                hasUnsavedChanges={hasUnsavedChanges}
+                handleSaveChangesClick={handleSaveChangesClick}
+                savingChanges={savingChanges}
               ></IntersectionSearch>
             </Col>
           </Row>

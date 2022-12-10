@@ -1044,7 +1044,13 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
 export const editSetInfo = async (oauthToken, inputValues) => {
-  let date = new Date(inputValues.setReleaseDate).toISOString();
+  let date;
+  if (!isNaN(inputValues.setReleaseDate)) {
+    date = new Date(inputValues.setReleaseDate).toISOString();
+  } else {
+    date = undefined;
+  }
+  console.log(date);
   const params = {
     parameters: {
       currSetID: inputValues.setId,
@@ -1058,9 +1064,11 @@ export const editSetInfo = async (oauthToken, inputValues) => {
       setBlurb: inputValues.setBlurb,
       setBrand: inputValues.setBrand,
       setManuf: inputValues.setManuf,
-      setReleaseDate: date,
+      setReleaseDate: '',
     },
   };
+  if (date) params.parameters.setReleaseDate = date;
+  console.log(params);
   return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));
 };
 export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
