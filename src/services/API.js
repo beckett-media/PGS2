@@ -173,6 +173,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.1801e52a-e0be-44be-95cc-991ebc781947',
     version: '0.8.0',
   },
+  playerMatch: {
+    functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
+    version: '4.13.10',
+  },
 };
 
 // Foundry API call
@@ -1210,4 +1214,15 @@ export const updateEbaySaleLink = async (oauthToken, ebayLinkID, altLinkID) => {
     },
   };
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.updateEbaySaleLink, 'POST', null, JSON.stringify(params));
+};
+
+export const playerMatch = async (oauthToken, defaultDescription) => {
+  const params = {
+    parameters: {
+      defaultDescription,
+    },
+  };
+  const functionRID = EXEC_FUNCS.playerMatch.functionRID;
+  const version = EXEC_FUNCS.playerMatch.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params));
 };

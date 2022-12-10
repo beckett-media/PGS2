@@ -62,7 +62,8 @@ const Pricing = () => {
   const [playerToEdit, setPlayerToEdit] = useState();
   const [teamToEdit, setTeamToEdit] = useState();
   const rowNodeRef = useRef();
-
+  const gridRef = useRef();
+  let rowRef = useRef();
   // is there an intersection API call in progress
   const [pendingIntersection, setPendingIntersection] = useState(false);
   // is there a set search API call in progress
@@ -133,7 +134,6 @@ const Pricing = () => {
     setSavingChanges(true);
     API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
       setSavingChanges(false);
-      console.log(res);
       if (res.length) {
         alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
       }
@@ -197,10 +197,8 @@ const Pricing = () => {
 
   const onCellDoubleClicked = useCallback((params) => {
     const field = params.colDef.field;
-    console.log('cellClicked', params);
     if (field === 'playerName') {
       rowNodeRef.current = params.node;
-
       setShowPlayerModal(true);
       setPlayerToEdit({
         rowIndex: params.rowIndex,
@@ -252,7 +250,6 @@ const Pricing = () => {
           playerName: player,
         });
       }
-
       setUnsavedChanges(
         produce((draft) => {
           if (!draft[playerToEdit.itemId]) {
@@ -269,6 +266,27 @@ const Pricing = () => {
     setUnsavedChanges({});
   }, [tableData]);
 
+  const onBtForEachNodeAfterFilterAndSort = useCallback(() => {
+    gridRef.current.api.forEachNodeAfterFilterAndSort(playerMatch);
+  }, []);
+
+  const playerMatch = async (node, index) => {
+    await API.playerMatch(oauthToken, node.data.defaultDescription).then((res) => {
+      rowRef.current = node;
+      rowRef.current.setData({
+        ...rowRef.current.data,
+        playerName: res.executionResult.success.returnValue.flat().join('; '),
+      });
+      setUnsavedChanges(
+        produce((draft) => {
+          if (!draft[node.data.itemId]) {
+            draft[node.data.itemId] = {};
+          }
+          draft[node.data.itemId]['playerName'] = res.executionResult.success.returnValue.flat().join('; ');
+        })
+      );
+    });
+  };
   let pricingGrid = (
     <PricingGrid
       data={tableData}
@@ -283,6 +301,7 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
+      gridRef={gridRef}
     />
   );
 
@@ -391,6 +410,17 @@ const Pricing = () => {
                       </Button>
                     ) : null}
                   </Col>
+                  {setContentView === 'pricing-grid' ? (
+                    <Col>
+                      <Button
+                        variant="info"
+                        onClick={onBtForEachNodeAfterFilterAndSort}
+                        className="float-right text-white"
+                      >
+                        PlayerMatch
+                      </Button>
+                    </Col>
+                  ) : null}
                 </Row>
                 <Row>
                   {setContentView === 'pricing-grid' ? (

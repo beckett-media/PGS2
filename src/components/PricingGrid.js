@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
-
 const PricingGrid = ({
   unSavedChanges,
   setUnsavedChanges,
@@ -21,10 +20,10 @@ const PricingGrid = ({
   loading = false,
   setSelected = null,
   onCellDoubleClicked,
+  gridRef,
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
-  const gridRef = useRef();
 
   if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
     gridRef.current.columnApi.applyColumnState({
@@ -37,7 +36,6 @@ const PricingGrid = ({
       defaultState: { sort: null },
     });
   }
-
   const onCellValueChanged = useCallback(
     (event) => {
       const colField = event.colDef.field;
@@ -94,7 +92,6 @@ const PricingGrid = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders]);
-
   const columnDefs = useMemo(
     () =>
       [...new Set([...columnHeaderOrders, ...columnHeaders])].map((key) => ({
@@ -105,6 +102,12 @@ const PricingGrid = ({
           'unsaved-cell': (params) => {
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
+          'player-match-fail':
+            key === 'playerName'
+              ? (params) => {
+                  return !params.value;
+                }
+              : undefined,
         },
         editable: editableFuncs[key] || editable,
       })),
