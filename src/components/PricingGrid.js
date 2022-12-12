@@ -80,20 +80,6 @@ const PricingGrid = ({
             player: event.data.playerName,
             setYear: event.data.setYear,
           });
-          // if (!draft[itemId]) {
-          //   draft[itemId] = {};
-          // }
-
-          // if (colField === 'percentage') {
-          //   draft[itemId][colField] = {
-          //     changedValue,
-          //     player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
-          //     setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
-          //     row: rowIndex,
-          //   };
-          // } else {
-          //   draft[itemId][colField] = changedValue;
-          // }
         })
       );
     },
@@ -116,13 +102,10 @@ const PricingGrid = ({
         },
       } = params;
 
-      console.log('onCellClicked', rowsToDisplay);
-
       if (fillRange) {
         setFillRange();
         setStartFill();
       } else if (altKey && startFill) {
-        // TODO: Shift key pressed
         if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
 
         if (field === startFill.field) {
@@ -150,14 +133,6 @@ const PricingGrid = ({
               }
             })
           );
-
-          // for (let i = fillRange.from; i <= fillRange.to; i++) {
-          //   // newData[i][fillRange.field] = fillRange.value;
-          //   newData[i] = {
-          //     ...newData[i],
-          //     [fillRange.field]: fillRange.value,
-          //   };
-          // }
         } else if (rowIndex === startFill.rowIndex) {
           const fields = findColumnsInRange(columnDefs, startFill.field, field);
           setFillRange({
@@ -167,23 +142,9 @@ const PricingGrid = ({
             fields,
           });
 
-          // for (const field of fields) {
-          //   // newData[fillRange.rowIndex][field] = fillRange.value;
-          //   newData[fillRange.rowIndex] = {
-          //     ...newData[fillRange.rowIndex],
-          //     [field]: fillRange.value
-          //   }
-          // }
-
           setUnsavedChanges(
             produce((draft) => {
-              // if (!draft[data.itemId]) {
-              //   draft[data.itemId] = {};
-              // }
-
               for (const field of fields) {
-                // draft[data.itemId][field] = startFill.value;
-
                 updateUnSavedChangesState(draft, {
                   rowIndex,
                   itemId: data.itemId,
@@ -204,10 +165,8 @@ const PricingGrid = ({
         });
       }
     },
-    [startFill, fillRange]
+    [fillRange, startFill, setUnsavedChanges]
   );
-
-  console.log({ startFill, fillRange });
 
   const onCellContextMenu = useCallback((params) => {
     console.log('onCellContextMenu', params);
@@ -235,7 +194,6 @@ const PricingGrid = ({
       const itemId = obj.itemId;
       if (itemId && unSavedChanges[itemId]) {
         for (const [key, value] of Object.entries(unSavedChanges[itemId])) {
-          console.log({ itemId, key, value });
           if (key === 'percentage') {
             obj[key] = value.changedValue;
           } else {
@@ -249,11 +207,7 @@ const PricingGrid = ({
       }
     }
 
-    // TODO: Update rowData based on unSavedChanges
     setRowData(results);
-
-    console.count('useEffect');
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columnHeaders, unSavedChanges]);
 
@@ -268,16 +222,6 @@ const PricingGrid = ({
             // TODO: set true when cell is in fill range (update unSavedChanges state)
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
-          // 'filling-cell': (params) => {
-          //   if (fillRange) {
-          //     if (fillRange.type === 'col' && key === fillRange.field) {
-          //       return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
-          //     } else if (fillRange.type === 'row' && fillRange.rowIndex === params.rowIndex) {
-          //       return fillRange.fields.indexOf(key) >= 0;
-          //     }
-          //   }
-          //   return false;
-          // },
           'player-match-fail':
             key === 'playerName'
               ? (params) => {
@@ -292,34 +236,6 @@ const PricingGrid = ({
   );
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
-
-  const editedData = useMemo(() => {
-    if (!fillRange) {
-      return rowData;
-    }
-
-    const newData = [...rowData];
-
-    if (fillRange.type === 'col') {
-      for (let i = fillRange.from; i <= fillRange.to; i++) {
-        // newData[i][fillRange.field] = fillRange.value;
-        newData[i] = {
-          ...newData[i],
-          [fillRange.field]: fillRange.value,
-        };
-      }
-    } else if (fillRange.type === 'row') {
-      for (const field of fillRange.fields) {
-        // newData[fillRange.rowIndex][field] = fillRange.value;
-        newData[fillRange.rowIndex] = {
-          ...newData[fillRange.rowIndex],
-          [field]: fillRange.value,
-        };
-      }
-    }
-
-    return newData;
-  }, [rowData, fillRange]);
 
   return (
     <div className="ag-theme-alpine w-100" style={{ height: height }}>
