@@ -28,6 +28,7 @@ import {
 import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 import PlayerSearchModal from '../components/PlayerSearchModal';
 import TeamSearchModal from '../components/TeamSearchModal';
+import Loading from '../components/Loading';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -308,6 +309,8 @@ const Pricing = () => {
     );
     deletePromise.then(() => {
       setDeletingRows(false);
+      gridRef.current.api.deselectAll();
+      setTableData((currentData) => currentData.filter((data) => !selectedIds.includes(data.itemId)));
     });
   }, []);
 
@@ -436,14 +439,18 @@ const Pricing = () => {
                   </Col>
                   {setContentView === 'pricing-grid' ? (
                     <Col>
-                      <Button
-                        variant="danger"
-                        onDoubleClick={deleteRows}
-                        className="float-right text-white"
-                        disabled={deletingRows}
-                      >
-                        Delete Items
-                      </Button>
+                      {deletingRows ? (
+                        <Loading />
+                      ) : (
+                        <Button
+                          variant="danger"
+                          onDoubleClick={deleteRows}
+                          className="float-right text-white"
+                          disabled={deletingRows}
+                        >
+                          Delete Items
+                        </Button>
+                      )}
                       <Button
                         variant="info"
                         onClick={onBtForEachNodeAfterFilterAndSort}
