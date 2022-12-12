@@ -43,7 +43,6 @@ const PricingGrid = ({
   gridRef,
   height = '60vh',
 }) => {
-  // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
   const [startFill, setStartFill] = useState();
   const [fillRange, setFillRange] = useState();
@@ -169,7 +168,6 @@ const PricingGrid = ({
   );
 
   const onCellContextMenu = useCallback((params) => {
-    console.log('onCellContextMenu', params);
     params.event.stopPropagation();
     params.event.preventDefault();
   }, []);
