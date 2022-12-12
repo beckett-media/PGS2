@@ -200,4 +200,5 @@ export const getSavedHideOptions = () => {
 
 export const saveHideOptions = (options) => {
   localStorage.setItem('pricing-grid-hidden-headers', JSON.stringify(options.map((opt) => opt.value)));
+  localStorage.getItem('pricing-grid-hidden-headers');
 };
