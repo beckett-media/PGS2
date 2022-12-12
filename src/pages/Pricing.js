@@ -404,7 +404,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="set-info"
-                          checked={setContentView === 'set-info'}
+                          defaultChecked={setContentView === 'set-info'}
                         />{' '}
                         Set Info
                       </label>
@@ -416,7 +416,7 @@ const Pricing = () => {
                           type="radio"
                           name="setContentView"
                           value="pricing-grid"
-                          checked={setContentView === 'pricing-grid'}
+                          defaultChecked={setContentView === 'pricing-grid'}
                         />{' '}
                         Pricing Grid
                       </label>
@@ -521,7 +521,13 @@ const Pricing = () => {
               <h4 className="my-2 ts-1">Search</h4>
               <div className="btn-group btn-group-toggle mx-4" data-toggle="buttons" onChange={handleSearchTypeChange}>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'set' ? 'active' : '')}>
-                  <input className="tabs" type="radio" name="searchType" value="set" checked={searchType === 'set'} />{' '}
+                  <input
+                    className="tabs"
+                    type="radio"
+                    name="searchType"
+                    value="set"
+                    defaultChecked={searchType === 'set'}
+                  />{' '}
                   Set
                 </label>
                 <label className={'btn btn-outline-secondary ' + (searchType === 'intersection' ? 'active' : '')}>
@@ -530,7 +536,7 @@ const Pricing = () => {
                     type="radio"
                     name="searchType"
                     value="intersection"
-                    checked={searchType === 'intersection'}
+                    defaultChecked={searchType === 'intersection'}
                   />{' '}
                   Intersection
                 </label>

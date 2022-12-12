@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Container, Row, Col, InputGroup, Form, Dropdown, Card } from 'react-bootstrap';
-import { Button, Collapse, Fade, Badge } from 'react-bootstrap';
+import { Row, Col, InputGroup, Form } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import SearchableDropdown from './SearchableDropdown';
 import * as API from '../services/API';
@@ -25,7 +25,7 @@ const hiddenHeaderlineColumns = columnHeaders.filter((columnHeader) => {
   return !headerlineColumnOrder.includes(columnHeader);
 });
 
-const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
+const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCards }, ref) => {
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
@@ -67,7 +67,8 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
       setStaticSetInfo(staticSetInfoPromise);
     };
     getStaticSetInfo();
-  }, []);
+  }, [oauthToken]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -76,7 +77,7 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
     });
   };
   return (
-    <>
+    <div ref={ref}>
       {!hideSetInfo ? (
         <Form onSubmit={handleSubmit}>
           <Col className="mt-3">
@@ -363,8 +364,8 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
         autoSelectedValue={false}
         setStaticSetInfo={setStaticSetInfo}
       ></CreatePlayerTeamsModal>
-    </>
+    </div>
   );
-};
+});
 
 export default SetInfo;
