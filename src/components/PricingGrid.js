@@ -3,6 +3,24 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
+
+const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
+
+// Format number to two decimal places and add commas
+function formatNumber(number) {
+  return Number(number)
+    .toFixed(2)
+    .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
+}
+
+function pricingFormatter(params) {
+  try {
+    return '$' + formatNumber(params.value);
+  } catch {
+    return '$-';
+  }
+}
+
 const PricingGrid = ({
   unSavedChanges,
   setUnsavedChanges,
@@ -113,6 +131,7 @@ const PricingGrid = ({
               : undefined,
         },
         editable: editableFuncs[key] || editable,
+        valueFormatter: pricingColumns.indexOf(key) >= 0 ? pricingFormatter : undefined,
       })),
     [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
   );
