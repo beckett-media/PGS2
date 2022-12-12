@@ -60,7 +60,7 @@ export default function ImportCsv({ setData, setColumnValidationStatus, register
                 <Card.Subtitle className="mb-2 text-muted">{filePath}</Card.Subtitle>
               </>
             ) : (
-              <Card.Text>
+              <Card.Text as="span">
                 <h4>Import Checklist</h4>
                 Drag 'n' drop some files here, or click to select files
                 <br />
