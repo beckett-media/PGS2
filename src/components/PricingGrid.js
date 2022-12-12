@@ -21,6 +21,7 @@ const PricingGrid = ({
   setSelected = null,
   onCellDoubleClicked,
   gridRef,
+  height = '60vh',
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
@@ -35,7 +36,10 @@ const PricingGrid = ({
       ],
       defaultState: { sort: null },
     });
+  } else if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected === null) {
+    gridRef.current.columnApi.autoSizeAllColumns();
   }
+
   const onCellValueChanged = useCallback(
     (event) => {
       const colField = event.colDef.field;
@@ -87,7 +91,6 @@ const PricingGrid = ({
         results.push(obj);
       }
     }
-
     setRowData(results);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,7 +120,7 @@ const PricingGrid = ({
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
   return (
-    <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
+    <div className="ag-theme-alpine w-100" style={{ height: height }}>
       <AgGridReact
         ref={gridRef}
         rowData={rowData}

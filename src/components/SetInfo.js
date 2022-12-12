@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Container, Row, Col, InputGroup, Form, Dropdown, Card } from 'react-bootstrap';
 import { Button, Collapse, Fade, Badge } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
@@ -9,9 +9,23 @@ import { TokenContext } from '../AppRouter';
 import StaticGroupsModal from './StaticGroupsModal';
 import CreateAttributesModal from '../components/CreateAttributesModal';
 import CreatePlayerTeamsModal from '../components/CreatePlayerTeamsModal';
+import PricingGrid from './PricingGrid';
+import { columnHeaders } from '../pages/Pricing.data';
+
+const headerlineColumnOrder = [
+  'defaultDescription',
+  'flags',
+  'currentHighPrice',
+  'currentLowPrice',
+  'publishedHighPrice',
+  'publishedLowPrice',
+];
+
+const hiddenHeaderlineColumns = columnHeaders.filter((columnHeader) => {
+  return !headerlineColumnOrder.includes(columnHeader);
+});
 
 const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
-  console.log(headerlineCards);
   const oauthToken = useContext(TokenContext);
   const [staticSetInfo, setStaticSetInfo] = useState('');
   const [hideSetInfo, setHideSetInfo] = useState(false);
@@ -19,6 +33,19 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
   const [showAttributesModal, setShowAttributesModal] = useState(false);
   const [showPlayerTeamsModal, setShowPlayerTeamsModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const gridRef = useRef();
+
+  const headerlineGrid = (
+    <PricingGrid
+      data={headerlineCards}
+      columnHeaders={columnHeaders}
+      hiddenHeaders={hiddenHeaderlineColumns}
+      columnHeaderOrders={headerlineColumnOrder}
+      gridRef={gridRef}
+      height="20vh"
+    />
+  );
+
   useEffect(() => {
     const getStaticSetInfo = async () => {
       const staticSetInfoPromise = await API.getStaticGroups(oauthToken);
@@ -275,6 +302,13 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
                 </Row>
               </Col>
             </Row>
+            {/* Heading Here */}
+            <Row className="mx-0 px-0 py-4">
+              <Col>
+                <h4 className="text-center mt-2 mb-0">Headerlines</h4>
+              </Col>
+            </Row>
+            <Row>{headerlineGrid}</Row>
           </Col>
         </Form>
       ) : (
