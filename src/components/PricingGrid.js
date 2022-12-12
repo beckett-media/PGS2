@@ -3,7 +3,7 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
-import { findColumnsInRange } from '../utils/string';
+import { findColumnsInRange, updateUnSavedChangesState } from '../utils/string';
 
 const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
 
@@ -72,20 +72,28 @@ const PricingGrid = ({
       if (!setUnsavedChanges) return;
       setUnsavedChanges(
         produce((draft) => {
-          if (!draft[itemId]) {
-            draft[itemId] = {};
-          }
+          updateUnSavedChangesState(draft, {
+            rowIndex,
+            itemId,
+            colField,
+            changedValue,
+            player: event.data.playerName,
+            setYear: event.data.setYear,
+          });
+          // if (!draft[itemId]) {
+          //   draft[itemId] = {};
+          // }
 
-          if (colField === 'percentage') {
-            draft[itemId][colField] = {
-              changedValue,
-              player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
-              setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
-              row: rowIndex,
-            };
-          } else {
-            draft[itemId][colField] = changedValue;
-          }
+          // if (colField === 'percentage') {
+          //   draft[itemId][colField] = {
+          //     changedValue,
+          //     player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
+          //     setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
+          //     row: rowIndex,
+          //   };
+          // } else {
+          //   draft[itemId][colField] = changedValue;
+          // }
         })
       );
     },
@@ -98,23 +106,22 @@ const PricingGrid = ({
         rowIndex,
         value,
         data,
-        event: { shiftKey },
+        event: { altKey },
         colDef: { field },
         columnApi: {
           columnModel: { columnDefs },
         },
+        api: {
+          rowModel: { rowsToDisplay },
+        },
       } = params;
+
+      console.log('onCellClicked', rowsToDisplay);
 
       if (fillRange) {
         setFillRange();
         setStartFill();
-      } else if (!startFill) {
-        setStartFill({
-          rowIndex,
-          field,
-          value,
-        });
-      } else if (shiftKey) {
+      } else if (altKey && startFill) {
         // TODO: Shift key pressed
         if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
 
@@ -128,6 +135,21 @@ const PricingGrid = ({
             to,
             value: startFill.value,
           });
+
+          setUnsavedChanges(
+            produce((draft) => {
+              for (let i = from; i <= to; i++) {
+                updateUnSavedChangesState(draft, {
+                  rowIndex: i,
+                  itemId: rowsToDisplay[i].data.itemId,
+                  colField: field,
+                  changedValue: startFill.value,
+                  player: data.playerName,
+                  setYear: data.setYear,
+                });
+              }
+            })
+          );
 
           // for (let i = fillRange.from; i <= fillRange.to; i++) {
           //   // newData[i][fillRange.field] = fillRange.value;
@@ -155,22 +177,37 @@ const PricingGrid = ({
 
           setUnsavedChanges(
             produce((draft) => {
-              if (!draft[data.itemId]) {
-                draft[data.itemId] = {};
-              }
+              // if (!draft[data.itemId]) {
+              //   draft[data.itemId] = {};
+              // }
 
               for (const field of fields) {
-                draft[data.itemId][field] = startFill.value;
+                // draft[data.itemId][field] = startFill.value;
+
+                updateUnSavedChangesState(draft, {
+                  rowIndex,
+                  itemId: data.itemId,
+                  colField: field,
+                  changedValue: startFill.value,
+                  player: data.playerName,
+                  setYear: data.setYear,
+                });
               }
             })
           );
         }
+      } else {
+        setStartFill({
+          rowIndex,
+          field,
+          value,
+        });
       }
     },
     [startFill, fillRange]
   );
 
-  // console.log({ startFill, fillRange });
+  console.log({ startFill, fillRange });
 
   const onCellContextMenu = useCallback((params) => {
     console.log('onCellContextMenu', params);
