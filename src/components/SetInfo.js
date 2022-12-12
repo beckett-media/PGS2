@@ -34,6 +34,19 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
   const [showPlayerTeamsModal, setShowPlayerTeamsModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const gridRef = useRef();
+  const [unSavedChanges, setUnsavedChanges] = useState({});
+  const [savingChanges, setSavingChanges] = useState(false);
+
+  const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
+
+  const handleSaveChangesClick = () => {
+    setSavingChanges(true);
+    API.editHeaderlineChanges(oauthToken, unSavedChanges).then((res) => {
+      setSavingChanges(false);
+      setUnsavedChanges({});
+      gridRef.current.refreshData();
+    });
+  };
 
   const headerlineGrid = (
     <PricingGrid
@@ -43,6 +56,8 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
       columnHeaderOrders={headerlineColumnOrder}
       gridRef={gridRef}
       height="20vh"
+      unSavedChanges={unSavedChanges}
+      setUnsavedChanges={setUnsavedChanges}
     />
   );
 
@@ -308,6 +323,16 @@ const SetInfo = ({ inputValues, handleInputChange, headerlineCards }) => {
                 <h4 className="text-center mt-2 mb-0">Headerlines</h4>
               </Col>
             </Row>
+            {hasUnsavedChanges ? (
+              <Button
+                variant="info"
+                onClick={handleSaveChangesClick}
+                disabled={savingChanges}
+                className="float-right text-white"
+              >
+                Save Changes
+              </Button>
+            ) : null}
             <Row>{headerlineGrid}</Row>
           </Col>
         </Form>

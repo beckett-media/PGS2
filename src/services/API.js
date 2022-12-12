@@ -1249,3 +1249,19 @@ export const deleteItems = async (oauthToken, itemID) => {
   };
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.deleteAllItems, 'POST', null, JSON.stringify(params));
 };
+
+/**
+ * Edits headerlines.
+ * Headerlines come in a dictionary with the key being the headerline ID
+ * and the value being a dictionary with the key being the field name and
+ * the value being the new value.
+ * @param { string } oauthToken
+ * @param { * } headerlineChanges
+ */
+export const editHeaderlineChanges = async (oauthToken, headerlineChanges) => {
+  Object.keys(headerlineChanges).forEach((itemID) => {
+    Object.keys(headerlineChanges[itemID]).forEach((field) => {
+      editItemInfo(oauthToken, itemID, field, headerlineChanges[itemID][field]);
+    });
+  });
+};

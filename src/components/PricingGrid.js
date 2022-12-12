@@ -17,7 +17,7 @@ function pricingFormatter(params) {
   try {
     return '$' + formatNumber(params.value);
   } catch {
-    return '$-';
+    return '$ -';
   }
 }
 
