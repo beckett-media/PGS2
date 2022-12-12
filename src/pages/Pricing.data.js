@@ -55,6 +55,7 @@ export const columnHeaders = [
 
 export const playerNameColumnIndex = columnHeaders.indexOf('playerName');
 export const teamNameColumnIndex = columnHeaders.indexOf('teamName');
+export const itemIdIndex = columnHeaders.indexOf('itemId');
 
 export const columnHeaderOrders = [
   'cardNum',
