@@ -3,24 +3,9 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
-import { findColumnsInRange, updateUnSavedChangesState } from '../utils/string';
+import { findColumnsInRange, updateUnSavedChangesState, pricingFormatter } from '../utils/string';
 
 const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
-
-// Format number to two decimal places and add commas
-function formatNumber(number) {
-  return Number(number)
-    .toFixed(2)
-    .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
-}
-
-function pricingFormatter(params) {
-  try {
-    return '$' + formatNumber(params.value);
-  } catch {
-    return '$ -';
-  }
-}
 
 const PricingGrid = ({
   unSavedChanges,
@@ -40,6 +25,7 @@ const PricingGrid = ({
   loading = false,
   setSelected = null,
   onCellDoubleClicked,
+  onSelectionChanged: selectionChangedCallback,
   gridRef,
   height = '60vh',
 }) => {
@@ -234,6 +220,19 @@ const PricingGrid = ({
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
+  const onRangeSelectionChanged = useCallback((params) => {
+    console.log('onRangeSelectionChanged', params);
+  }, []);
+
+  const onSelectionChanged = useCallback(
+    (params) => {
+      if (selectionChangedCallback) {
+        selectionChangedCallback(params.api.getSelectedNodes());
+      }
+    },
+    [selectionChangedCallback]
+  );
+
   return (
     <div className="ag-theme-alpine w-100" style={{ height: height }}>
       <AgGridReact
@@ -245,6 +244,8 @@ const PricingGrid = ({
         onCellDoubleClicked={onCellDoubleClicked}
         onCellContextMenu={onCellContextMenu}
         onCellClicked={fillable ? onCellClicked : undefined}
+        onRangeSelectionChanged={onRangeSelectionChanged}
+        onSelectionChanged={onSelectionChanged}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         rowSelection={setSelected ? 'multiple' : undefined}
@@ -271,6 +272,7 @@ PricingGrid.propTypes = {
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
   onCellDoubleClicked: PropTypes.func,
+  onSelectionChanged: PropTypes.func,
 };
 
 export default PricingGrid;

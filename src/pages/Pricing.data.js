@@ -116,6 +116,15 @@ export const altColumnHeaderOrders = [
   'cardSort',
 ];
 
+export const mathSupportHeaders = [
+  'currentLowPrice',
+  'currentHighPrice',
+  'publishedLowPrice',
+  'publishedHighPrice',
+  // 'percentage',
+  // 'factor',
+];
+
 export const comparators = {
   cardNum: (valueA, valueB, nodeA, nodeB, isDescending) => {
     if (!valueA) return -1;
