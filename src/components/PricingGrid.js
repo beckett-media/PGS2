@@ -217,7 +217,6 @@ const PricingGrid = ({
         comparator: comparators[key],
         cellClassRules: {
           'unsaved-cell': (params) => {
-            // TODO: set true when cell is in fill range (update unSavedChanges state)
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
           'player-match-fail':
