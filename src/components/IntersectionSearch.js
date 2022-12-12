@@ -19,6 +19,9 @@ export default function IntersectionSearch({
   handleQuerySubmit,
   pendingIntersection = false,
   width = 'small',
+  hasUnsavedChanges,
+  handleSaveChangesClick,
+  savingChanges,
 }) {
   const [inputValues, setInputValues] = useState(initialInputValues);
   const [error, setError] = useState(false);
@@ -127,6 +130,18 @@ export default function IntersectionSearch({
                   Add to Query <AiOutlinePlus />
                 </Button>
               </Col>
+              <Col>
+                {hasUnsavedChanges ? (
+                  <Button
+                    variant="info"
+                    onClick={handleSaveChangesClick}
+                    disabled={savingChanges}
+                    className="h-100 w-100 text-white"
+                  >
+                    Save changes
+                  </Button>
+                ) : null}
+              </Col>
             </Row>
           </Form>
           <Row className="d-flex align-items-start mt-3">
@@ -195,6 +210,18 @@ export default function IntersectionSearch({
                     {term['termType'] + ': ' + term['term']}
                   </Badge>
                 ))}
+            </Col>
+            <Col>
+              {hasUnsavedChanges ? (
+                <Button
+                  variant="info"
+                  onClick={handleSaveChangesClick}
+                  disabled={savingChanges}
+                  className="float-right text-white"
+                >
+                  Save changes
+                </Button>
+              ) : null}
             </Col>
           </Row>
         </>

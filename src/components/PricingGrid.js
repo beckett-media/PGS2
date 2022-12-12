@@ -1,9 +1,26 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
 import { findColumnsInRange } from '../utils/string';
+
+const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
+
+// Format number to two decimal places and add commas
+function formatNumber(number) {
+  return Number(number)
+    .toFixed(2)
+    .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
+}
+
+function pricingFormatter(params) {
+  try {
+    return '$' + formatNumber(params.value);
+  } catch {
+    return '$ -';
+  }
+}
 
 const PricingGrid = ({
   unSavedChanges,
@@ -23,14 +40,15 @@ const PricingGrid = ({
   loading = false,
   setSelected = null,
   onCellDoubleClicked,
+  gridRef,
+  height = '60vh',
 }) => {
   // const [columnDefs, setColumnDefs] = useState([]);
   const [rowData, setRowData] = useState([]);
-  const gridRef = useRef();
   const [startFill, setStartFill] = useState();
   const [fillRange, setFillRange] = useState();
 
-  if (gridRef.current && gridRef.current.columnApi && setSelected !== null) {
+  if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected !== null) {
     gridRef.current.columnApi.applyColumnState({
       state: [
         {
@@ -40,6 +58,8 @@ const PricingGrid = ({
       ],
       defaultState: { sort: null },
     });
+  } else if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected === null) {
+    gridRef.current.columnApi.autoSizeAllColumns();
   }
 
   const onCellValueChanged = useCallback(
@@ -221,8 +241,15 @@ const PricingGrid = ({
           //   }
           //   return false;
           // },
+          'player-match-fail':
+            key === 'playerName'
+              ? (params) => {
+                  return !params.value;
+                }
+              : undefined,
         },
         editable: editableFuncs[key] || editable,
+        valueFormatter: pricingColumns.indexOf(key) >= 0 ? pricingFormatter : undefined,
       })),
     [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
   );
@@ -258,7 +285,7 @@ const PricingGrid = ({
   }, [rowData, fillRange]);
 
   return (
-    <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
+    <div className="ag-theme-alpine w-100" style={{ height: height }}>
       <AgGridReact
         ref={gridRef}
         rowData={rowData}
@@ -270,6 +297,8 @@ const PricingGrid = ({
         onCellClicked={fillable ? onCellClicked : undefined}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
+        rowSelection={setSelected ? 'multiple' : undefined}
+        enableRangeHandle={true}
         // loadingOverlayComponent={Loading}
       ></AgGridReact>
     </div>
