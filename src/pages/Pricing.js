@@ -328,7 +328,7 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
-      gridRef={gridRef}
+      ref={gridRef}
     />
   );
 
