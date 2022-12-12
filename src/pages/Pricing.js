@@ -283,6 +283,7 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
+      fillable
     />
   );
 

@@ -17,6 +17,7 @@ const PricingGrid = ({
   editableFuncs = {},
   sortable = true,
   filter = true,
+  fillable = false,
   editable = true,
   resizable = true,
   loading = false,
@@ -76,6 +77,8 @@ const PricingGrid = ({
       const {
         rowIndex,
         value,
+        data,
+        event: { shiftKey },
         colDef: { field },
         columnApi: {
           columnModel: { columnDefs },
@@ -91,26 +94,56 @@ const PricingGrid = ({
           field,
           value,
         });
-      } else {
+      } else if (shiftKey) {
         // TODO: Shift key pressed
         if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
 
         if (field === startFill.field) {
           const from = startFill.rowIndex < rowIndex ? startFill.rowIndex : rowIndex;
+          const to = startFill.rowIndex === from ? rowIndex : startFill.rowIndex;
           setFillRange({
             type: 'col',
             field,
             from,
+            to,
             value: startFill.value,
-            to: startFill.rowIndex === from ? rowIndex : startFill.rowIndex,
           });
+
+          // for (let i = fillRange.from; i <= fillRange.to; i++) {
+          //   // newData[i][fillRange.field] = fillRange.value;
+          //   newData[i] = {
+          //     ...newData[i],
+          //     [fillRange.field]: fillRange.value,
+          //   };
+          // }
         } else if (rowIndex === startFill.rowIndex) {
+          const fields = findColumnsInRange(columnDefs, startFill.field, field);
           setFillRange({
             type: 'row',
             rowIndex,
             value: startFill.value,
-            fields: findColumnsInRange(columnDefs, startFill.field, field),
+            fields,
           });
+
+          // for (const field of fields) {
+          //   // newData[fillRange.rowIndex][field] = fillRange.value;
+          //   newData[fillRange.rowIndex] = {
+          //     ...newData[fillRange.rowIndex],
+          //     [field]: fillRange.value
+          //   }
+          // }
+
+          setUnsavedChanges(
+            produce((draft) => {
+              if (!draft[data.itemId]) {
+                draft[data.itemId] = {};
+              }
+
+              for (const field of fields) {
+                draft[data.itemId][field] = startFill.value;
+              }
+            })
+          );
         }
       }
     },
@@ -142,15 +175,30 @@ const PricingGrid = ({
         obj[columnHeaders[i]] = row[i];
       }
 
+      const itemId = obj.itemId;
+      if (itemId && unSavedChanges[itemId]) {
+        for (const [key, value] of Object.entries(unSavedChanges[itemId])) {
+          console.log({ itemId, key, value });
+          if (key === 'percentage') {
+            obj[key] = value.changedValue;
+          } else {
+            obj[key] = value;
+          }
+        }
+      }
+
       if (!filter) {
         results.push(obj);
       }
     }
 
+    // TODO: Update rowData based on unSavedChanges
     setRowData(results);
 
+    console.count('useEffect');
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, columnHeaders]);
+  }, [data, columnHeaders, unSavedChanges]);
 
   const columnDefs = useMemo(
     () =>
@@ -163,20 +211,20 @@ const PricingGrid = ({
             // TODO: set true when cell is in fill range (update unSavedChanges state)
             return !!unSavedChanges?.[params.data.itemId]?.[key];
           },
-          'filling-cell': (params) => {
-            if (fillRange) {
-              if (fillRange.type === 'col' && key === fillRange.field) {
-                return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
-              } else if (fillRange.type === 'row' && fillRange.rowIndex === params.rowIndex) {
-                return fillRange.fields.indexOf(key) >= 0;
-              }
-            }
-            return false;
-          },
+          // 'filling-cell': (params) => {
+          //   if (fillRange) {
+          //     if (fillRange.type === 'col' && key === fillRange.field) {
+          //       return params.rowIndex >= fillRange.from && params.rowIndex <= fillRange.to;
+          //     } else if (fillRange.type === 'row' && fillRange.rowIndex === params.rowIndex) {
+          //       return fillRange.fields.indexOf(key) >= 0;
+          //     }
+          //   }
+          //   return false;
+          // },
         },
         editable: editableFuncs[key] || editable,
       })),
-    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, fillRange, editable]
+    [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
   );
 
   const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
@@ -186,32 +234,40 @@ const PricingGrid = ({
       return rowData;
     }
 
-    console.count('editedData');
+    const newData = [...rowData];
 
     if (fillRange.type === 'col') {
       for (let i = fillRange.from; i <= fillRange.to; i++) {
-        rowData[i][fillRange.field] = fillRange.value;
+        // newData[i][fillRange.field] = fillRange.value;
+        newData[i] = {
+          ...newData[i],
+          [fillRange.field]: fillRange.value,
+        };
       }
     } else if (fillRange.type === 'row') {
       for (const field of fillRange.fields) {
-        rowData[fillRange.rowIndex][field] = fillRange.value;
+        // newData[fillRange.rowIndex][field] = fillRange.value;
+        newData[fillRange.rowIndex] = {
+          ...newData[fillRange.rowIndex],
+          [field]: fillRange.value,
+        };
       }
     }
 
-    return rowData;
+    return newData;
   }, [rowData, fillRange]);
 
   return (
     <div className="ag-theme-alpine w-100" style={{ height: '60vh' }}>
       <AgGridReact
         ref={gridRef}
-        rowData={editedData}
+        rowData={rowData}
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         onCellValueChanged={setUnsavedChanges ? onCellValueChanged : undefined}
         onCellDoubleClicked={onCellDoubleClicked}
         onCellContextMenu={onCellContextMenu}
-        onCellClicked={onCellClicked}
+        onCellClicked={fillable ? onCellClicked : undefined}
         noRowsOverlayComponent={loading ? Loading : null}
         key={loading}
         // loadingOverlayComponent={Loading}
@@ -224,6 +280,7 @@ PricingGrid.propTypes = {
   data: PropTypes.arrayOf(PropTypes.array).isRequired,
   sortable: PropTypes.bool,
   filter: PropTypes.bool,
+  fillable: PropTypes.bool,
   editable: PropTypes.bool,
   editableFuncs: PropTypes.objectOf(PropTypes.func),
   resizable: PropTypes.bool,
