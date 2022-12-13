@@ -178,6 +178,10 @@ const EXEC_FUNCS = {
     functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
     version: '4.13.10',
   },
+  getPricesRawBaseWithItemsBase: {
+    functionRID: 'ri.function-registry.main.function.928cd1b2-7c43-4a06-93ee-90b31ed0b3db',
+    version: '4.19.0',
+  },
 };
 
 // Foundry API call
@@ -1183,6 +1187,17 @@ export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase,
   );
 };
 
+export const getPricesRawBaseWithItemsBase = async (oauthToken, itemsBase, nextPageToken = null) => {
+  const params = {
+    parameters: {
+      itemsBase,
+    },
+  };
+  const functionRID = EXEC_FUNCS.getPricesRawBaseWithItemsBase.functionRID;
+  const version = EXEC_FUNCS.getPricesRawBaseWithItemsBase.version;
+  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
+};
+
 export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
   try {
     await addItemToPPM(oauthToken, itemId, playerName, percentage);
@@ -1195,20 +1210,15 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
     ]);
     itemsBase = itemsBase.executionResult.success.returnValue;
     let itemsBaseItemIds = itemsBase.map((item) => item?.primaryKey?.item_id);
-    let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
-    pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
-    let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
-    pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
-    pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
-    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price?.primaryKey?.price_id);
+    let pricesRaw = await getPricesRawBaseWithItemsBase(oauthToken, itemsBase);
+    pricesRaw = pricesRaw.executionResult.success.returnValue;
     await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
-    await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
+    await handlePPMPricingChangePricesRaw(oauthToken, pricesRaw, itemsBaseItemIds, percentage);
     return 'success';
   } catch (err) {
     throw err;
   }
 }
-
 /**
  * Update an eBay Sale with a new Linkage
  * @param { string } ebayLinkID
