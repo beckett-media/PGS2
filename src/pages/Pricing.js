@@ -168,6 +168,11 @@ const Pricing = () => {
       .finally(() => setSavingChanges(false));
   };
 
+  const handleHideOptionsChange = (value) => {
+    setHideOptions(value);
+    saveHideOptions(value);
+  };
+
   const handleChangeSearchType = (value) => {
     setTableData([]);
     setSetSelected(false);
@@ -359,7 +364,7 @@ const Pricing = () => {
       onCellDoubleClicked={onCellDoubleClicked}
       onSelectionChanged={onSelectionChanged}
       fillable
-      gridRef={gridRef}
+      ref={gridRef}
     />
   );
 
@@ -508,7 +513,7 @@ const Pricing = () => {
                     <Select
                       isMulti
                       value={hideOptions}
-                      onChange={setHideOptions}
+                      onChange={(e) => handleHideOptionsChange(e)}
                       name="hiddenHeaders"
                       placeholder="Select column headers to hide..."
                       options={hideSelectOptions}
