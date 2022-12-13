@@ -161,11 +161,8 @@ const PricingGrid = React.forwardRef(
             break;
           }
 
-          if (!filter) {
-            results.push(obj);
-          }
+          obj[columnHeaders[i]] = row[i];
         }
-        setRowData(results);
 
         const itemId = obj.itemId;
         if (itemId && unSavedChanges[itemId]) {
