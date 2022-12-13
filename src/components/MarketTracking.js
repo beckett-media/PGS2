@@ -167,6 +167,8 @@ const MarketTracking = () => {
         onChange={(date) => setDate(date)}
         customInput={<InputButton />}
         dateFormat="MM-dd-yyyy"
+        isClearable
+        clearButtonClassName="mx-5 px-5"
       />
     );
   };
