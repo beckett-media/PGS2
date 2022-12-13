@@ -144,15 +144,15 @@ const EXEC_FUNCS = {
   },
   getItemsBaseFromPPM: {
     functionRID: 'ri.function-registry.main.function.f96be597-b48a-465f-86e6-237130637b6d',
-    version: '4.6.2',
+    version: '4.15.1',
   },
   getPricesCurrentBaseWithItemsBase: {
     functionRID: 'ri.function-registry.main.function.2073cd8e-7004-4e4f-94c6-a5d90155a711',
-    version: '4.10.3',
+    version: '4.15.1',
   },
   getPricesRawWithPricesBase: {
     functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
-    version: '4.10.3',
+    version: '4.15.1',
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
@@ -1194,14 +1194,13 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
       handleChangePricePercentageMatrix(oauthToken, PPMItemIds, percentage),
     ]);
     itemsBase = itemsBase.executionResult.success.returnValue;
-    let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
+    let itemsBaseItemIds = itemsBase.map((item) => item?.primaryKey?.item_id);
     let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
     pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
-    pricesCurrentBase = pricesCurrentBase.filter((price) => price !== null);
     let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
     pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
     pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
-    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
+    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price?.primaryKey?.price_id);
     await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
     await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
