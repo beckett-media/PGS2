@@ -96,7 +96,7 @@ const EXEC_FUNCS = {
   },
   getSets: {
     functionRID: 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534',
-    version: '4.9.6',
+    version: '4.16.0',
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
