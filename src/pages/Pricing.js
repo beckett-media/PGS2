@@ -21,6 +21,7 @@ import {
   getSavedHideOptions,
   defaultHeadersToHide,
   altDefaultHeadersToHide,
+  itemIdIndex,
   saveHideOptions,
   playerNameColumnIndex,
   editableFuncs,
@@ -29,6 +30,7 @@ import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 import PlayerSearchModal from '../components/PlayerSearchModal';
 import TeamSearchModal from '../components/TeamSearchModal';
 import Loading from '../components/Loading';
+import PricingMathModal from '../components/PricingMathModal';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -61,8 +63,11 @@ const Pricing = () => {
   // Boolean to show/hide player/team modal
   const [showPlayerModal, setShowPlayerModal] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [showMathModal, setShowMathModal] = useState(false);
   const [playerToEdit, setPlayerToEdit] = useState();
   const [teamToEdit, setTeamToEdit] = useState();
+  const [mathData, setMathData] = useState([]);
+
   const rowNodeRef = useRef();
   const gridRef = useRef();
   let rowRef = useRef();
@@ -134,13 +139,33 @@ const Pricing = () => {
 
   const handleSaveChangesClick = () => {
     setSavingChanges(true);
-    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
-      setSavingChanges(false);
-      if (res.length) {
-        alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
-      }
-      setUnsavedChanges({});
-    });
+
+    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData)
+      .then((res) => {
+        if (res.length) {
+          alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
+          return;
+        }
+
+        setTableData(
+          produce((draft) => {
+            // Copy `unSavedChanges` to `tableData`
+            for (const [itemId, changes] of Object.entries(unSavedChanges)) {
+              const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
+
+              for (const [key, value] of Object.entries(changes)) {
+                const colIndex = columnHeaders.indexOf(key);
+
+                if (colIndex >= 0) {
+                  draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
+                }
+              }
+            }
+          })
+        );
+        setUnsavedChanges({});
+      })
+      .finally(() => setSavingChanges(false));
   };
 
   const handleHideOptionsChange = (value) => {
@@ -222,6 +247,10 @@ const Pricing = () => {
         itemId: params.data.itemId,
       });
     }
+  }, []);
+
+  const onSelectionChanged = useCallback((rowNodes) => {
+    setMathData(rowNodes.map((node) => node.data));
   }, []);
 
   const handleSelectTeam = useCallback(
@@ -333,6 +362,8 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
+      onSelectionChanged={onSelectionChanged}
+      fillable
       ref={gridRef}
     />
   );
@@ -430,18 +461,29 @@ const Pricing = () => {
                   <Col>
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
-                  <Col>
-                    {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                  {mathData?.length > 0 ? (
+                    <Col>
+                      <Button
+                        variant="info"
+                        onClick={() => setShowMathModal(true)}
+                        className="float-right text-white mx-1"
+                      >
+                        Math
+                      </Button>
+                    </Col>
+                  ) : null}
+                  {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                    <Col>
                       <Button
                         variant="info"
                         onClick={handleSaveChangesClick}
                         disabled={savingChanges}
-                        className="float-right text-white"
+                        className="float-right text-white mx-1"
                       >
                         Save Changes
                       </Button>
-                    ) : null}
-                  </Col>
+                    </Col>
+                  ) : null}
                   {setContentView === 'pricing-grid' ? (
                     <Col>
                       {deletingRows ? (
@@ -560,6 +602,8 @@ const Pricing = () => {
             value={playerToEdit?.value}
             setShow={setShowPlayerModal}
           />
+
+          <PricingMathModal show={showMathModal} setShow={setShowMathModal} data={mathData} />
 
           <TeamSearchModal
             show={showTeamModal}
