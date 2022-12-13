@@ -3,49 +3,33 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
-import { findColumnsInRange, updateUnSavedChangesState } from '../utils/string';
+import { findColumnsInRange, updateUnSavedChangesState, pricingFormatter } from '../utils/string';
 
 const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
 
-// Format number to two decimal places and add commas
-function formatNumber(number) {
-  return Number(number)
-    .toFixed(2)
-    .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
-}
-
-function pricingFormatter(params) {
-  try {
-    return '$' + formatNumber(params.value);
-  } catch {
-    return '$ -';
-  }
-}
-
 const PricingGrid = React.forwardRef(
-  (
-    {
-      unSavedChanges,
-      setUnsavedChanges,
-      data = [],
-      columnHeaders = [],
-      columnHeaderOrders = [],
-      hiddenHeaders = [],
-      columnsToFilterBy = [],
-      comparators = {},
-      editableFuncs = {},
-      sortable = true,
-      filter = true,
-      fillable = false,
-      editable = true,
-      resizable = true,
-      loading = false,
-      setSelected = null,
-      onCellDoubleClicked,
-      height = '60vh',
-    },
-    gridRef
-  ) => {
+  ({
+    unSavedChanges,
+    setUnsavedChanges,
+    data = [],
+    columnHeaders = [],
+    columnHeaderOrders = [],
+    hiddenHeaders = [],
+    columnsToFilterBy = [],
+    comparators = {},
+    editableFuncs = {},
+    sortable = true,
+    filter = true,
+    fillable = false,
+    editable = true,
+    resizable = true,
+    loading = false,
+    setSelected = null,
+    onCellDoubleClicked,
+    onSelectionChanged: selectionChangedCallback,
+    height = '60vh',
+    ref,
+  }) => {
     const [rowData, setRowData] = useState([]);
     const [startFill, setStartFill] = useState();
     const [fillRange, setFillRange] = useState();
@@ -227,6 +211,19 @@ const PricingGrid = React.forwardRef(
 
     const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
 
+    const onRangeSelectionChanged = useCallback((params) => {
+      console.log('onRangeSelectionChanged', params);
+    }, []);
+
+    const onSelectionChanged = useCallback(
+      (params) => {
+        if (selectionChangedCallback) {
+          selectionChangedCallback(params.api.getSelectedNodes());
+        }
+      },
+      [selectionChangedCallback]
+    );
+
     const editedData = useMemo(() => {
       if (!fillRange) {
         return rowData;
@@ -248,7 +245,7 @@ const PricingGrid = React.forwardRef(
     return (
       <div className="ag-theme-alpine w-100" style={{ height: height }}>
         <AgGridReact
-          ref={gridRef}
+          ref={ref}
           rowData={rowData}
           columnDefs={columnDefs}
           defaultColDef={defaultColDef}
@@ -256,6 +253,8 @@ const PricingGrid = React.forwardRef(
           onCellDoubleClicked={onCellDoubleClicked}
           onCellContextMenu={onCellContextMenu}
           onCellClicked={onCellClicked}
+          onRangeSelectionChanged={onRangeSelectionChanged}
+          onSelectionChanged={onSelectionChanged}
           noRowsOverlayComponent={loading ? Loading : null}
           key={loading}
           rowSelection={setSelected ? 'multiple' : undefined}
@@ -283,6 +282,7 @@ PricingGrid.propTypes = {
   unSavedChanges: PropTypes.object,
   setUnsavedChanges: PropTypes.func,
   onCellDoubleClicked: PropTypes.func,
+  onSelectionChanged: PropTypes.func,
 };
 
 export default PricingGrid;

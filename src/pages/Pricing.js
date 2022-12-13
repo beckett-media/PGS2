@@ -30,6 +30,7 @@ import { IoIosArrowForward, IoIosArrowDown } from 'react-icons/io';
 import PlayerSearchModal from '../components/PlayerSearchModal';
 import TeamSearchModal from '../components/TeamSearchModal';
 import Loading from '../components/Loading';
+import PricingMathModal from '../components/PricingMathModal';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -62,8 +63,11 @@ const Pricing = () => {
   // Boolean to show/hide player/team modal
   const [showPlayerModal, setShowPlayerModal] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [showMathModal, setShowMathModal] = useState(false);
   const [playerToEdit, setPlayerToEdit] = useState();
   const [teamToEdit, setTeamToEdit] = useState();
+  const [mathData, setMathData] = useState([]);
+
   const rowNodeRef = useRef();
   const gridRef = useRef();
   let rowRef = useRef();
@@ -244,6 +248,10 @@ const Pricing = () => {
     }
   }, []);
 
+  const onSelectionChanged = useCallback((rowNodes) => {
+    setMathData(rowNodes.map((node) => node.data));
+  }, []);
+
   const handleSelectTeam = useCallback(
     (team) => {
       if (!teamToEdit || teamToEdit.value === team) return;
@@ -351,6 +359,7 @@ const Pricing = () => {
       loading={pendingIntersection}
       unSavedChanges={unSavedChanges}
       setUnsavedChanges={setUnsavedChanges}
+      onSelectionChanged={onSelectionChanged}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
       fillable
@@ -451,18 +460,30 @@ const Pricing = () => {
                   <Col>
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
-                  <Col>
-                    {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                  {mathData?.length > 0 ? (
+                    <Col>
+                      <Button
+                        variant="info"
+                        onClick={() => setShowMathModal(true)}
+                        className="float-right text-white mx-1"
+                      >
+                        Math
+                      </Button>
+                    </Col>
+                  ) : null}
+                  {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                    <Col>
+                      {' '}
                       <Button
                         variant="info"
                         onClick={handleSaveChangesClick}
                         disabled={savingChanges}
-                        className="float-right text-white"
+                        className="float-right text-white mx-1"
                       >
                         Save Changes
                       </Button>
-                    ) : null}
-                  </Col>
+                    </Col>
+                  ) : null}{' '}
                   {setContentView === 'pricing-grid' ? (
                     <Col>
                       {deletingRows ? (
@@ -588,6 +609,8 @@ const Pricing = () => {
             value={teamToEdit?.value}
             setShow={setShowTeamModal}
           />
+
+          <PricingMathModal show={showMathModal} setShow={setShowMathModal} data={mathData} />
 
           <Row className={(searchType === 'set' ? '' : 'd-none') + ' mt-3'}>
             <Col>

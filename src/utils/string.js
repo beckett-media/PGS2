@@ -44,3 +44,18 @@ export const updateUnSavedChangesState = (draft, { itemId, colField, changedValu
     draft[itemId][colField] = changedValue;
   }
 };
+
+// Format number to two decimal places and add commas
+export function formatNumber(number) {
+  return Number(number)
+    .toFixed(2)
+    .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
+}
+
+export function pricingFormatter(params) {
+  try {
+    return '$' + formatNumber(params.value || params);
+  } catch {
+    return '$ -';
+  }
+}
