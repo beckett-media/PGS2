@@ -463,7 +463,7 @@ const Pricing = () => {
                     </div>
                   </Col>
                   <Col sm={7}>
-                    <h4 className="text-center">{cardsetInputValues.setName}</h4>
+                    <h4 className="text-left">{cardsetInputValues.setName}</h4>
                   </Col>
                 </Row>
                 {setContentView === 'pricing-grid' ? (
