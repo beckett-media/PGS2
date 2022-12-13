@@ -43,25 +43,27 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
 
   const handleSaveChangesClick = () => {
     setSavingChanges(true);
-    setData(
-      produce((draft) => {
-        for (const [itemId, changes] of Object.entries(unSavedChanges)) {
-          const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
 
-          for (const [key, value] of Object.entries(changes)) {
-            const colIndex = columnHeaders.indexOf(key);
-            if (colIndex >= 0) {
-              draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
-              console.log(draft);
+    API.editHeaderlineChanges(oauthToken, unSavedChanges)
+      .then((res) => {
+        setData(
+          produce((draft) => {
+            for (const [itemId, changes] of Object.entries(unSavedChanges)) {
+              const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
+
+              for (const [key, value] of Object.entries(changes)) {
+                const colIndex = columnHeaders.indexOf(key);
+                if (colIndex >= 0) {
+                  draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
+                  console.log(draft);
+                }
+              }
             }
-          }
-        }
+          })
+        );
+        setUnsavedChanges({});
       })
-    );
-    API.editHeaderlineChanges(oauthToken, unSavedChanges).then((res) => {
-      setSavingChanges(false);
-      setUnsavedChanges({});
-    });
+      .finally(() => setSavingChanges(false));
   };
 
   const headerlineGrid = (
