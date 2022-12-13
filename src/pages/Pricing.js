@@ -22,6 +22,7 @@ import {
   defaultHeadersToHide,
   altDefaultHeadersToHide,
   saveHideOptions,
+  itemIdIndex,
   playerNameColumnIndex,
   editableFuncs,
 } from './Pricing.data';
@@ -134,13 +135,32 @@ const Pricing = () => {
 
   const handleSaveChangesClick = () => {
     setSavingChanges(true);
-    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData).then((res) => {
-      setSavingChanges(false);
-      if (res.length) {
-        alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
-      }
-      setUnsavedChanges({});
-    });
+    API.editAllItemInfoStrings(oauthToken, unSavedChanges, tableData)
+      .then((res) => {
+        if (res.length) {
+          alert(`Falures: ${res.map((re) => `Failure ${re}`)}`);
+          return;
+        }
+
+        setTableData(
+          produce((draft) => {
+            // Copy `unSavedChanges` to `tableData`
+            for (const [itemId, changes] of Object.entries(unSavedChanges)) {
+              const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
+
+              for (const [key, value] of Object.entries(changes)) {
+                const colIndex = columnHeaders.indexOf(key);
+
+                if (colIndex >= 0) {
+                  draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
+                }
+              }
+            }
+          })
+        );
+        setUnsavedChanges({});
+      })
+      .finally(() => setSavingChanges(false));
   };
 
   const handleHideOptionsChange = (value) => {
@@ -333,6 +353,7 @@ const Pricing = () => {
       setUnsavedChanges={setUnsavedChanges}
       setSelected={setSelected}
       onCellDoubleClicked={onCellDoubleClicked}
+      fillable
       ref={gridRef}
     />
   );

@@ -3,7 +3,7 @@ import produce from 'immer';
 import { AgGridReact } from 'ag-grid-react';
 import PropTypes from 'prop-types';
 import Loading from './Loading';
-import { findColumnsInRange } from '../utils/string';
+import { findColumnsInRange, updateUnSavedChangesState } from '../utils/string';
 
 const pricingColumns = ['currentHighPrice', 'currentLowPrice', 'publishedHighPrice', 'publishedLowPrice'];
 
@@ -36,6 +36,7 @@ const PricingGrid = React.forwardRef(
       editableFuncs = {},
       sortable = true,
       filter = true,
+      fillable = false,
       editable = true,
       resizable = true,
       loading = false,
@@ -54,25 +55,19 @@ const PricingGrid = React.forwardRef(
         const colField = event.colDef.field;
         const rowIndex = event.rowIndex;
         const changedValue = event.value;
-        const isOriginalValue = changedValue === rowData[rowIndex][colField];
+        // const isOriginalValue = changedValue === rowData[rowIndex][colField];
         const itemId = event.data.itemId;
         if (!setUnsavedChanges) return;
         setUnsavedChanges(
           produce((draft) => {
-            if (!draft[itemId]) {
-              draft[itemId] = {};
-            }
-
-            if (colField === 'percentage') {
-              draft[itemId][colField] = {
-                changedValue,
-                player: draft?.[itemId]?.['playerName']?.changedValue || event.data.playerName,
-                setYear: draft?.[itemId]?.['setYear']?.changedValue || event.data.setYear,
-                row: rowIndex,
-              };
-            } else {
-              draft[itemId][colField] = changedValue;
-            }
+            updateUnSavedChangesState(draft, {
+              rowIndex,
+              itemId,
+              colField,
+              changedValue,
+              player: event.data.playerName,
+              setYear: event.data.setYear,
+            });
           })
         );
       },
@@ -84,44 +79,87 @@ const PricingGrid = React.forwardRef(
         const {
           rowIndex,
           value,
+          data,
+          event: { altKey },
           colDef: { field },
           columnApi: {
             columnModel: { columnDefs },
+          },
+          api: {
+            rowModel: { rowsToDisplay },
           },
         } = params;
 
         if (fillRange) {
           setFillRange();
           setStartFill();
-        } else if (!startFill) {
+        } else if (altKey && startFill) {
+          if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
+
+          if (field === startFill.field) {
+            const from = startFill.rowIndex < rowIndex ? startFill.rowIndex : rowIndex;
+            const to = startFill.rowIndex === from ? rowIndex : startFill.rowIndex;
+            setFillRange({
+              type: 'col',
+              field,
+              from,
+              to,
+              value: startFill.value,
+            });
+
+            setUnsavedChanges(
+              produce((draft) => {
+                for (let i = from; i <= to; i++) {
+                  updateUnSavedChangesState(draft, {
+                    rowIndex: i,
+                    itemId: rowsToDisplay[i].data.itemId,
+                    colField: field,
+                    changedValue: startFill.value,
+                    player: data.playerName,
+                    setYear: data.setYear,
+                  });
+                }
+              })
+            );
+          } else if (rowIndex === startFill.rowIndex) {
+            const fields = findColumnsInRange(columnDefs, startFill.field, field);
+            setFillRange({
+              type: 'row',
+              rowIndex,
+              value: startFill.value,
+              fields,
+            });
+
+            setUnsavedChanges(
+              produce((draft) => {
+                for (const field of fields) {
+                  updateUnSavedChangesState(draft, {
+                    rowIndex,
+                    itemId: data.itemId,
+                    colField: field,
+                    changedValue: startFill.value,
+                    player: data.playerName,
+                    setYear: data.setYear,
+                  });
+                }
+              })
+            );
+          }
+        } else {
           setStartFill({
             rowIndex,
             field,
             value,
           });
-        } else {
-          if (rowIndex !== startFill.rowIndex && field !== startFill.field) return;
-          if (field === startFill.field) {
-            const from = startFill.rowIndex < rowIndex ? startFill.rowIndex : rowIndex;
-            setFillRange({
-              type: 'col',
-              field,
-              from,
-              value: startFill.value,
-              to: startFill.rowIndex === from ? rowIndex : startFill.rowIndex,
-            });
-          } else if (rowIndex === startFill.rowIndex) {
-            setFillRange({
-              type: 'row',
-              rowIndex,
-              value: startFill.value,
-              fields: findColumnsInRange(columnDefs, startFill.field, field),
-            });
-          }
         }
       },
-      [startFill, fillRange]
+      [fillRange, startFill, setUnsavedChanges]
     );
+
+    const onCellContextMenu = useCallback((params) => {
+      params.event.stopPropagation();
+      params.event.preventDefault();
+    }, []);
 
     useEffect(() => {
       const results = [];
@@ -140,12 +178,23 @@ const PricingGrid = React.forwardRef(
           obj[columnHeaders[i]] = row[i];
         }
 
+        const itemId = obj.itemId;
+        if (itemId && unSavedChanges[itemId]) {
+          for (const [key, value] of Object.entries(unSavedChanges[itemId])) {
+            if (key === 'percentage') {
+              obj[key] = value.changedValue;
+            } else {
+              obj[key] = value;
+            }
+          }
+        }
+
         if (!filter) {
           results.push(obj);
         }
       }
       setRowData(results);
-    }, [data, columnHeaders]);
+    }, [data, columnHeaders, unSavedChanges]);
 
     const columnDefs = useMemo(
       () =>
@@ -177,10 +226,6 @@ const PricingGrid = React.forwardRef(
     );
 
     const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
-    const onCellContextMenu = useCallback((params) => {
-      params.event.stopPropagation();
-      params.event.preventDefault();
-    }, []);
 
     const editedData = useMemo(() => {
       if (!fillRange) {
@@ -226,6 +271,7 @@ PricingGrid.propTypes = {
   data: PropTypes.arrayOf(PropTypes.array).isRequired,
   sortable: PropTypes.bool,
   filter: PropTypes.bool,
+  fillable: PropTypes.bool,
   editable: PropTypes.bool,
   editableFuncs: PropTypes.objectOf(PropTypes.func),
   resizable: PropTypes.bool,

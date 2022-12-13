@@ -27,3 +27,20 @@ export const findColumnsInRange = (colDefs, startCol, endCol) => {
 
   return result;
 };
+
+export const updateUnSavedChangesState = (draft, { itemId, colField, changedValue, rowIndex, player, setYear }) => {
+  if (!draft[itemId]) {
+    draft[itemId] = {};
+  }
+
+  if (colField === 'percentage') {
+    draft[itemId][colField] = {
+      changedValue,
+      player: draft?.[itemId]?.['playerName']?.changedValue || player,
+      setYear: draft?.[itemId]?.['setYear']?.changedValue || setYear,
+      row: rowIndex,
+    };
+  } else {
+    draft[itemId][colField] = changedValue;
+  }
+};
