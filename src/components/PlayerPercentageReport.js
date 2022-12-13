@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { TokenContext } from '../AppRouter';
-import { Form, Row, Col, Button, InputGroup } from 'react-bootstrap';
+import { Form, Row, Col, Button, InputGroup, Alert } from 'react-bootstrap';
 import { SPORT_CATEGORIES } from '../utils/constants';
 import * as API from '../services/API';
 import { Queue } from '../utils/queue';
@@ -15,6 +15,16 @@ const PlayerPercentageReport = () => {
 
   const [ready, setready] = useState(false);
   const [queryActive, setQueryActive] = useState(false);
+
+  const yearError =
+    !minYear ||
+    !maxYear ||
+    minYear > maxYear ||
+    minYear < 1950 ||
+    maxYear > 2030 ||
+    maxYear < 1950 ||
+    minYear > 2030 ||
+    maxYear - minYear > 60;
 
   async function getReportData(oauthToken, sport, minYear, maxYear) {
     const setQueue = new Queue();
@@ -72,7 +82,21 @@ const PlayerPercentageReport = () => {
         setCount += promisedSets.length;
       }
     }
+
+    if (firstResult) {
+      setReportData([]);
+      setready(true);
+    }
   }
+
+  const handleTryAgain = () => {
+    setQueryActive(false);
+    setSport('');
+    setMinYear('');
+    setMaxYear('');
+    setready(false);
+    setReportData();
+  };
 
   function sortData(reportData) {
     let sortedData = Array.from(new Set(reportData.map((x) => JSON.stringify(x))), (x) => JSON.parse(x));
@@ -116,68 +140,105 @@ const PlayerPercentageReport = () => {
         <Row className="m-0 p-0">
           {!ready ? (
             <div>
-              <div className="w-100 p-0 border rounded p-4 bg-light d-flex align-items-center">
-                <h5>Player Percentage Report Parameters</h5>
-                <InputGroup className="mb-3">
-                  <Form.Control
-                    as="select"
-                    value={sport}
-                    onChange={(e) => {
-                      setSport(e.target.value);
-                    }}
-                    disabled={queryActive}
-                  >
-                    <option value="">Select a Sport</option>
-                    {SPORT_CATEGORIES.map((sport) => (
-                      <option value={sport.id} key={sport.id}>
-                        {sport.name}
-                      </option>
-                    ))}
-                  </Form.Control>
-                  <Form.Control
-                    type="number"
-                    placeholder="Min Year"
-                    value={minYear}
-                    onChange={(e) => setMinYear(e.target.value)}
-                    disabled={queryActive}
-                  />
-                  <Form.Control
-                    type="number"
-                    placeholder="Max Year"
-                    value={maxYear}
-                    onChange={(e) => setMaxYear(e.target.value)}
-                    disabled={queryActive}
-                  />
-                  <Button
-                    variant="primary"
-                    onClick={() => {
-                      setQueryActive(true);
-                      getReportData(oauthToken, sport, minYear, maxYear);
-                    }}
-                    disabled={queryActive || sport === '' || !minYear || !maxYear}
-                  >
-                    Submit
-                  </Button>
-                </InputGroup>
+              <div className="w-100 p-0 border rounded p-4 bg-light d-flex">
+                <Row>
+                  <h5>Player Percentage Report Parameters</h5>
+                  <InputGroup className="mb-3">
+                    <Form.Control
+                      as="select"
+                      value={sport}
+                      onChange={(e) => {
+                        setSport(e.target.value);
+                      }}
+                      disabled={queryActive}
+                    >
+                      <option value="">Select a Sport</option>
+                      {SPORT_CATEGORIES.map((sport) => (
+                        <option value={sport.id} key={sport.id}>
+                          {sport.name}
+                        </option>
+                      ))}
+                    </Form.Control>
+                    <Form.Control
+                      type="number"
+                      placeholder="Min Year"
+                      value={minYear}
+                      onChange={(e) => setMinYear(e.target.value)}
+                      disabled={queryActive}
+                    />
+                    <Form.Control
+                      type="number"
+                      placeholder="Max Year"
+                      value={maxYear}
+                      onChange={(e) => setMaxYear(e.target.value)}
+                      disabled={queryActive}
+                    />
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        setQueryActive(true);
+                        getReportData(oauthToken, sport, minYear, maxYear);
+                      }}
+                      disabled={queryActive || sport === '' || yearError}
+                    >
+                      Submit
+                    </Button>
+                  </InputGroup>
+                  {!sport && <div className="text-danger">Sport is Required.</div>}
+                  {!minYear && <div className="text-danger">Minimum Year is Required.</div>}
+                  {!maxYear && <div className="text-danger">Maximum Year is Required.</div>}
+                  {minYear > maxYear && (
+                    <div className="text-danger">Minimum Year must be smaller than or equal to Maximum Year.</div>
+                  )}
+                  {(minYear < 1950 || maxYear > 2030) && (
+                    <div className="text-danger">Years must be between 1950 and 2030.</div>
+                  )}
+                  {maxYear - minYear > 60 && (
+                    <div className="text-danger">Year range must be less than or equal to 60 years.</div>
+                  )}
+                </Row>
               </div>
             </div>
           ) : (
             <Row className="mx-0 mt-3 flex-grow-1">
               <>
                 <Col sm={10} className="w-100 p-0 rounded p-4 bg-light">
-                  <div>
-                    The report can be downloaded as a CSV file.
-                    <br />
-                    The report currently has{' '}
-                    {Array.from(new Set(reportData.map((x) => JSON.stringify(x))), (x) => JSON.parse(x)).length}{' '}
-                    entries.
-                    <br />
-                    The report may not be finished generating, but you can download it now.
-                  </div>
-                  <br />
-                  <Button variant="primary" onClick={() => downloadReport(reportData)} disabled={!ready}>
-                    Download Report
-                  </Button>
+                  {reportData.length > 0 ? (
+                    <div>
+                      <div>
+                        The report can be downloaded as a CSV file.
+                        <br />
+                        The report currently has{' '}
+                        {
+                          Array.from(new Set(reportData.map((x) => JSON.stringify(x))), (x) => JSON.parse(x)).length
+                        }{' '}
+                        entries.
+                        <br />
+                        The report may not be finished generating, but you can download it now.
+                      </div>
+                      <br />
+                      <Button variant="primary" onClick={() => downloadReport(reportData)} disabled={!ready}>
+                        Download Report
+                      </Button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div>
+                        There are no entries in the report.
+                        <br />
+                        Please try again with different parameters.
+                      </div>
+                      <br />
+                      <Button
+                        variant="primary"
+                        onClick={() => {
+                          handleTryAgain();
+                        }}
+                      >
+                        New Search
+                      </Button>
+                    </div>
+                  )}
                 </Col>
               </>
             </Row>
