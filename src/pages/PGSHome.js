@@ -80,8 +80,8 @@ const Layout = () => {
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>2. Enter the Set Name and Set Year keywords into the text input boxes.</p>
                     <p>
-                      Additionally, select a category from the dropdown menu or use the filter option to search for a
-                      category.
+                      Additionally, select a category from the dropdown menu to return only results from that item
+                      category. You can use the filter option to search for a category within the dropdown.
                     </p>
                     <Image src="/images/set_search_demo.png" rounded fluid />
                   </ListGroupItem>
@@ -89,6 +89,10 @@ const Layout = () => {
                     <p>3. You will be presented with a list of results based on your search parameters.</p>
                     Select a result to populate the page with information about the set and a table of cards within the
                     set.
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>4. Switch to the pricing grid by selecting the Pricing Grid toggle to begin pricing.</p>
+                    <Image src="/images/select_pricing_grid.png" rounded fluid />
                   </ListGroupItem>
                 </ListGroup>
                 <p className="instructions-margins">
@@ -108,9 +112,10 @@ const Layout = () => {
                   <ListGroupItem as="li">
                     <p>
                       3. Use the toggle button to include or exclude the query parameter from your intersection search.
-                      Click "Add to Query" to add to the query.
+                      If it is green, in "Include" mode, clicking switches it to red, "Exclude" mode. Click "Add to
+                      Query" to add to the query.
                     </p>
-                    <p>To remove a query, simply click the query box to delete it from your search.</p>
+                    <p>To remove a query, simply click the x on the query term to delete it from your search.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li">
                     <p>4. Click "Search for Intersection" to submit your query parameters.</p>
@@ -124,13 +129,40 @@ const Layout = () => {
               <AccordionBody>
                 <ListGroup as="ul">
                   <ListGroupItem as="li" className="instructions-padding">
-                    <p>1. Sample Text 1</p>
+                    <p>
+                      1. To price a card, first follow the instructions in the Search & View section and navigate to the
+                      Pricing Grid.
+                    </p>
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
-                    <p>2. Sample Text 2</p>
+                    <p>
+                      2. You can select multiple rows by clicking the first row, holding down the Shift key and clicking
+                      on the last row. You can then view statistics about the row by clicking Math.
+                    </p>
+                    <Image src="/images/math.png" rounded fluid />
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
-                    <p>3. Sample Text 3</p>
+                    <p>3. Double click on a cell to edit it. Edited cells acquire a light blue background.</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>4. Some fields have popups – edit as needed.</p>
+                    <Image src="/images/popup.png" rounded fluid />
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>5. Press the Enter key to queue your changes.</p>
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      6. Clicking "Match Players" will attempt to convert the names in the Player Names column to links
+                      to PGS players.
+                    </p>
+                    <Image src="/images/match_players.png" rounded fluid />
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>
+                      7. Changes will not be saved on Foundry until you click "Save Changes" and wait for all the
+                      blue-highlighted cells to lose their highlight.
+                    </p>
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>
@@ -147,8 +179,8 @@ const Layout = () => {
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>
-                      2. To the right of the dropdown menu, enter your desired start and end date ranges to filter
-                      results.
+                      2. If desired, to the right of the dropdown menu, enter your desired start and end date and price
+                      ranges to filter results.
                     </p>
                     <Image src="/images/parser_demo.png" rounded fluid />
                   </ListGroupItem>
@@ -159,7 +191,9 @@ const Layout = () => {
                     </p>
                     <p>Click Approve or Reject to approve or reject a match.</p>
                     <p>
-                      To edit, click on the Edit button. In the following popup, select a new match and click the "Save
+                      To edit, click on the Edit button. In the following popup, you can select a new match, search
+                      against eBay strings to find a match that's not suggested, and/or update the grader and grade /
+                      raw status. When you have selected a correct match and grade configuration, click the "Save
                       Changes" button to save your changes.
                     </p>
                     <Image src="/images/parser_edit_demo.png" rounded fluid />
@@ -170,6 +204,13 @@ const Layout = () => {
             <AccordionItem eventKey="4">
               <AccordionHeader>Generate Market Reports</AccordionHeader>
               <AccordionBody>
+                <p>
+                  The column on the left-hand side displays two report options: <strong>Market Tracking Report</strong>{' '}
+                  and <strong>Player Percentage Report</strong>.
+                </p>
+                <p>
+                  Should you want to run a <strong>Market Tracking Report:</strong>
+                </p>
                 <ListGroup as="ul">
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>1. Select the desired attribute category from the query dropdown menu.</p>
@@ -182,33 +223,39 @@ const Layout = () => {
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>
-                      3. Use the toggle button to include or exclude the query parameter from your market report. Click
-                      "Add to Query" to add to the query.
+                      3. Use the toggle button to include or exclude the query parameter from your market report, just
+                      like in Intersection search. Click "Add to Query" to add to the query.
                     </p>
                     <Image src="/images/market_report_search.png" rounded fluid />
-                    <p>To remove a query, simply click the query box to delete it from your report query.</p>
+                    <p>To remove a query, simply click the x on the query term to delete it from your report query.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>4. Click "Search for Intersection" to submit your market report query parameters.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li" className="instructions-padding">
-                    <p>5. You will be redirected to a new page which generates your report.</p>
                     <p>
-                      The column on the left-hand side displays three market report options:{' '}
-                      <strong>Market Statistics</strong>, <strong>Detailed Set List</strong> and <strong>Print</strong>.
+                      5. The page will then begin acquiring results. It will accumulate more results as the query
+                      searches over the relevant PGS data. At any time, if the number of results acquired is sufficient
+                      for your purposes, click Generate Market Report to download a printable HTML document.
                     </p>
+                    <Image src="/images/market_report_results.png" rounded fluid />
+                  </ListGroupItem>
+                </ListGroup>
+                <br />
+                <p>
+                  Should you want to run a <strong>Player Percentage Report:</strong>
+                </p>
+                <ListGroup as="ul">
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>1. Enter sport, start year and end year for the report, and click Submit.</p>
+                    <Image src="/images/ppr.png" rounded fluid />
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
                     <p>
-                      <strong>Market Statistics</strong> produces detailed graphs based on your query.
+                      2. The system will begin computing results. When enough results have been computed for your
+                      purposes, click Download Report to receive a spreadsheet file.
                     </p>
-                    <Image src="/images/market_report_graph.png" rounded fluid />
-                    <p>
-                      <strong>Detailed Set List</strong> provides a thorough report of sets based on your query.
-                    </p>
-                    <Image src="/images/market_report_setlist.png" rounded fluid />
-                    <p>
-                      <strong>Print</strong> allows you to print your market report.
-                    </p>
-                    <Image src="/images/market_report_print.png" rounded fluid />
+                    <Image src="/images/ppr_download.png" rounded fluid />
                   </ListGroupItem>
                 </ListGroup>
               </AccordionBody>

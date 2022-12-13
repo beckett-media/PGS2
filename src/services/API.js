@@ -60,6 +60,7 @@ const ONTOLOGY_ENDPOINTS = {
   updateEbaySale: '/actions/update-sale-ebay/apply',
   editSetInfo: '/actions/edit-set-info/apply',
   editItemInfoStrings: '/actions/handle-change-row-strings/apply',
+  deleteAllItems: '/actions/delete-all-items/apply',
 };
 
 // foundry executor function api constants
@@ -95,7 +96,7 @@ const EXEC_FUNCS = {
   },
   getSets: {
     functionRID: 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534',
-    version: '4.9.6',
+    version: '4.16.0',
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
@@ -135,7 +136,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.10.3',
+    version: '4.15.4',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
@@ -143,15 +144,15 @@ const EXEC_FUNCS = {
   },
   getItemsBaseFromPPM: {
     functionRID: 'ri.function-registry.main.function.f96be597-b48a-465f-86e6-237130637b6d',
-    version: '4.6.2',
+    version: '4.15.1',
   },
   getPricesCurrentBaseWithItemsBase: {
     functionRID: 'ri.function-registry.main.function.2073cd8e-7004-4e4f-94c6-a5d90155a711',
-    version: '4.10.3',
+    version: '4.15.1',
   },
   getPricesRawWithPricesBase: {
     functionRID: 'ri.function-registry.main.function.54d558e6-d483-4f32-b6dd-d4924a6200c6',
-    version: '4.10.3',
+    version: '4.15.1',
   },
   getUnseenEbayLinksQuery: {
     functionRID: 'ri.function-registry.main.function.9fb192ef-b9f1-4330-bd2f-619b96c4b454',
@@ -172,6 +173,10 @@ const EXEC_FUNCS = {
   pprGetPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.1801e52a-e0be-44be-95cc-991ebc781947',
     version: '0.8.0',
+  },
+  playerMatch: {
+    functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
+    version: '4.13.10',
   },
 };
 
@@ -1040,7 +1045,13 @@ export const changeEbayLink = async (oauthToken, ebayLinkID, grade = null, grade
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.changeEbayLink, 'POST', null, JSON.stringify(params));
 };
 export const editSetInfo = async (oauthToken, inputValues) => {
-  let date = new Date(inputValues.setReleaseDate).toISOString();
+  let date;
+  if (!isNaN(inputValues.setReleaseDate)) {
+    date = new Date(inputValues.setReleaseDate).toISOString();
+  } else {
+    date = undefined;
+  }
+  console.log(date);
   const params = {
     parameters: {
       currSetID: inputValues.setId,
@@ -1054,9 +1065,11 @@ export const editSetInfo = async (oauthToken, inputValues) => {
       setBlurb: inputValues.setBlurb,
       setBrand: inputValues.setBrand,
       setManuf: inputValues.setManuf,
-      setReleaseDate: date,
+      setReleaseDate: '',
     },
   };
+  if (date) params.parameters.setReleaseDate = date;
+  console.log(params);
   return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.editSetInfo, 'POST', null, JSON.stringify(params));
 };
 export const addItemToPPM = async (oauthToken, itemId, playerName, percentage, nextPageToken = null) => {
@@ -1181,14 +1194,13 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
       handleChangePricePercentageMatrix(oauthToken, PPMItemIds, percentage),
     ]);
     itemsBase = itemsBase.executionResult.success.returnValue;
-    let itemsBaseItemIds = itemsBase.map((item) => item.primaryKey.item_id);
+    let itemsBaseItemIds = itemsBase.map((item) => item?.primaryKey?.item_id);
     let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
     pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
-    pricesCurrentBase = pricesCurrentBase.filter((price) => price !== null);
     let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
     pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
     pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
-    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price.primaryKey.price_id);
+    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price?.primaryKey?.price_id);
     await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
     await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
@@ -1210,4 +1222,45 @@ export const updateEbaySaleLink = async (oauthToken, ebayLinkID, altLinkID) => {
     },
   };
   return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.updateEbaySaleLink, 'POST', null, JSON.stringify(params));
+};
+
+export const playerMatch = async (oauthToken, defaultDescription) => {
+  const params = {
+    parameters: {
+      defaultDescription,
+    },
+  };
+  const functionRID = EXEC_FUNCS.playerMatch.functionRID;
+  const version = EXEC_FUNCS.playerMatch.version;
+  return executorCall(oauthToken, functionRID, version, null, JSON.stringify(params));
+};
+
+/**
+ * Delete all selected items.
+ * @param { string } oauthToken
+ * @param { string[] } itemID
+ */
+export const deleteItems = async (oauthToken, itemID) => {
+  const params = {
+    parameters: {
+      itemID,
+    },
+  };
+  return await ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.deleteAllItems, 'POST', null, JSON.stringify(params));
+};
+
+/**
+ * Edits headerlines.
+ * Headerlines come in a dictionary with the key being the headerline ID
+ * and the value being a dictionary with the key being the field name and
+ * the value being the new value.
+ * @param { string } oauthToken
+ * @param { * } headerlineChanges
+ */
+export const editHeaderlineChanges = async (oauthToken, headerlineChanges) => {
+  Object.keys(headerlineChanges).forEach((itemID) => {
+    Object.keys(headerlineChanges[itemID]).forEach((field) => {
+      editItemInfo(oauthToken, itemID, field, headerlineChanges[itemID][field]);
+    });
+  });
 };

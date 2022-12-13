@@ -43,7 +43,7 @@ const MarketTracking = () => {
   const [queryActive, setQueryActive] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const PACKET_SIZE = 10;
+  const PACKET_SIZE = 25;
   const MAX_SERVER_SIZE = 9000;
 
   // Function which generates an HTML file based on the market data and downloads it.
@@ -167,6 +167,8 @@ const MarketTracking = () => {
         onChange={(date) => setDate(date)}
         customInput={<InputButton />}
         dateFormat="MM-dd-yyyy"
+        isClearable
+        clearButtonClassName="mx-5 px-5"
       />
     );
   };

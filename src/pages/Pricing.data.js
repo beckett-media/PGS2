@@ -55,6 +55,7 @@ export const columnHeaders = [
 
 export const playerNameColumnIndex = columnHeaders.indexOf('playerName');
 export const teamNameColumnIndex = columnHeaders.indexOf('teamName');
+export const itemIdIndex = columnHeaders.indexOf('itemId');
 
 export const columnHeaderOrders = [
   'cardNum',
@@ -113,6 +114,15 @@ export const altColumnHeaderOrders = [
   'weight',
   'cardSize',
   'cardSort',
+];
+
+export const mathSupportHeaders = [
+  'currentLowPrice',
+  'currentHighPrice',
+  'publishedLowPrice',
+  'publishedHighPrice',
+  // 'percentage',
+  // 'factor',
 ];
 
 export const comparators = {
@@ -200,4 +210,5 @@ export const getSavedHideOptions = () => {
 
 export const saveHideOptions = (options) => {
   localStorage.setItem('pricing-grid-hidden-headers', JSON.stringify(options.map((opt) => opt.value)));
+  localStorage.getItem('pricing-grid-hidden-headers');
 };
