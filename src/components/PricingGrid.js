@@ -217,18 +217,14 @@ const PricingGrid = React.forwardRef(
                     return !params.value;
                   }
                 : undefined,
-            editable: editableFuncs[key] || editable,
-            valueFormatter: pricingColumns.indexOf(key) >= 0 ? pricingFormatter : undefined,
           },
+          editable: editableFuncs[key] || editable,
+          valueFormatter: pricingColumns.indexOf(key) >= 0 ? pricingFormatter : undefined,
         })),
       [columnHeaderOrders, columnHeaders, hiddenHeaders, comparators, unSavedChanges, editableFuncs, editable]
     );
 
     const defaultColDef = useMemo(() => ({ sortable, filter, resizable }), [sortable, filter, resizable]);
-
-    const onRangeSelectionChanged = useCallback((params) => {
-      console.log('onRangeSelectionChanged', params);
-    }, []);
 
     const onSelectionChanged = useCallback(
       (params) => {
@@ -250,7 +246,6 @@ const PricingGrid = React.forwardRef(
           onCellDoubleClicked={onCellDoubleClicked}
           onCellContextMenu={onCellContextMenu}
           onCellClicked={fillable ? onCellClicked : undefined}
-          onRangeSelectionChanged={onRangeSelectionChanged}
           onSelectionChanged={onSelectionChanged}
           noRowsOverlayComponent={loading ? Loading : null}
           key={loading}

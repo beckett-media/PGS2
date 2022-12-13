@@ -198,7 +198,6 @@ const Pricing = () => {
           if (res.length === 5000) {
             API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
               if (searchTypeRef.type === 'intersection') {
-                console.log(searchTypeRef.type);
                 setTableData((currentData) => [...currentData, ...res]);
               }
               setPendingIntersection(false);
