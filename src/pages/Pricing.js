@@ -466,46 +466,45 @@ const Pricing = () => {
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
                 </Row>
-                <Stack direction="horizontal" className="my-2 flex-row-reverse">
-                  {mathData?.length > 0 ? (
-                    <Button variant="info" onClick={() => setShowMathModal(true)} className="inline text-white mx-1">
-                      Math
-                    </Button>
-                  ) : null}
-                  {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
+                {setContentView === 'pricing-grid' ? (
+                  <Stack direction="horizontal" className="my-2 flex-row-reverse">
+                    {deletingRows ? (
+                      <Loading />
+                    ) : (
+                      <Button
+                        variant="danger"
+                        onDoubleClick={deleteRows}
+                        className="inline text-white mx-1"
+                        disabled={deletingRows}
+                      >
+                        Delete Items
+                      </Button>
+                    )}
                     <Button
                       variant="info"
-                      onClick={handleSaveChangesClick}
-                      disabled={savingChanges}
+                      onClick={onBtForEachNodeAfterFilterAndSort}
                       className="inline text-white mx-1"
                     >
-                      Save Changes
+                      Match Players
                     </Button>
-                  ) : null}
-                  {setContentView === 'pricing-grid' ? (
-                    <>
-                      {deletingRows ? (
-                        <Loading />
-                      ) : (
-                        <Button
-                          variant="danger"
-                          onDoubleClick={deleteRows}
-                          className="inline text-white mx-1"
-                          disabled={deletingRows}
-                        >
-                          Delete Items
-                        </Button>
-                      )}
+
+                    {hasUnsavedChanges ? (
                       <Button
                         variant="info"
-                        onClick={onBtForEachNodeAfterFilterAndSort}
+                        onClick={handleSaveChangesClick}
+                        disabled={savingChanges}
                         className="inline text-white mx-1"
                       >
-                        Match Players
+                        Save Changes
                       </Button>
-                    </>
-                  ) : null}
-                </Stack>
+                    ) : null}
+                    {mathData?.length > 0 ? (
+                      <Button variant="info" onClick={() => setShowMathModal(true)} className="inline text-white mx-1">
+                        Math
+                      </Button>
+                    ) : null}
+                  </Stack>
+                ) : null}
                 <Row>
                   {setContentView === 'pricing-grid' ? (
                     <Select
