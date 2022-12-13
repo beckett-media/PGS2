@@ -37,6 +37,8 @@ const Pricing = () => {
 
   // Set vs Intersection search
   const [searchType, setSearchType] = useState('set');
+  const searchTypeRef = useRef();
+  searchTypeRef.type = searchType;
 
   const [hideToggleHover, sethideToggleHover] = useState(false);
   const [deletingRows, setDeletingRows] = useState(false);
@@ -195,7 +197,10 @@ const Pricing = () => {
           let previousLegacyId = +res[res.length - 1][16];
           if (res.length === 5000) {
             API.intersectionPagination(oauthToken, previousLegacyId, intersectionTerms).then((res) => {
-              setTableData((currentData) => [...currentData, ...res]);
+              if (searchTypeRef.type === 'intersection') {
+                console.log(searchTypeRef.type);
+                setTableData((currentData) => [...currentData, ...res]);
+              }
               setPendingIntersection(false);
             });
           } else {

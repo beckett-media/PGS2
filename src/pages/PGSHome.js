@@ -80,8 +80,8 @@ const Layout = () => {
                   <ListGroupItem as="li" className="instructions-padding">
                     <p>2. Enter the Set Name and Set Year keywords into the text input boxes.</p>
                     <p>
-                      Additionally, select a category from the dropdown menu or use the filter option to search for a
-                      category.
+                      Additionally, select a category from the dropdown menu to return only results from that item
+                      category. You can use the filter option to search for a category within the dropdown.
                     </p>
                     <Image src="/images/set_search_demo.png" rounded fluid />
                   </ListGroupItem>
@@ -89,6 +89,10 @@ const Layout = () => {
                     <p>3. You will be presented with a list of results based on your search parameters.</p>
                     Select a result to populate the page with information about the set and a table of cards within the
                     set.
+                  </ListGroupItem>
+                  <ListGroupItem as="li" className="instructions-padding">
+                    <p>4. Switch to the pricing grid by selecting the Pricing Grid toggle to begin pricing.</p>
+                    <Image src="/images/select_pricing_grid.png" rounded fluid />
                   </ListGroupItem>
                 </ListGroup>
                 <p className="instructions-margins">
@@ -108,9 +112,10 @@ const Layout = () => {
                   <ListGroupItem as="li">
                     <p>
                       3. Use the toggle button to include or exclude the query parameter from your intersection search.
-                      Click "Add to Query" to add to the query.
+                      If it is green, in "Include" mode, clicking switches it to red, "Exclude" mode. Click "Add to
+                      Query" to add to the query.
                     </p>
-                    <p>To remove a query, simply click the query box to delete it from your search.</p>
+                    <p>To remove a query, simply click the x on the query term to delete it from your search.</p>
                   </ListGroupItem>
                   <ListGroupItem as="li">
                     <p>4. Click "Search for Intersection" to submit your query parameters.</p>
