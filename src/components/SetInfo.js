@@ -10,7 +10,8 @@ import StaticGroupsModal from './StaticGroupsModal';
 import CreateAttributesModal from '../components/CreateAttributesModal';
 import CreatePlayerTeamsModal from '../components/CreatePlayerTeamsModal';
 import PricingGrid from './PricingGrid';
-import { columnHeaders } from '../pages/Pricing.data';
+import { columnHeaders, itemIdIndex } from '../pages/Pricing.data';
+import produce from 'immer';
 
 const headerlineColumnOrder = [
   'defaultDescription',
@@ -36,21 +37,36 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
   const gridRef = useRef();
   const [unSavedChanges, setUnsavedChanges] = useState({});
   const [savingChanges, setSavingChanges] = useState(false);
+  const [data, setData] = useState(headerlineCards);
 
   const hasUnsavedChanges = Object.keys(unSavedChanges).length > 0;
 
   const handleSaveChangesClick = () => {
     setSavingChanges(true);
+    setData(
+      produce((draft) => {
+        for (const [itemId, changes] of Object.entries(unSavedChanges)) {
+          const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
+
+          for (const [key, value] of Object.entries(changes)) {
+            const colIndex = columnHeaders.indexOf(key);
+            if (colIndex >= 0) {
+              draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
+              console.log(draft);
+            }
+          }
+        }
+      })
+    );
     API.editHeaderlineChanges(oauthToken, unSavedChanges).then((res) => {
       setSavingChanges(false);
       setUnsavedChanges({});
-      gridRef.current.refreshData();
     });
   };
 
   const headerlineGrid = (
     <PricingGrid
-      data={headerlineCards}
+      data={data}
       columnHeaders={columnHeaders}
       hiddenHeaders={hiddenHeaderlineColumns}
       columnHeaderOrders={headerlineColumnOrder}
@@ -324,7 +340,7 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
                 <h4 className="text-center mt-2 mb-0">Headerlines</h4>
               </Col>
             </Row>
-            {hasUnsavedChanges ? (
+            {hasUnsavedChanges || savingChanges ? (
               <Button
                 variant="info"
                 onClick={handleSaveChangesClick}
