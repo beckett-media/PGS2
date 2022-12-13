@@ -250,7 +250,6 @@ const PricingGrid = React.forwardRef(
           noRowsOverlayComponent={loading ? Loading : null}
           key={loading}
           rowSelection={setSelected ? 'multiple' : undefined}
-          enableRangeHandle={true}
         ></AgGridReact>
       </div>
     );
