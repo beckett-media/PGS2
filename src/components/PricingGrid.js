@@ -184,6 +184,23 @@ const PricingGrid = React.forwardRef(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, columnHeaders, unSavedChanges]);
 
+    useEffect(() => {
+      if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected !== null) {
+        gridRef.current.columnApi.applyColumnState({
+          state: [
+            {
+              colId: setSelected ? 'cardNum' : 'setName',
+              sort: setSelected ? 'desc' : 'asc',
+            },
+          ],
+          defaultState: { sort: null },
+        });
+      } else if (gridRef && gridRef.current && gridRef.current.columnApi && setSelected === null) {
+        gridRef.current.columnApi.autoSizeAllColumns();
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [gridRef?.current, setSelected]);
+
     const columnDefs = useMemo(
       () =>
         [...new Set([...columnHeaderOrders, ...columnHeaders])].map((key) => ({
