@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Container, Row, Col, Button, Collapse, Fade, Badge, Stack } from 'react-bootstrap';
+import { Container, Row, Col, Button, Badge, Stack } from 'react-bootstrap';
 import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -73,7 +73,9 @@ const Pricing = () => {
   const [nodes, setNodes] = useState([]);
 
   const rowNodeRef = useRef();
-  const gridRef = useRef();
+  const intersectionGridRef = useRef();
+  const setGridRef = useRef();
+  const gridRef = searchType === 'set' ? setGridRef : intersectionGridRef;
   let rowRef = useRef();
   // is there an intersection API call in progress
   const [pendingIntersection, setPendingIntersection] = useState(false);
@@ -308,9 +310,9 @@ const Pricing = () => {
     setUnsavedChanges({});
   }, [tableData]);
 
-  const onBtForEachNodeAfterFilterAndSort = useCallback(() => {
+  const onBtForEachNodeAfterFilterAndSort = () => {
     gridRef.current.api.forEachNodeAfterFilterAndSort(playerMatch);
-  }, []);
+  };
 
   const playerMatch = async (node, index) => {
     await API.playerMatch(oauthToken, node.data.defaultDescription).then((res) => {
@@ -498,22 +500,15 @@ const Pricing = () => {
                     />
                   ) : null}
                 </Row>
-                <Collapse in={queryActive}>
-                  <Fade in={queryActive}>
-                    {
-                      {
-                        'set-info': (
-                          <SetInfo
-                            inputValues={cardsetInputValues}
-                            handleInputChange={handleCardsetInputChange}
-                            headerlineCards={tableDataRecieved ? tableData.filter((row) => row[3] === '') : []}
-                          ></SetInfo>
-                        ),
-                        'pricing-grid': pricingGrid,
-                      }[setContentView]
-                    }
-                  </Fade>
-                </Collapse>
+                {setContentView === 'set-info' ? (
+                  <SetInfo
+                    inputValues={cardsetInputValues}
+                    handleInputChange={handleCardsetInputChange}
+                    headerlineCards={tableDataRecieved ? tableData.filter((row) => row[3] === '') : []}
+                  />
+                ) : setContentView === 'pricing-grid' ? (
+                  pricingGrid
+                ) : null}
               </div>
             </Col>
           ) : null}

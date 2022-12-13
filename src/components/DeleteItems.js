@@ -1,5 +1,4 @@
-import produce, { current } from 'immer';
-import { useState } from 'react';
+import produce from 'immer';
 import { Button } from 'react-bootstrap';
 import { columnHeaders } from '../pages/Pricing.data';
 import * as API from '../services/API';
@@ -36,7 +35,7 @@ export default function DeleteItems({
     <Button
       variant="danger"
       onDoubleClick={handleDeleteClick}
-      classname="inline text-white mx-1"
+      className="inline text-white mx-1"
       disabled={deletingRows}
     >
       Delete Items
