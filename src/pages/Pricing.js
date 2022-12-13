@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Container, Row, Col, Button, Collapse, Fade, Badge } from 'react-bootstrap';
+import { Container, Row, Col, Button, Collapse, Fade, Badge, Stack } from 'react-bootstrap';
 import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -432,7 +432,7 @@ const Pricing = () => {
             <Col md={hideSetResults ? 12 : 9}>
               <div className="bg-light border rounded p-3" style={{ minHeight: '60vh' }}>
                 <Row>
-                  <Col>
+                  <Col sm={5}>
                     <div
                       className="btn-group btn-group-toggle"
                       data-toggle="buttons"
@@ -462,41 +462,35 @@ const Pricing = () => {
                       </label>
                     </div>
                   </Col>
-                  <Col>
+                  <Col sm={7}>
                     <h4 className="text-center">{cardsetInputValues.setName}</h4>
                   </Col>
+                </Row>
+                <Stack direction="horizontal" className="my-2 flex-row-reverse">
                   {mathData?.length > 0 ? (
-                    <Col>
-                      <Button
-                        variant="info"
-                        onClick={() => setShowMathModal(true)}
-                        className="float-right text-white mx-1"
-                      >
-                        Math
-                      </Button>
-                    </Col>
+                    <Button variant="info" onClick={() => setShowMathModal(true)} className="inline text-white mx-1">
+                      Math
+                    </Button>
                   ) : null}
                   {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
-                    <Col>
-                      <Button
-                        variant="info"
-                        onClick={handleSaveChangesClick}
-                        disabled={savingChanges}
-                        className="float-right text-white mx-1"
-                      >
-                        Save Changes
-                      </Button>
-                    </Col>
+                    <Button
+                      variant="info"
+                      onClick={handleSaveChangesClick}
+                      disabled={savingChanges}
+                      className="inline text-white mx-1"
+                    >
+                      Save Changes
+                    </Button>
                   ) : null}
                   {setContentView === 'pricing-grid' ? (
-                    <Col>
+                    <>
                       {deletingRows ? (
                         <Loading />
                       ) : (
                         <Button
                           variant="danger"
                           onDoubleClick={deleteRows}
-                          className="float-right text-white"
+                          className="inline text-white mx-1"
                           disabled={deletingRows}
                         >
                           Delete Items
@@ -505,13 +499,13 @@ const Pricing = () => {
                       <Button
                         variant="info"
                         onClick={onBtForEachNodeAfterFilterAndSort}
-                        className="float-right text-white"
+                        className="inline text-white mx-1"
                       >
                         Match Players
                       </Button>
-                    </Col>
+                    </>
                   ) : null}
-                </Row>
+                </Stack>
                 <Row>
                   {setContentView === 'pricing-grid' ? (
                     <Select

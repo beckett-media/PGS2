@@ -130,14 +130,14 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
                 <Button
                   variant="outline-secondary align-self-end"
                   onClick={(e) => setShowAttributesModal(true)}
-                  className="mx-2"
+                  className="mb-2"
                 >
                   Add New Attribute Data +
                 </Button>
                 <Button
                   variant="outline-secondary align-self-end"
                   onClick={(e) => setShowPlayerTeamsModal(true)}
-                  className="mx-2"
+                  className="mb-2"
                 >
                   Add New Player or Team Data +
                 </Button>
