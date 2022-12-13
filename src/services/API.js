@@ -36,7 +36,7 @@ const ONTOLOGY_ENDPOINTS = {
   getViewMainTable: '/objects/RegularViewMainTable',
   getItemsSportsCard: '/objects/RegularItemsSportsCard',
   importItems: '/actions/import-card-string/apply',
-  importThreeItems: '/actions/import-three-cards/apply',
+  importSixItems: '/actions/import-three-cards/apply',
   addPlayer: '/actions/add-player/apply',
   addTeam: '/actions/add-team/apply',
   addStaticGroups: '/actions/add-static-groups/apply',
@@ -787,9 +787,9 @@ export const importItems = async (oauthToken, rowParams) => {
   const params = { parameters: rowParams };
   return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importItems, 'POST', null, JSON.stringify(params));
 };
-export const importThreeItems = async (oauthToken, rowParams) => {
+export const importSixItems = async (oauthToken, rowParams) => {
   const params = { parameters: rowParams };
-  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importThreeItems, 'POST', null, JSON.stringify(params));
+  return ontologyCall(oauthToken, ONTOLOGY_ENDPOINTS.importSixItems, 'POST', null, JSON.stringify(params));
 };
 
 // setter API calls

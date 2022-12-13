@@ -1,9 +1,9 @@
-import { importItems, importThreeItems } from '../services/API';
+import { importItems, importSixItems } from '../services/API';
 import { Queue } from './queue';
 import { ImportError } from './error';
 
 const REQ_BATCH_SIZE = 45;
-const REQ_SIZE = 3;
+const REQ_SIZE = 6;
 
 const checklistColumnToKey = {
   RC: 'RC',
@@ -91,7 +91,7 @@ async function paramRunner(oauthToken, params, size, stateCallback = null, newSe
         }
       } else {
         modifiedParams = modifyParams(paramList);
-        promises.push(importThreeItems(oauthToken, modifiedParams));
+        promises.push(importSixItems(oauthToken, modifiedParams));
         paramTracker.push(paramList);
       }
     }
