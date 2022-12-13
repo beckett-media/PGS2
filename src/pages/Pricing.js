@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Container, Row, Col, Button, Collapse, Fade, Badge } from 'react-bootstrap';
+import { Container, Row, Col, Button, Collapse, Fade, Badge, Stack } from 'react-bootstrap';
 import produce from 'immer';
 import SetSearch from '../components/SetSearch';
 import IntersectionSearch from '../components/IntersectionSearch';
@@ -31,6 +31,7 @@ import PlayerSearchModal from '../components/PlayerSearchModal';
 import TeamSearchModal from '../components/TeamSearchModal';
 import Loading from '../components/Loading';
 import PricingMathModal from '../components/PricingMathModal';
+import DeleteItems from '../components/DeleteItems';
 
 const Pricing = () => {
   const oauthToken = useContext(TokenContext);
@@ -69,6 +70,7 @@ const Pricing = () => {
   const [playerToEdit, setPlayerToEdit] = useState();
   const [teamToEdit, setTeamToEdit] = useState();
   const [mathData, setMathData] = useState([]);
+  const [nodes, setNodes] = useState([]);
 
   const rowNodeRef = useRef();
   const gridRef = useRef();
@@ -82,7 +84,6 @@ const Pricing = () => {
   const [savingChanges, setSavingChanges] = useState(false);
 
   // Tables states
-  // TODO: Retrieve card data in as a result of queries
   const [tableData, setTableData] = useState([]);
   const [tableDataRecieved, setTableDataRecieved] = useState(false);
   const [tableChanges, setTableChanges] = useState({});
@@ -255,6 +256,7 @@ const Pricing = () => {
 
   const onSelectionChanged = useCallback((rowNodes) => {
     setMathData(rowNodes.map((node) => node.data));
+    setNodes(rowNodes.map((node) => node.data));
   }, []);
 
   const handleSelectTeam = useCallback(
@@ -327,30 +329,6 @@ const Pricing = () => {
       );
     });
   };
-
-  const deleteRows = useCallback(() => {
-    setDeletingRows(true);
-    const selectedRows = gridRef.current.api.getSelectedRows();
-    const selectedNodes = gridRef.current.api.getSelectedNodes();
-    const selectedData = selectedNodes.map((node) => node.data);
-    const selectedIds = selectedData.map((data) => data.itemId);
-    const deletePromise = API.deleteItems(oauthToken, selectedIds);
-    gridRef.current.api.applyTransaction({
-      remove: selectedRows,
-    });
-    setUnsavedChanges(
-      produce((draft) => {
-        selectedIds.forEach((id) => {
-          delete draft[id];
-        });
-      })
-    );
-    deletePromise.then(() => {
-      setDeletingRows(false);
-      gridRef.current.api.deselectAll();
-      setTableData((currentData) => currentData.filter((data) => !selectedIds.includes(data.itemId)));
-    });
-  }, []);
 
   let pricingGrid = (
     <PricingGrid
@@ -432,7 +410,7 @@ const Pricing = () => {
             <Col md={hideSetResults ? 12 : 9}>
               <div className="bg-light border rounded p-3" style={{ minHeight: '60vh' }}>
                 <Row>
-                  <Col>
+                  <Col sm={5}>
                     <div
                       className="btn-group btn-group-toggle"
                       data-toggle="buttons"
@@ -462,56 +440,50 @@ const Pricing = () => {
                       </label>
                     </div>
                   </Col>
-                  <Col>
-                    <h4 className="text-center">{cardsetInputValues.setName}</h4>
+                  <Col sm={7}>
+                    <h4 className="text-left">{cardsetInputValues.setName}</h4>
                   </Col>
-                  {mathData?.length > 0 ? (
-                    <Col>
-                      <Button
-                        variant="info"
-                        onClick={() => setShowMathModal(true)}
-                        className="float-right text-white mx-1"
-                      >
-                        Math
-                      </Button>
-                    </Col>
-                  ) : null}
-                  {setContentView === 'pricing-grid' && hasUnsavedChanges ? (
-                    <Col>
+                </Row>
+                {setContentView === 'pricing-grid' ? (
+                  <Stack direction="horizontal" className="my-2 flex-row-reverse">
+                    {deletingRows ? (
+                      <Loading />
+                    ) : (
+                      <DeleteItems
+                        nodes={nodes}
+                        oauthToken={oauthToken}
+                        setUnsavedChanges={setUnsavedChanges}
+                        setTableData={setTableData}
+                        gridRef={gridRef}
+                        deletingRows={deletingRows}
+                        setDeletingRows={setDeletingRows}
+                      ></DeleteItems>
+                    )}
+                    <Button
+                      variant="info"
+                      onClick={onBtForEachNodeAfterFilterAndSort}
+                      className="inline text-white mx-1"
+                    >
+                      Match Players
+                    </Button>
+
+                    {hasUnsavedChanges ? (
                       <Button
                         variant="info"
                         onClick={handleSaveChangesClick}
                         disabled={savingChanges}
-                        className="float-right text-white mx-1"
+                        className="inline text-white mx-1"
                       >
                         Save Changes
                       </Button>
-                    </Col>
-                  ) : null}
-                  {setContentView === 'pricing-grid' ? (
-                    <Col>
-                      {deletingRows ? (
-                        <Loading />
-                      ) : (
-                        <Button
-                          variant="danger"
-                          onDoubleClick={deleteRows}
-                          className="float-right text-white"
-                          disabled={deletingRows}
-                        >
-                          Delete Items
-                        </Button>
-                      )}
-                      <Button
-                        variant="info"
-                        onClick={onBtForEachNodeAfterFilterAndSort}
-                        className="float-right text-white"
-                      >
-                        Match Players
+                    ) : null}
+                    {mathData?.length > 0 ? (
+                      <Button variant="info" onClick={() => setShowMathModal(true)} className="inline text-white mx-1">
+                        Math
                       </Button>
-                    </Col>
-                  ) : null}
-                </Row>
+                    ) : null}
+                  </Stack>
+                ) : null}
                 <Row>
                   {setContentView === 'pricing-grid' ? (
                     <Select
