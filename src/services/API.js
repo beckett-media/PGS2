@@ -96,7 +96,7 @@ const EXEC_FUNCS = {
   },
   getSets: {
     functionRID: 'ri.function-registry.main.function.8b5e5d85-96c9-4b0b-a6ee-09d35610f534',
-    version: '4.9.6',
+    version: '4.16.0',
   },
   getEbayLinksForItem: {
     functionRID: 'ri.function-registry.main.function.0518763b-1abf-4604-9246-c254fad1cb3b',
@@ -136,7 +136,7 @@ const EXEC_FUNCS = {
   },
   intersectionSearch: {
     functionRID: 'ri.function-registry.main.function.a4241607-4741-4f02-96e5-5ea2c8320fe8',
-    version: '4.14.1',
+    version: '4.15.4',
   },
   getPricePlayerPercentageMatrix: {
     functionRID: 'ri.function-registry.main.function.caedfa46-42cd-4d94-b024-9f11e677bca6',
@@ -177,10 +177,6 @@ const EXEC_FUNCS = {
   playerMatch: {
     functionRID: 'ri.function-registry.main.function.d5f7db15-a9e0-4b4c-9b5c-089ab14fd8ec',
     version: '4.13.10',
-  },
-  getPricesRawBaseWithItemsBase: {
-    functionRID: 'ri.function-registry.main.function.928cd1b2-7c43-4a06-93ee-90b31ed0b3db',
-    version: '4.19.0',
   },
 };
 
@@ -1187,17 +1183,6 @@ export const handlePPMPricingChangeViewMainTable = async (oauthToken, itemsBase,
   );
 };
 
-export const getPricesRawBaseWithItemsBase = async (oauthToken, itemsBase, nextPageToken = null) => {
-  const params = {
-    parameters: {
-      itemsBase,
-    },
-  };
-  const functionRID = EXEC_FUNCS.getPricesRawBaseWithItemsBase.functionRID;
-  const version = EXEC_FUNCS.getPricesRawBaseWithItemsBase.version;
-  return executorCall(oauthToken, functionRID, version, nextPageToken, JSON.stringify(params));
-};
-
 export async function handleAllPPM(oauthToken, itemId, playerName, percentage, setYear) {
   try {
     await addItemToPPM(oauthToken, itemId, playerName, percentage);
@@ -1210,11 +1195,14 @@ export async function handleAllPPM(oauthToken, itemId, playerName, percentage, s
     ]);
     itemsBase = itemsBase.executionResult.success.returnValue;
     let itemsBaseItemIds = itemsBase.map((item) => item?.primaryKey?.item_id);
-    let pricesRaw = await getPricesRawBaseWithItemsBase(oauthToken, itemsBase);
-    pricesRaw = pricesRaw.executionResult.success.returnValue;
-    console.log(pricesRaw);
+    let pricesCurrentBase = await getPricesCurrentBaseWithItemsBase(oauthToken, itemsBase);
+    pricesCurrentBase = pricesCurrentBase.executionResult.success.returnValue;
+    let pricesCurrentRaw = await getPricesRawWithPricesBase(oauthToken, pricesCurrentBase);
+    pricesCurrentRaw = pricesCurrentRaw.executionResult.success.returnValue;
+    pricesCurrentRaw = pricesCurrentRaw.filter((price) => price !== null);
+    let pricesCurrentRawItemIds = pricesCurrentRaw.map((price) => price?.primaryKey?.price_id);
     await handlePPMPricingChangeViewMainTable(oauthToken, [itemId, ...itemsBaseItemIds], percentage);
-    await handlePPMPricingChangePricesRaw(oauthToken, pricesRaw, itemsBaseItemIds, percentage);
+    await handlePPMPricingChangePricesRaw(oauthToken, pricesCurrentRawItemIds, itemsBaseItemIds, percentage);
     return 'success';
   } catch (err) {
     throw err;
