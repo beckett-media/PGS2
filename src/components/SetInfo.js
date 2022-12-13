@@ -43,25 +43,27 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
 
   const handleSaveChangesClick = () => {
     setSavingChanges(true);
-    setData(
-      produce((draft) => {
-        for (const [itemId, changes] of Object.entries(unSavedChanges)) {
-          const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
 
-          for (const [key, value] of Object.entries(changes)) {
-            const colIndex = columnHeaders.indexOf(key);
-            if (colIndex >= 0) {
-              draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
-              console.log(draft);
+    API.editHeaderlineChanges(oauthToken, unSavedChanges)
+      .then((res) => {
+        setData(
+          produce((draft) => {
+            for (const [itemId, changes] of Object.entries(unSavedChanges)) {
+              const rowIndex = draft.findIndex((r) => r[itemIdIndex] === itemId);
+
+              for (const [key, value] of Object.entries(changes)) {
+                const colIndex = columnHeaders.indexOf(key);
+                if (colIndex >= 0) {
+                  draft[rowIndex][colIndex] = key === 'percentage' ? value.changedValue : value;
+                  console.log(draft);
+                }
+              }
             }
-          }
-        }
+          })
+        );
+        setUnsavedChanges({});
       })
-    );
-    API.editHeaderlineChanges(oauthToken, unSavedChanges).then((res) => {
-      setSavingChanges(false);
-      setUnsavedChanges({});
-    });
+      .finally(() => setSavingChanges(false));
   };
 
   const headerlineGrid = (
@@ -130,14 +132,14 @@ const SetInfo = React.forwardRef(({ inputValues, handleInputChange, headerlineCa
                 <Button
                   variant="outline-secondary align-self-end"
                   onClick={(e) => setShowAttributesModal(true)}
-                  className="mx-2"
+                  className="mb-2"
                 >
                   Add New Attribute Data +
                 </Button>
                 <Button
                   variant="outline-secondary align-self-end"
                   onClick={(e) => setShowPlayerTeamsModal(true)}
-                  className="mx-2"
+                  className="mb-2"
                 >
                   Add New Player or Team Data +
                 </Button>
